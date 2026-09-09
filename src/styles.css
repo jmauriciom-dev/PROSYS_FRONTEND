@@ -1,1 +1,23 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  /* Colores principales de marca */
+  --color-primary: #2C6E8C;
+  --color-primary-dark: #1A3A47;
+  --color-accent: #1FA98A;
+
+  /* Fondos y neutros */
+  --color-bg: #F7F9FA;
+  --color-white: #FFFFFF;
+  --color-border: #D8E1E5;
+  --color-text-secondary: #6B7A80;
+
+  /* Colores semánticos (SOLO para Clasificación de Gravedad) */
+  --color-estable: #4CAF7D;
+  --color-moderado: #E0A83E;
+  --color-alerta: #D64545;
+
+  input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px white inset;
+  -webkit-text-fill-color: var(--color-primary-dark);
+  }
+}
