@@ -7,7 +7,7 @@ body {
   margin: 0px;
   height: 80px;
   width: auto;
-  background-color: var( --azul-oscuro);
+  background-color:var(--color-primary);
 
   display: flex;
   flex-direction:row;
