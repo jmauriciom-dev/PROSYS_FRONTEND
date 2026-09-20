@@ -1,50 +1,315 @@
 <div class="login-container">
-    <div class="login-form-side">
-       
-        <div class="login-sidebar-accent"></div>
 
-        <div class="login-inner-content">
-            <div class="brand">
-                <div class="brand-logo">
-                    <i class="fa-solid fa-lungs"></i>
-                    <h1>Prosys</h1>
-                </div>
-                <p class="brand-subtitle">Sistema Inteligente para el Análisis de Casos Respiratorios</p>
-            </div>
 
-            <h2 class="welcome-title">Bienvenido</h2>
-            <p class="welcome-subtitle">Por favor, inicia sesión para Acceder al Sistema</p>
+  <section class="login-brand-side">
 
-            <form (ngSubmit)="onSubmit()">
-                <div class="form-group">
-                    <label for="usuario">Usuario/Correo</label>
-                    <input 
-                    type="text" 
-                    id="usuario"
-                    name="usuario"
-                    [(ngModel)]="usuario" 
-                    placeholder="usuario@prosys.pe"
-                    />
-                </div>
+    <!-- DESCRIPCIÓN PRINCIPAL -->
 
-                <div class="form-group">
-                    <label for="contrasena">Contraseña</label>
-                    <div class="password-wrapper">
-                        <input 
-                        [type]="mostrarContrasena ? 'text' : 'password'" 
-                        id="contrasena"
-                        name="contrasena"
-                        [(ngModel)]="contrasena" 
-                        placeholder="Ingrese su contraseña"
-                        />
-                        <button type="button" class="toggle-btn" (click)="togglePassword()">
-                            {{ mostrarContrasena ? 'Ocultar' : 'Ver' }}
-                        </button> 
-                    </div>
-                </div>
+    <div class="brand-description">
 
-                <button type="submit" class="btn-primary">Ingresar</button>
-            </form>
-        </div>
+      <h2>
+        Tecnología y Conocimiento
+        <span class="highlight-text">Para Un Mejor Diagnóstico</span>
+      </h2>
+
+      <p>
+        Prosys integra el conocimiento del especialista
+        con modelos probabilísticos para apoyar la
+        evaluación y seguimiento de casos respiratorios.
+      </p>
+
     </div>
+
+
+    <!--PULMÓN + FUNCIONALIDADES -->
+
+    <div class="feature-row">
+
+      <div class="lungs-visual">
+        <i class="fa-solid fa-lungs lungs-icon" aria-hidden="true"></i>
+      </div>
+
+      <div class="system-features">
+
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fa-solid fa-lungs" aria-hidden="true"></i>
+          </div>
+          <div class="feature-text">
+            <strong>Diagnóstico</strong>
+            Probabilístico
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+          </div>
+          <div class="feature-text">
+            <strong>Seguimiento</strong>
+            de Pacientes
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+          </div>
+          <div class="feature-text">
+            <strong>Registro</strong>
+            de Pacientes
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fa-solid fa-brain" aria-hidden="true"></i>
+          </div>
+          <div class="feature-text">
+            <strong>Motor de Inferencia</strong>
+            Análisis Inteligente
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- MENSAJE INFERIOR -->
+
+    <div class="system-message">
+
+      <i
+        class="fa-solid fa-shield-heart"
+        aria-hidden="true"
+      ></i>
+
+      <span>
+        ¡Mejores Decisiones, Mayor Bienestar!
+      </span>
+
+      <i
+        class="fa-solid fa-wave-square"
+        aria-hidden="true"
+      ></i>
+
+    </div>
+
+  </section>
+
+
+  <!--PANEL DERECHO — LOGIN -->
+
+  <section class="login-form-side">
+
+    <div class="login-inner-content">
+
+
+      <!--IDENTIDAD PROSYS-->
+
+      <div class="brand">
+
+        <div class="brand-logo">
+
+          <i
+            class="fa-solid fa-lungs"
+            aria-hidden="true"
+          ></i>
+
+          <h1>
+            Pro<span>sys</span>
+          </h1>
+
+        </div>
+
+        <p class="brand-subtitle">
+          Sistema Inteligente para el Análisis de Casos Respiratorios
+        </p>
+
+      </div>
+
+
+      <!--ENCABEZADO DEL LOGIN -->
+
+      <div class="access-label">
+        ACCESO AL SISTEMA
+      </div>
+
+      <div class="access-line"></div>
+
+
+      <h2 class="welcome-title">
+        Bienvenido
+      </h2>
+
+      <p class="welcome-subtitle">
+        Inicia sesión para acceder al sistema y continuar
+        con el análisis de casos respiratorios.
+      </p>
+
+
+      <!-- =================================================
+           FORMULARIO DE ACCESO
+           ================================================= -->
+
+      <form
+        (ngSubmit)="onSubmit()"
+        #loginForm="ngForm"
+      >
+        <!-- USUARIO -->
+
+        <div class="form-group">
+
+          <label for="usuario">
+            Usuario / Correo
+          </label>
+
+          <div class="input-wrapper">
+
+            <i
+              class="fa-regular fa-user input-icon"
+              aria-hidden="true"
+            ></i>
+
+            <input
+              type="text"
+              id="usuario"
+              name="usuario"
+              #usuarioInput="ngModel"
+              [(ngModel)]="usuario"
+              [class.input-error]="usuarioInput.invalid && usuarioInput.touched"
+              placeholder="usuario@prosys.pe"
+              autocomplete="username"
+              required
+            />
+
+          </div>
+
+          <div class="error-message" *ngIf="usuarioInput.invalid && usuarioInput.touched">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Ingresa tu usuario o correo</span>
+          </div>
+
+        </div>
+
+        <!--CONTRASEÑA -->
+
+        <div class="form-group">
+
+          <label for="contrasena">
+            Contraseña
+          </label>
+
+          <div class="password-wrapper">
+
+            <i
+              class="fa-solid fa-lock input-icon"
+              aria-hidden="true"
+            ></i>
+
+            <input
+              [type]="mostrarContrasena ? 'text' : 'password'"
+              id="contrasena"
+              name="contrasena"
+              #contrasenaInput="ngModel"
+              [(ngModel)]="contrasena"
+              [class.input-error]="contrasenaInput.invalid && contrasenaInput.touched"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="toggle-btn"
+              (click)="togglePassword()"
+              [attr.aria-label]="
+                mostrarContrasena
+                  ? 'Ocultar contraseña'
+                  : 'Mostrar contraseña'
+              "
+            >
+
+              <i
+                class="fa-solid"
+                [class.fa-eye]="!mostrarContrasena"
+                [class.fa-eye-slash]="mostrarContrasena"
+                aria-hidden="true"
+              ></i>
+
+            </button>
+
+          </div>
+
+          <div class="error-message" *ngIf="contrasenaInput.invalid && contrasenaInput.touched">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Ingresa tu contraseña</span>
+          </div>
+
+        </div>
+
+
+        <!--OPCIONES DEL LOGIN-->
+
+        <div class="login-options">
+
+          <label class="remember-option">
+
+            <input
+              type="checkbox"
+              name="recordarme"
+            />
+
+            <span>
+              Recordarme
+            </span>
+
+          </label>
+
+          <a href="#"
+            class="forgot-password"
+            (click)="$event.preventDefault()"
+          >
+            ¿Olvidaste tu contraseña?
+            
+          </a>
+
+        </div>
+
+
+        <!-- BOTÓN DE INGRESO -->
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="loginForm.invalid || cargando"
+        >
+          <span *ngIf="!cargando">Ingresar</span>
+          <span *ngIf="cargando" class="btn-spinner"></span>
+          <span *ngIf="cargando">Ingresando...</span>
+        </button>
+
+      </form>
+
+
+      <!-- PIE DE LOGIN  -->
+
+      <div class="login-footer">
+
+        <i
+          class="fa-solid fa-wave-square"
+          aria-hidden="true"
+        ></i>
+
+        <span>
+          Prosys | Salud Respiratoria Inteligente
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
 </div>

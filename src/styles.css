@@ -1,46 +1,61 @@
-/* You can add global styles to this file, and also import other style files */
+
 :root {
-  /* Colores principales de marca */
-  --color-primary: #2C6E8C;
-  --color-primary-dark: #1A3A47;
-  --color-accent: #1FA98A;
+  /* Colores principales */
+  --color-primary: #1857b5;
+  --color-primary-dark: #0b2a55;
+  --color-accent: #11b8a0;
 
-  /* Fondos y neutros */
-  --color-bg: #F7F9FA;
-  --color-white: #FFFFFF;
-  --color-border: #D8E1E5;
-  --color-text-secondary: #6B7A80;
+  /* Colores del login */
+  --color-blue: #087fe8;
+  --color-blue-light: #18c3e8;
+  --color-navy: #061d3d;
+  --color-navy-light: #0b315c;
 
-  /* Colores semánticos (SOLO para Clasificación de Gravedad) */
-  --color-estable: #4CAF7D;
-  --color-moderado: #E0A83E;
-  --color-alerta: #D64545;
+  /* Fondos */
+  --color-bg: #f4f8fb;
+  --color-white: #ffffff;
 
-  input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px white inset;
-  -webkit-text-fill-color: var(--color-primary-dark);
-  }
+  /* Bordes y textos */
+  --color-border: #d5e2eb;
+  --color-text: #17324d;
+  --color-text-secondary: #6b8194;
 
+  /* Clasificación de gravedad */
+  --color-estable: #4caf7d;
+  --color-moderado: #e0a83e;
+  --color-alerta: #d64545;
 
-    --azul-principal: #0D71CA;
-    --azul-profundo: #0F58BB;
-    --turquesa: #0CB0A0;
-    --verde: #0C9774;
-    --morado: #6C31B1;
-    --azul-oscuro: #0B2A55;
-    --blanco: #FFFFFF;
-
-
- --tipoLetra: 'Segoe UI', Arial, sans-serif;
+  /* Tipografía */
+  --tipoLetra: "Segoe UI", Arial, sans-serif;
 }
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   width: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
+  font-family: var(--tipoLetra);
+}
+
+body {
+  background: var(--color-bg);
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: var(--color-text);
 }
