@@ -1,0 +1,27 @@
+.dashboard-container{
+    padding:30px;
+}
+
+.welcome-card{
+    background:white;
+    border-radius:15px;
+    padding:40px;
+    box-shadow:
+    0 5px 20px rgba(0,0,0,0.08);
+    text-align:center;
+}
+
+
+.welcome-card h1{
+
+    color:#1f5bb5;
+    font-size:35px;
+    margin-bottom:10px;
+
+}
+
+
+.welcome-card p{
+    color:#666;
+    font-size:18px;
+}
