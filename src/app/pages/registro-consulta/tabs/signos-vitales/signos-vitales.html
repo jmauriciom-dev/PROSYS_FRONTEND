@@ -1,0 +1,21 @@
+<div [formGroup]="form()">
+  <div class="seccion">
+    <h3>Signos vitales</h3>
+    <p class="ayuda">Mediciones tomadas en el momento de la consulta.</p>
+
+    <div class="grid">
+      @for (c of campos; track c.nombre) {
+        <div class="campo" [class.invalido]="invalido(c.nombre)">
+          <label [for]="c.nombre">
+            {{ c.etiqueta }} <small>({{ c.unidad }})</small>
+            @if (!c.requerido) { <small>· opcional</small> }
+          </label>
+          <input [id]="c.nombre" type="number" [formControlName]="c.nombre" />
+          @if (invalido(c.nombre)) {
+            <span class="error">{{ mensajeError(c.nombre, c.min, c.max) }}</span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

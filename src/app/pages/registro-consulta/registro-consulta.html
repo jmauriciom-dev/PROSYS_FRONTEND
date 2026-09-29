@@ -1,0 +1,30 @@
+<div class="pagina">
+  <h1>Registro de consulta</h1>
+
+  <!-- Pestañas -->
+  <nav class="pestanas">
+    @for (p of pestanas; track p.id) {
+      <button type="button" class="pestana"
+              [class.activa]="pestanaActiva() === p.id"
+              (click)="pestanaActiva.set(p.id)">
+        {{ p.texto }}
+        @if (tieneErrores(p.id)) { <span class="punto"></span> }
+      </button>
+    }
+  </nav>
+
+  <!-- Panel de la pestaña activa -->
+  <section class="panel">
+    @switch (pestanaActiva()) {
+      @case ('enfermedades') { <app-enfermedades [form]="form.controls.enfermedades" /> }
+      @case ('sintomas') { <app-sintomas [form]="form.controls.sintomas" /> }
+      @case ('signosVitales') { <app-signos-vitales [form]="form.controls.signosVitales" /> }
+      @case ('antecedentes') { <app-antecedentes [form]="form.controls.antecedentes" /> }
+    }
+  </section>
+
+  <div class="acciones">
+    @if (mensaje()) { <span class="mensaje">{{ mensaje() }}</span> }
+    <button type="button" class="btn-guardar" (click)="guardar()">Guardar consulta</button>
+  </div>
+</div>
