@@ -23,13 +23,13 @@ export class RegistroConsulta {
   });
 
   pestanas = [
-    { id: 'enfermedades', texto: 'Enfermedades' },
     { id: 'sintomas', texto: 'Síntomas' },
+    { id: 'enfermedades', texto: 'Enfermedades' },
     { id: 'signosVitales', texto: 'Signos vitales' },
     { id: 'antecedentes', texto: 'Antecedentes' },
   ];
 
-  pestanaActiva = signal('signosVitales');
+  pestanaActiva = signal('sintomas');
   mensaje = signal('');
 
   // Marca con un punto rojo la pestaña que tiene errores

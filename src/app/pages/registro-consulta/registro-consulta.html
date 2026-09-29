@@ -16,8 +16,8 @@
   <!-- Panel de la pestaña activa -->
   <section class="panel">
     @switch (pestanaActiva()) {
-      @case ('enfermedades') { <app-enfermedades [form]="form.controls.enfermedades" /> }
       @case ('sintomas') { <app-sintomas [form]="form.controls.sintomas" /> }
+      @case ('enfermedades') { <app-enfermedades [form]="form.controls.enfermedades" /> }
       @case ('signosVitales') { <app-signos-vitales [form]="form.controls.signosVitales" /> }
       @case ('antecedentes') { <app-antecedentes [form]="form.controls.antecedentes" /> }
     }

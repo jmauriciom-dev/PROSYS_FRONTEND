@@ -1,4 +1,4 @@
-/* Estilos compartidos por todas las pestañas del registro de consulta */
+
 .seccion { margin-bottom: 28px; }
 .seccion h3 { color: var(--color-primary-dark); font-size: 17px; margin-bottom: 4px; }
 .ayuda { color: var(--color-text-secondary); font-size: 13px; margin-bottom: 14px; }
@@ -41,3 +41,316 @@
 .btn-agregar:hover { background: var(--color-primary); }
 .btn-quitar { background: #fdecec; color: var(--color-alerta); }
 .vacio { color: var(--color-text-secondary); font-size: 14px; font-style: italic; margin-bottom: 10px; }
+
+
+/* BANNER DE CABECERA */
+.banner-cabecera {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid #d6e6fb;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #e8f1fe 0%, #f4f8ff 55%, #eaf3ff 100%);
+}
+
+.banner-cabecera .banner-icono {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1d5fd1, #3b8bf5);
+  box-shadow: 0 6px 14px rgba(29, 95, 209, 0.28);
+}
+
+.banner-cabecera .banner-icono i { font-size: 22px; color: #fff; }
+
+.banner-cabecera .banner-texto { position: relative; z-index: 1; }
+
+.banner-cabecera .banner-texto h3 {
+  margin: 0 0 2px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0b2a5b;
+}
+
+.banner-cabecera .banner-texto .ayuda {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #4a6285;
+}
+
+.banner-cabecera .banner-deco {
+  position: absolute;
+  right: 24px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  pointer-events: none;
+}
+
+.banner-cabecera .banner-pulmones { font-size: 70px; color: #1d5fd1; opacity: 0.14; }
+
+.banner-cabecera .banner-frase {
+  max-width: 150px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: #2b4a80;
+}
+
+.banner-cabecera .banner-frase i { margin-left: 6px; color: #3b8bf5; }
+
+@media (max-width: 768px) {
+  .banner-cabecera .banner-deco { display: none; }
+}
+
+
+/* BUSCADOR (Síntomas y Enfermedades) */
+.buscador { position: relative; margin-bottom: 16px; }
+
+.buscador input {
+  width: 100%;
+  padding: 10px 12px 10px 38px; /* espacio a la izquierda para la lupa */
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--color-white);
+  color: var(--color-text);
+}
+
+.buscador input:focus { outline: 2px solid var(--color-blue); border-color: transparent; }
+
+.buscador i {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+
+/*  FILTROS TIPO PILL*/
+.filtros-categoria { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+.chip-filtro {
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text-secondary);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.chip-filtro:hover { border-color: var(--color-blue); }
+
+.chip-filtro.activo {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+
+/* TARJETAS SELECCIONABLES  */
+.grid-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+/* Normal */
+.tarjeta-seleccionable {
+  position: relative;
+  border: 2.5px solid var(--color-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--color-white);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+/* Hover */
+.tarjeta-seleccionable:hover {
+  border-color: #3b8bf5;
+  background: #f0f6ff;
+  transform: translateY(-2px);
+}
+
+.tarjeta-seleccionable.seleccionada,
+.tarjeta-seleccionable.seleccionada:hover {
+  background: linear-gradient(135deg, #dcebff 0%, #f3f8ff 100%);
+  border-color: #1d5fd1;
+}
+
+.tarjeta-nombre {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  padding-right: 24px;
+}
+
+.tarjeta-seleccionable.seleccionada .tarjeta-nombre { color: #0b2a5b; }
+
+/* Check circular con efecto "pop" */
+.tarjeta-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-estable);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transform: scale(0);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tarjeta-seleccionable.seleccionada .tarjeta-check { transform: scale(1); }
+
+
+/*  ENFERMEDADES*/
+.badge-cie10 {
+  display: inline-block;
+  background: #e3eeff;
+  color: #1d5fd1;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tarjeta-seleccionable.seleccionada .badge-cie10 {
+  background: #1d5fd1;
+  color: #fff;
+}
+
+.tarjeta-seleccionable:has(.badge-cie10) {
+  --fondo: #fff;
+  min-height: 90px;
+  padding-left: 24px;
+  border-left-color: transparent; 
+  background:
+    linear-gradient(#2f6fe4, #2f6fe4) left center / 6px 100% no-repeat border-box,
+    var(--fondo) border-box;
+}
+
+.tarjeta-seleccionable:has(.badge-cie10):hover {
+  --fondo: #eef8f4;
+}
+
+.tarjeta-seleccionable.seleccionada:has(.badge-cie10),
+.tarjeta-seleccionable.seleccionada:has(.badge-cie10):hover {
+  --fondo: linear-gradient(135deg, #dcebff 0%, #f3f8ff 100%);
+  border-left-color: transparent;
+  background:
+    linear-gradient(#2f6fe4, #2f6fe4) left center / 6px 100% no-repeat border-box,
+    var(--fondo) border-box;
+}
+
+
+/*  SÍNTOMAS: panel de detalle (intensidad / días)*/
+.tarjeta-detalle {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(29, 95, 209, 0.2);
+}
+
+.tarjeta-detalle select,
+.tarjeta-detalle input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  border: 1.5px solid #d6e6fb;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #0b2a5b;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tarjeta-detalle select:hover,
+.tarjeta-detalle select:focus,
+.tarjeta-detalle input:focus { border-color: #3b8bf5; }
+
+.tarjeta-detalle input { padding: 0 10px; }
+.tarjeta-detalle input::placeholder { color: #9aabb9; }
+
+/* Select con flecha propia */
+.tarjeta-detalle select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 30px 0 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a6285' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 11px;
+  background-color: #fff;
+}
+
+.tarjeta-detalle select option { background: #fff; color: #0b2a5b; font-weight: 500; }
+
+.tarjeta-detalle select:has(option:nth-child(1):checked) {
+  background-color: #e8f7f0;
+  border-color: #22a06b;
+  color: #14704a;
+}
+
+.tarjeta-detalle select:has(option:nth-child(2):checked) {
+  background-color: #fff4e0;
+  border-color: #f59e0b;
+  color: #9a5b00;
+}
+
+.tarjeta-detalle select:has(option:nth-child(3):checked) {
+  background-color: #fdecec;
+  border-color: #e5484d;
+  color: #b42318;
+}
+
+.resumen-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.chip-resumen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.chip-resumen button {
+  border: none;
+  background: none;
+  color: var(--color-alerta);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+}
