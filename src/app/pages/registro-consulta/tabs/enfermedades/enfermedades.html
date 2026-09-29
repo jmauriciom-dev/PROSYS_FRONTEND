@@ -1,4 +1,74 @@
 <div class="seccion">
-  <h3>Enfermedades</h3>
-  <p class="vacio">Pestaña pendiente (diagnóstico de la consulta con buscador CIE-10).</p>
+  <div class="banner-cabecera">
+  <div class="banner-icono">
+    <i class="fa-solid fa-lungs"></i>
+  </div>
+  <div class="banner-texto">
+    <h3>Enfermedades</h3>
+    <p class="ayuda">Marca las enfermedades sospechadas como diagnóstico diferencial.</p>
+  </div>
+
+  <!-- Nuevo -->
+  <div class="banner-deco">
+    <i class="fa-solid fa-lungs banner-pulmones"></i>
+    <p class="banner-frase">
+      “Un diagnóstico oportuno, hace la diferencia.”
+    </p>
+  </div>
+</div>
+
+  <ng-container [formGroup]="form()">
+
+    <!-- Buscador -->
+    <div class="buscador">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        type="text"
+        [(ngModel)]="busqueda"
+        [ngModelOptions]="{standalone: true}"
+        placeholder="Buscar por nombre o código CIE-10..."
+      />
+    </div>
+
+    <!-- Filtros de categoría CON íconos -->
+    <div class="filtros-categoria">
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Todos'" (click)="cambiarCategoria('Todos')">
+        <i class="fa-solid fa-table-cells"></i> Todas
+      </button>
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'ViasAltas'" (click)="cambiarCategoria('ViasAltas')">
+        <i class="fa-solid fa-head-side-cough"></i> Vías Altas
+      </button>
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'ViasBajas'" (click)="cambiarCategoria('ViasBajas')">
+        <i class="fa-solid fa-lungs"></i> Vías Bajas
+      </button>
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Cronica'" (click)="cambiarCategoria('Cronica')">
+        <i class="fa-solid fa-clock"></i> Crónicas
+      </button>
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Infecciosa'" (click)="cambiarCategoria('Infecciosa')">
+        <i class="fa-solid fa-virus"></i> Infecciosa
+      </button>
+    </div>
+
+    <!-- Grid de tarjetas (sin cambios: sin íconos de color dentro) -->
+    <div class="grid-tarjetas" formArrayName="enfermedades">
+     <div
+  *ngFor="let index of indicesFiltrados"
+  [formGroupName]="index"
+  class="tarjeta-seleccionable"
+  [class.seleccionada]="enfermedadesArray.at(index).get('seleccionada')?.value"
+  (click)="toggleEnfermedad(index)"
+>
+  <div class="tarjeta-check">
+    <i class="fa-solid fa-check"></i>
+  </div>
+
+  <div class="tarjeta-info">
+    <span class="badge-cie10">{{ enfermedadesArray.at(index).get('codigo')?.value }}</span>
+    <div class="tarjeta-nombre">
+      {{ enfermedadesArray.at(index).get('nombre')?.value }}
+    </div>
+  </div>
+  </div>  
+</div>
+  </ng-container>
 </div>

@@ -1,4 +1,83 @@
 <div class="seccion">
-  <h3>Síntomas</h3>
-  <p class="vacio">Pestaña pendiente (checklist de síntomas presentes).</p>
+
+  <!-- Banner superior con ícono + título + subtítulo -->
+  <div class="banner-cabecera">
+    <div class="banner-icono">
+      <i class="fa-solid fa-stethoscope"></i>
+    </div>
+    <div class="banner-texto">
+      <h3>Síntomas</h3>
+      <p class="ayuda">Marca los síntomas presentes en el paciente durante esta consulta.</p>
+    </div>
+  </div>
+
+  <ng-container [formGroup]="form()">
+
+    <!-- Buscador -->
+    <div class="buscador">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        type="text"
+        [(ngModel)]="busqueda"
+        [ngModelOptions]="{standalone: true}"
+        placeholder="Buscar síntoma..."
+      />
+    </div>
+
+    <!-- Filtros de categoría CON íconos -->
+    <div class="filtros-categoria">
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Todos'" (click)="cambiarCategoria('Todos')">
+        <i class="fa-solid fa-table-cells"></i> Todos
+      </button>
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Respiratorio'" (click)="cambiarCategoria('Respiratorio')">
+        <i class="fa-solid fa-lungs"></i> Respiratorios
+      </button>
+      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Sistemico'" (click)="cambiarCategoria('Sistemico')">
+        <i class="fa-solid fa-heart-pulse"></i> Sistémicos
+      </button>
+    </div>
+
+    <!-- El resto (grid de tarjetas) queda exactamente igual, no lo toques -->
+    <!-- Grid de tarjetas -->
+    <div class="grid-tarjetas" formArrayName="sintomas">
+      <div
+        *ngFor="let index of indicesFiltrados"
+        [formGroupName]="index"
+        class="tarjeta-seleccionable"
+        [class.seleccionada]="sintomasArray.at(index).get('presente')?.value"
+        (click)="toggleSintoma(index)"
+      >
+        <div class="tarjeta-check">
+          <i class="fa-solid fa-check"></i>
+        </div>
+
+        <div class="tarjeta-nombre">
+          {{ sintomasArray.at(index).get('nombre')?.value }}
+        </div>
+
+        <!-- Solo se muestra si el síntoma está marcado -->
+        <div
+          class="tarjeta-detalle"
+          *ngIf="sintomasArray.at(index).get('presente')?.value"
+          (click)="$event.stopPropagation()"
+        >
+          <!-- stopPropagation evita que el clic en el select/input desmarque la tarjeta entera -->
+
+          <select formControlName="intensidad">
+            <option value="Leve">Leve</option>
+            <option value="Moderado">Moderado</option>
+            <option value="Severo">Severo</option>
+          </select>
+
+          <input
+            type="number"
+            formControlName="duracionDias"
+            placeholder="Días"
+            min="0"
+          />
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
 </div>
