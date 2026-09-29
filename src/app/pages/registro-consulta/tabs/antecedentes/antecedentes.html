@@ -1,0 +1,80 @@
+<div [formGroup]="form()">
+
+  <!-- ALERGIAS -->
+  <div class="seccion" formArrayName="alergias">
+    <h3>Alergias</h3>
+    <p class="ayuda">Agrega una fila por cada alergia del paciente.</p>
+
+    @if (alergias.length === 0) { <p class="vacio">Sin alergias registradas.</p> }
+
+    @for (fila of alergias.controls; track fila; let i = $index) {
+      <div class="fila" [formGroupName]="i">
+        <div class="campo" [class.invalido]="invalido($any(fila), 'agente')">
+          <label>Agente</label>
+          <input type="text" formControlName="agente" placeholder="Ej: penicilina, maní" />
+          @if (invalido($any(fila), 'agente')) { <span class="error">Campo obligatorio</span> }
+        </div>
+        <div class="campo">
+          <label>Tipo</label>
+          <select formControlName="tipo">
+            @for (t of tiposAlergia; track t.valor) { <option [value]="t.valor">{{ t.texto }}</option> }
+          </select>
+        </div>
+        <div class="campo">
+          <label>Severidad</label>
+          <select formControlName="severidad">
+            @for (s of severidades; track s.valor) { <option [value]="s.valor">{{ s.texto }}</option> }
+          </select>
+        </div>
+        <button type="button" class="btn-quitar" (click)="quitar(alergias, i)">Quitar</button>
+      </div>
+    }
+    <button type="button" class="btn-agregar" (click)="agregarAlergia()">+ Agregar alergia</button>
+  </div>
+
+  <!-- ENFERMEDADES CRÓNICAS -->
+  <div class="seccion" formArrayName="cronicas">
+    <h3>Enfermedades crónicas o previas</h3>
+    <p class="ayuda">Lo que el paciente ya padecía antes de esta consulta.</p>
+
+    @if (cronicas.length === 0) { <p class="vacio">Sin enfermedades crónicas registradas.</p> }
+
+    @for (fila of cronicas.controls; track fila; let i = $index) {
+      <div class="fila" [formGroupName]="i">
+        <div class="campo" [class.invalido]="invalido($any(fila), 'nombre')">
+          <label>Enfermedad</label>
+          <input type="text" formControlName="nombre" placeholder="Ej: hipertensión, asma" />
+          @if (invalido($any(fila), 'nombre')) { <span class="error">Campo obligatorio</span> }
+        </div>
+        <div class="campo" [class.invalido]="invalido($any(fila), 'anio')">
+          <label>Desde el año <small>· opcional</small></label>
+          <input type="number" formControlName="anio" placeholder="Ej: 2018" />
+          @if (invalido($any(fila), 'anio')) { <span class="error">Año no válido</span> }
+        </div>
+        <button type="button" class="btn-quitar" (click)="quitar(cronicas, i)">Quitar</button>
+      </div>
+    }
+    <button type="button" class="btn-agregar" (click)="agregarCronica()">+ Agregar enfermedad</button>
+  </div>
+
+  <!-- MEDICACIÓN HABITUAL -->
+  <div class="seccion" formArrayName="medicacion">
+    <h3>Medicación habitual</h3>
+    <p class="ayuda">Medicamentos que toma de forma regular (opcional).</p>
+
+    @if (medicacion.length === 0) { <p class="vacio">Sin medicación registrada.</p> }
+
+    @for (fila of medicacion.controls; track fila; let i = $index) {
+      <div class="fila" [formGroupName]="i">
+        <div class="campo" [class.invalido]="invalido($any(fila), 'nombre')">
+          <label>Medicamento</label>
+          <input type="text" formControlName="nombre" placeholder="Ej: losartán 50 mg" />
+          @if (invalido($any(fila), 'nombre')) { <span class="error">Campo obligatorio</span> }
+        </div>
+        <button type="button" class="btn-quitar" (click)="quitar(medicacion, i)">Quitar</button>
+      </div>
+    }
+    <button type="button" class="btn-agregar" (click)="agregarMedicacion()">+ Agregar medicamento</button>
+  </div>
+
+</div>
