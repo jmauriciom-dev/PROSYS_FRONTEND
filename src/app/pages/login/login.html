@@ -1,311 +1,370 @@
 <div class="login-container">
 
-
   <section class="login-brand-side">
 
     <!-- DESCRIPCIÓN PRINCIPAL -->
-
     <div class="brand-description">
-
       <h2>
         Tecnología y Conocimiento
         <span class="highlight-text">Para Un Mejor Diagnóstico</span>
       </h2>
-
       <p>
         Prosys integra el conocimiento del especialista
         con modelos probabilísticos para apoyar la
         evaluación y seguimiento de casos respiratorios.
       </p>
-
     </div>
 
-
-    <!--PULMÓN + FUNCIONALIDADES -->
-
+    <!-- PULMÓN + FUNCIONALIDADES -->
     <div class="feature-row">
-
       <div class="lungs-visual">
         <i class="fa-solid fa-lungs lungs-icon" aria-hidden="true"></i>
       </div>
 
       <div class="system-features">
-
         <div class="feature-item">
-          <div class="feature-icon">
-            <i class="fa-solid fa-lungs" aria-hidden="true"></i>
-          </div>
-          <div class="feature-text">
-            <strong>Diagnóstico</strong>
-            Probabilístico
-          </div>
+          <div class="feature-icon"><i class="fa-solid fa-lungs" aria-hidden="true"></i></div>
+          <div class="feature-text"><strong>Diagnóstico</strong>Probabilístico</div>
         </div>
-
         <div class="feature-item">
-          <div class="feature-icon">
-            <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
-          </div>
-          <div class="feature-text">
-            <strong>Seguimiento</strong>
-            de Pacientes
-          </div>
+          <div class="feature-icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></div>
+          <div class="feature-text"><strong>Seguimiento</strong>de Pacientes</div>
         </div>
-
         <div class="feature-item">
-          <div class="feature-icon">
-            <i class="fa-solid fa-user" aria-hidden="true"></i>
-          </div>
-          <div class="feature-text">
-            <strong>Registro</strong>
-            de Pacientes
-          </div>
+          <div class="feature-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
+          <div class="feature-text"><strong>Registro</strong>de Pacientes</div>
         </div>
-
         <div class="feature-item">
-          <div class="feature-icon">
-            <i class="fa-solid fa-brain" aria-hidden="true"></i>
-          </div>
-          <div class="feature-text">
-            <strong>Motor de Inferencia</strong>
-            Análisis Inteligente
-          </div>
+          <div class="feature-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></div>
+          <div class="feature-text"><strong>Motor de Inferencia</strong>Análisis Inteligente</div>
         </div>
-
       </div>
-
     </div>
 
-
     <!-- MENSAJE INFERIOR -->
-
     <div class="system-message">
-
-      <i
-        class="fa-solid fa-shield-heart"
-        aria-hidden="true"
-      ></i>
-
-      <span>
-        ¡Mejores Decisiones, Mayor Bienestar!
-      </span>
-
-      <i
-        class="fa-solid fa-wave-square"
-        aria-hidden="true"
-      ></i>
-
+      <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+      <span>¡Mejores Decisiones, Mayor Bienestar!</span>
+      <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
     </div>
 
   </section>
 
 
-  <!--PANEL DERECHO — LOGIN -->
-
+  <!-- PANEL DERECHO -->
   <section class="login-form-side">
 
     <div class="login-inner-content">
 
-
-      <!--IDENTIDAD PROSYS-->
-
+      <!-- IDENTIDAD PROSYS -->
       <div class="brand">
-
         <div class="brand-logo">
-
-          <i
-            class="fa-solid fa-lungs"
-            aria-hidden="true"
-          ></i>
-
-          <h1>
-            Pro<span>sys</span>
-          </h1>
-
+          <i class="fa-solid fa-lungs" aria-hidden="true"></i>
+          <h1>Pro<span>sys</span></h1>
         </div>
-
         <p class="brand-subtitle">
           Sistema Inteligente para el Análisis de Casos Respiratorios
         </p>
-
       </div>
 
-
-      <!--ENCABEZADO DEL LOGIN -->
-
-      <div class="access-label">
-        ACCESO AL SISTEMA
+      <!-- ===== TOGGLE LOGIN / REGISTRAR ===== -->
+      <div class="auth-toggle">
+        <button
+          type="button"
+          class="auth-toggle-btn"
+          [class.activo]="modo === 'login'"
+          (click)="cambiarModo('login')"
+        >
+          Iniciar Sesión
+        </button>
+        <button
+          type="button"
+          class="auth-toggle-btn"
+          [class.activo]="modo === 'registro'"
+          (click)="cambiarModo('registro')"
+        >
+          Registrarse
+        </button>
       </div>
 
-      <div class="access-line"></div>
+      <!-- ========================================================= -->
+      <!-- FORMULARIO DE LOGIN (se muestra solo si modo === 'login') -->
+      <!-- ========================================================= -->
+      <ng-container *ngIf="modo === 'login'">
 
+        <div class="access-label">ACCESO AL SISTEMA</div>
+        <div class="access-line"></div>
 
-      <h2 class="welcome-title">
-        Bienvenido
-      </h2>
+        <h2 class="welcome-title">Bienvenido</h2>
+        <p class="welcome-subtitle">
+          Inicia sesión para acceder al sistema y continuar
+          con el análisis de casos respiratorios.
+        </p>
 
-      <p class="welcome-subtitle">
-        Inicia sesión para acceder al sistema y continuar
-        con el análisis de casos respiratorios.
-      </p>
+        <!-- Mensaje de éxito tras registrarse -->
+        <div class="mensaje-exito" *ngIf="regExito">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span>{{ regExito }}</span>
+        </div>
+        
 
+        <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
 
-      <!-- =================================================
-           FORMULARIO DE ACCESO
-           ================================================= -->
+          <div class="form-group">
+            <label for="usuario">Usuario / Correo</label>
+            <div class="input-wrapper">
+              <i class="fa-regular fa-user input-icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                id="usuario"
+                name="usuario"
+                #usuarioInput="ngModel"
+                [(ngModel)]="usuario"
+                [class.input-error]="usuarioInput.invalid && usuarioInput.touched"
+                placeholder="usuario@prosys.pe"
+                autocomplete="username"
+                required
+              />
+            </div>
+            <div class="error-message" *ngIf="usuarioInput.invalid && usuarioInput.touched">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>Ingresa tu usuario o correo</span>
+            </div>
+          </div>
 
-      <form
-        (ngSubmit)="onSubmit()"
-        #loginForm="ngForm"
-      >
-        <!-- USUARIO -->
+          <div class="form-group">
+            <label for="contrasena">Contraseña</label>
+            <div class="password-wrapper">
+              <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
+              <input
+                [type]="mostrarContrasena ? 'text' : 'password'"
+                id="contrasena"
+                name="contrasena"
+                #contrasenaInput="ngModel"
+                [(ngModel)]="contrasena"
+                [class.input-error]="contrasenaInput.invalid && contrasenaInput.touched"
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-btn"
+                (click)="togglePassword()"
+                [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              >
+                <i class="fa-solid" [class.fa-eye]="!mostrarContrasena" [class.fa-eye-slash]="mostrarContrasena" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="error-message" *ngIf="contrasenaInput.invalid && contrasenaInput.touched">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>Ingresa tu contraseña</span>
+            </div>
+          </div>
 
+          <div class="login-options">
+            <label class="remember-option">
+              <input type="checkbox" name="recordarme" />
+              <span>Recordarme</span>
+            </label>
+            <a href="#" class="forgot-password" (click)="$event.preventDefault()">
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
+
+          <button type="submit" class="btn-primary" [disabled]="loginForm.invalid || cargando">
+            <span *ngIf="!cargando">Ingresar</span>
+            <span *ngIf="cargando" class="btn-spinner"></span>
+            <span *ngIf="cargando">Ingresando...</span>
+          </button>
+
+        </form>
+
+      </ng-container>
+
+     <ng-container *ngIf="modo === 'registro'">
+
+  <form (ngSubmit)="onRegistrar()" #registroForm="ngForm" class="form-registro">
+
+    <!-- Recuadro con borde: encabezado + campos -->
+    <div class="registro-panel">
+
+      <div class="registro-header">
+        <div class="registro-icono">
+          <i class="fa-solid fa-user-doctor" aria-hidden="true"></i>
+        </div>
+        <div class="registro-textos">
+          <span class="registro-etiqueta">CREAR CUENTA</span>
+          <h2 class="registro-titulo">Nuevo Especialista</h2>
+          <p class="registro-subtitulo">Regístrate Para Acceder Al Sistema.</p>
+        </div>
+      </div>
+
+      <!-- Fila 1: Nombre | Apellido -->
+      <div class="form-row">
         <div class="form-group">
-
-          <label for="usuario">
-            Usuario / Correo
-          </label>
-
+          <label for="regNombre">Nombre</label>
           <div class="input-wrapper">
-
-            <i
-              class="fa-regular fa-user input-icon"
-              aria-hidden="true"
-            ></i>
-
+            <i class="fa-regular fa-user input-icon" aria-hidden="true"></i>
             <input
               type="text"
-              id="usuario"
-              name="usuario"
-              #usuarioInput="ngModel"
-              [(ngModel)]="usuario"
-              [class.input-error]="usuarioInput.invalid && usuarioInput.touched"
-              placeholder="usuario@prosys.pe"
-              autocomplete="username"
+              id="regNombre"
+              name="regNombre"
+              #regNombreInput="ngModel"
+              [(ngModel)]="regNombre"
+              [class.input-error]="regNombreInput.invalid && regNombreInput.touched"
+              placeholder="Juan"
               required
             />
-
           </div>
-
-          <div class="error-message" *ngIf="usuarioInput.invalid && usuarioInput.touched">
+          <div class="error-message" *ngIf="regNombreInput.invalid && regNombreInput.touched">
             <i class="fa-solid fa-circle-exclamation"></i>
-            <span>Ingresa tu usuario o correo</span>
+            <span>Campo Obligatorio</span>
           </div>
-
         </div>
 
-        <!--CONTRASEÑA -->
-
         <div class="form-group">
-
-          <label for="contrasena">
-            Contraseña
-          </label>
-
-          <div class="password-wrapper">
-
-            <i
-              class="fa-solid fa-lock input-icon"
-              aria-hidden="true"
-            ></i>
-
+          <label for="regApellido">Apellido</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-user input-icon" aria-hidden="true"></i>
             <input
-              [type]="mostrarContrasena ? 'text' : 'password'"
-              id="contrasena"
-              name="contrasena"
-              #contrasenaInput="ngModel"
-              [(ngModel)]="contrasena"
-              [class.input-error]="contrasenaInput.invalid && contrasenaInput.touched"
-              placeholder="Ingresa tu contraseña"
-              autocomplete="current-password"
+              type="text"
+              id="regApellido"
+              name="regApellido"
+              #regApellidoInput="ngModel"
+              [(ngModel)]="regApellido"
+              [class.input-error]="regApellidoInput.invalid && regApellidoInput.touched"
+              placeholder="Pérez"
               required
             />
+          </div>
+          <div class="error-message" *ngIf="regApellidoInput.invalid && regApellidoInput.touched">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Campo Obligatorio</span>
+          </div>
+        </div>
+      </div>
 
+      <!-- Fila 2: Correo | Colegiatura -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="regCorreo">Correo</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope input-icon" aria-hidden="true"></i>
+            <input
+              type="email"
+              id="regCorreo"
+              name="regCorreo"
+              #regCorreoInput="ngModel"
+              [(ngModel)]="regCorreo"
+              [class.input-error]="regCorreoInput.invalid && regCorreoInput.touched"
+              placeholder="correo@prosys.pe"
+              autocomplete="email"
+              required
+              email
+            />
+          </div>
+          <div class="error-message" *ngIf="regCorreoInput.invalid && regCorreoInput.touched">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Correo no Válido</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regColegiatura">Colegiatura (CMP)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-id-card input-icon" aria-hidden="true"></i>
+            <input
+              type="text"
+              id="regColegiatura"
+              name="regColegiatura"
+              #regColegiaturaInput="ngModel"
+              [(ngModel)]="regColegiatura"
+              [class.input-error]="regColegiaturaInput.invalid && regColegiaturaInput.touched"
+              placeholder="CMP 48521"
+              required
+            />
+          </div>
+          <div class="error-message" *ngIf="regColegiaturaInput.invalid && regColegiaturaInput.touched">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Ingresa tu CMP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Contraseña | Confirmar contraseña -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="regContrasena">Contraseña</label>
+          <div class="password-wrapper">
+            <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
+            <input
+              [type]="regMostrarContrasena ? 'text' : 'password'"
+              id="regContrasena"
+              name="regContrasena"
+              #regContrasenaInput="ngModel"
+              [(ngModel)]="regContrasena"
+              [class.input-error]="regContrasenaInput.invalid && regContrasenaInput.touched"
+              placeholder="Mínimo 6"
+              autocomplete="new-password"
+              required
+              minlength="6"
+            />
             <button
               type="button"
               class="toggle-btn"
-              (click)="togglePassword()"
-              [attr.aria-label]="
-                mostrarContrasena
-                  ? 'Ocultar contraseña'
-                  : 'Mostrar contraseña'
-              "
+              (click)="toggleRegPassword()"
+              [attr.aria-label]="regMostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
             >
-
-              <i
-                class="fa-solid"
-                [class.fa-eye]="!mostrarContrasena"
-                [class.fa-eye-slash]="mostrarContrasena"
-                aria-hidden="true"
-              ></i>
-
+              <i class="fa-solid" [class.fa-eye]="!regMostrarContrasena" [class.fa-eye-slash]="regMostrarContrasena" aria-hidden="true"></i>
             </button>
-
           </div>
-
-          <div class="error-message" *ngIf="contrasenaInput.invalid && contrasenaInput.touched">
+          <div class="error-message" *ngIf="regContrasenaInput.invalid && regContrasenaInput.touched">
             <i class="fa-solid fa-circle-exclamation"></i>
-            <span>Ingresa tu contraseña</span>
+            <span>Mínimo 6 Caracteres</span>
           </div>
-
         </div>
 
-
-        <!--OPCIONES DEL LOGIN-->
-
-        <div class="login-options">
-
-          <label class="remember-option">
-
+        <div class="form-group">
+          <label for="regConfirmarContrasena">Confirmar Contraseña</label>
+          <div class="password-wrapper">
+            <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
             <input
-              type="checkbox"
-              name="recordarme"
+              [type]="regMostrarContrasena ? 'text' : 'password'"
+              id="regConfirmarContrasena"
+              name="regConfirmarContrasena"
+              #regConfirmarInput="ngModel"
+              [(ngModel)]="regConfirmarContrasena"
+              placeholder="Repite contraseña"
+              autocomplete="new-password"
+              required
             />
-
-            <span>
-              Recordarme
-            </span>
-
-          </label>
-
-          <a href="#"
-            class="forgot-password"
-            (click)="$event.preventDefault()"
-          >
-            ¿Olvidaste tu contraseña?
-            
-          </a>
-
+          </div>
         </div>
+      </div>
 
+    </div>
+    <!-- fin del recuadro -->
 
-        <!-- BOTÓN DE INGRESO -->
+    <!-- Mensaje de error general (ej: contraseñas no coinciden) -->
+    <div class="error-message error-general" *ngIf="regError">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ regError }}</span>
+    </div>
 
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="loginForm.invalid || cargando"
-        >
-          <span *ngIf="!cargando">Ingresar</span>
-          <span *ngIf="cargando" class="btn-spinner"></span>
-          <span *ngIf="cargando">Ingresando...</span>
-        </button>
+    <button type="submit" class="btn-primary" [disabled]="registroForm.invalid || regCargando">
+      <span *ngIf="!regCargando">Crear cuenta</span>
+      <span *ngIf="regCargando" class="btn-spinner"></span>
+      <span *ngIf="regCargando">Creando cuenta...</span>
+    </button>
 
-      </form>
+  </form>
 
-
-      <!-- PIE DE LOGIN  -->
-
+</ng-container>
+      <!-- PIE DE LOGIN -->
       <div class="login-footer">
-
-        <i
-          class="fa-solid fa-wave-square"
-          aria-hidden="true"
-        ></i>
-
-        <span>
-          Prosys | Salud Respiratoria Inteligente
-        </span>
-
+        <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
+        <span>Prosys | Salud Respiratoria Inteligente</span>
       </div>
 
     </div>

@@ -1,37 +1,99 @@
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common'; // Para *ngIf
+import { FormsModule } from '@angular/forms'; // Para [(ngModel)] y #variable="ngModel"
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 @Component({
-  imports: [FormsModule,CommonModule],
   selector: 'app-login',
   standalone: true,
-  styleUrl: './login.css',
+  imports: [CommonModule, FormsModule],
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
-
 export class Login {
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
+  // ===== Controla qué formulario se muestra: 'login' o 'registro' =====
+  modo: 'login' | 'registro' = 'login';
+
+  cambiarModo(nuevoModo: 'login' | 'registro') {
+    this.modo = nuevoModo;
+    this.regExito = '';
+    this.regError = '';
+  }
+
+  // ===== Campos del formulario de LOGIN =====
   usuario: string = '';
   contrasena: string = '';
   mostrarContrasena: boolean = false;
-  cargando: boolean = false; // Variable para controlar el estado de carga
+  cargando: boolean = false;
 
-  constructor(private router: Router) {}
-
-  togglePassword() { // al hacer clic en el ícono del "ojo"
+  togglePassword() {
     this.mostrarContrasena = !this.mostrarContrasena;
   }
+
   onSubmit() {
-    this.cargando = true; // Inicia el estado de carga
-    
+    this.cargando = true;
+    this.regExito = '';
     console.log('Usuario:', this.usuario);
     console.log('Contraseña:', this.contrasena);
 
     setTimeout(() => {
-      this.router.navigate(['/dashboard']); // Redirige al dashboard después del login  
-    },1200); // Simula un retraso de 1.2 segundos para mostrar el spinner 
-   }
- }
+      this.router.navigate(['/dashboard']);
+    }, 1500);
+  }
 
+  // ===== Campos del formulario de REGISTRO =====
+  regNombre: string = '';
+  regApellido: string = '';
+  regCorreo: string = '';
+  regColegiatura: string = '';
+  regContrasena: string = '';
+  regConfirmarContrasena: string = '';
+  regMostrarContrasena: boolean = false;
+  regCargando: boolean = false;
+  regError: string = '';
+  regExito: string = '';
 
+  toggleRegPassword() {
+    this.regMostrarContrasena = !this.regMostrarContrasena;
+  }
+
+  onRegistrar() {
+    if (this.regContrasena !== this.regConfirmarContrasena) {
+      this.regError = 'Las contraseñas no coinciden';
+      return;
+    }
+
+    this.regError = '';
+    this.regCargando = true;
+
+    console.log('Registro:', {
+      nombre: this.regNombre,
+      apellido: this.regApellido,
+      correo: this.regCorreo,
+      colegiatura: this.regColegiatura,
+      contrasena: this.regContrasena,
+    });
+
+    setTimeout(() => {
+      this.regCargando = false;
+      this.limpiarRegistro();
+      this.regExito = 'Cuenta creada. Ya puedes iniciar sesión.';
+      this.modo = 'login';
+      this.cdr.markForCheck(); // avisa a Angular que refresque la vista
+      this.cdr.detectChanges(); // refresco inmediato (por si la app es zoneless)
+    }, 1500);
+  }
+
+  private limpiarRegistro() {
+    this.regNombre = '';
+    this.regApellido = '';
+    this.regCorreo = '';
+    this.regColegiatura = '';
+    this.regContrasena = '';
+    this.regConfirmarContrasena = '';
+    this.regMostrarContrasena = false;
+  }
+}
