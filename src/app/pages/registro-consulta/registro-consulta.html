@@ -1,6 +1,49 @@
 <div class="pagina">
   <h1>Registro de consulta</h1>
 
+  <section class="contexto-paciente" aria-labelledby="paciente-titulo">
+    <div class="contexto-cabecera">
+      <div>
+        <p id="paciente-titulo" class="contexto-etiqueta">Paciente de esta consulta</p>
+        <select aria-label="Seleccionar paciente" [value]="pacienteId()"
+                (change)="cambiarPaciente($any($event.target).value)">
+          <option value="">Selecciona un paciente</option>
+          @for (paciente of pacientes(); track paciente.id) {
+            <option [value]="paciente.id">{{ paciente.nombres }} {{ paciente.apellidos }}</option>
+          }
+        </select>
+      </div>
+
+      @if (pacienteSeleccionado(); as paciente) {
+        <div class="datos-paciente">
+          <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong>
+          <span>DNI {{ paciente.dni }}</span>
+          <span>{{ edad(paciente) }} años</span>
+          <span class="estado-paciente">{{ textoEstado(paciente.estado) }}</span>
+          <span>Última consulta: {{ fecha(paciente.ultimaConsulta) }}</span>
+        </div>
+      } @else {
+        <p class="sin-paciente">Selecciona un paciente para asociar esta consulta.</p>
+      }
+    </div>
+
+    @if (pacienteSeleccionado()) {
+      <div class="resumen-paciente" aria-label="Resumen clínico del formulario">
+        <span><strong>{{ cantidadSignosVitales() }}</strong> signos vitales</span>
+        <span><strong>{{ cantidadAntecedentes() }}</strong> antecedentes</span>
+        <span><strong>{{ cantidadSintomas() }}</strong> síntomas marcados</span>
+        <span><strong>{{ cantidadEnfermedades() }}</strong> enfermedades</span>
+      </div>
+      <div class="estado-secciones" aria-label="Estado de las secciones">
+        @for (p of pestanas; track p.id) {
+          <span [class.guardada]="seccionGuardada(p.id)">
+            {{ p.texto }}: {{ seccionGuardada(p.id) ? 'Guardada' : 'Pendiente' }}
+          </span>
+        }
+      </div>
+    }
+  </section>
+
   <!-- Pestañas -->
   <nav class="pestanas">
     @for (p of pestanas; track p.id) {
@@ -16,15 +59,18 @@
   <!-- Panel de la pestaña activa -->
   <section class="panel">
     @switch (pestanaActiva()) {
-      @case ('sintomas') { <app-sintomas [form]="form.controls.sintomas" /> }
-      @case ('enfermedades') { <app-enfermedades [form]="form.controls.enfermedades" /> }
       @case ('signosVitales') { <app-signos-vitales [form]="form.controls.signosVitales" /> }
       @case ('antecedentes') { <app-antecedentes [form]="form.controls.antecedentes" /> }
+      @case ('sintomas') { <app-sintomas [form]="form.controls.sintomas" /> }
+      @case ('enfermedades') { <app-enfermedades [form]="form.controls.enfermedades" /> }
     }
   </section>
 
   <div class="acciones">
     @if (mensaje()) { <span class="mensaje">{{ mensaje() }}</span> }
+    <button type="button" class="btn-seccion" (click)="guardarSeccion()">
+      Guardar {{ textoSeccionActual() }}
+    </button>
     <button type="button" class="btn-guardar" (click)="guardar()">Guardar consulta</button>
   </div>
 </div>
