@@ -4,6 +4,103 @@
   margin-bottom: 18px;
 }
 
+.contexto-paciente {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.contexto-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.contexto-etiqueta {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.contexto-cabecera select {
+  min-width: 230px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-white);
+  font-size: 15px;
+}
+
+.datos-paciente {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.datos-paciente strong {
+  color: var(--color-primary-dark);
+  font-size: 16px;
+}
+
+.estado-paciente {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8f5ed;
+  color: #2c8a5b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sin-paciente {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.resumen-paciente {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #edf2f6;
+}
+
+.resumen-paciente span {
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #f4f8fb;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.resumen-paciente strong {
+  color: var(--color-primary);
+}
+
+.estado-secciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.estado-secciones span {
+  color: var(--color-text-secondary);
+}
+
+.estado-secciones span.guardada {
+  color: #2c8a5b;
+  font-weight: 600;
+}
+
 .pestanas {
   display: flex;
   gap: 6px;
@@ -77,4 +174,31 @@
 
 .btn-guardar:hover {
   background: var(--color-primary);
+}
+
+.btn-seccion {
+  background: var(--color-white);
+  color: var(--color-blue);
+  border: 1px solid var(--color-blue);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-seccion:hover {
+  background: #eef6ff;
+}
+
+@media (max-width: 720px) {
+  .contexto-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .contexto-cabecera select {
+    width: 100%;
+  }
 }

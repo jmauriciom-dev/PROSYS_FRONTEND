@@ -1,15 +1,44 @@
+.seccion {
+  margin-bottom: 28px;
+}
 
-.seccion { margin-bottom: 28px; }
-.seccion h3 { color: var(--color-primary-dark); font-size: 17px; margin-bottom: 4px; }
-.ayuda { color: var(--color-text-secondary); font-size: 13px; margin-bottom: 14px; }
+.seccion h3 {
+  color: var(--color-primary-dark);
+  font-size: 17px;
+  margin-bottom: 4px;
+}
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.ayuda {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
 
-.campo { display: flex; flex-direction: column; gap: 6px; }
-.campo label { font-size: 13px; font-weight: 600; color: var(--color-text); }
-.campo label small { font-weight: 400; color: var(--color-text-secondary); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
 
-.campo input, .campo select {
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.campo label small {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.campo input,
+.campo select {
   padding: 10px 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -17,9 +46,21 @@
   background: var(--color-white);
   color: var(--color-text);
 }
-.campo input:focus, .campo select:focus { outline: 2px solid var(--color-blue); border-color: transparent; }
-.campo.invalido input { border-color: var(--color-alerta); }
-.error { color: var(--color-alerta); font-size: 12px; }
+
+.campo input:focus,
+.campo select:focus {
+  outline: 2px solid var(--color-blue);
+  border-color: transparent;
+}
+
+.campo.invalido input {
+  border-color: var(--color-alerta);
+}
+
+.error {
+  color: var(--color-alerta);
+  font-size: 12px;
+}
 
 /* Filas de las listas que crecen (alergias, crónicas, medicación) */
 .fila {
@@ -34,13 +75,35 @@
   margin-bottom: 10px;
 }
 
-.btn-agregar, .btn-quitar {
-  border: none; border-radius: 8px; cursor: pointer; font-size: 14px; padding: 9px 14px;
+.btn-agregar,
+.btn-quitar {
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 9px 14px;
 }
-.btn-agregar { background: var(--color-blue); color: #fff; }
-.btn-agregar:hover { background: var(--color-primary); }
-.btn-quitar { background: #fdecec; color: var(--color-alerta); }
-.vacio { color: var(--color-text-secondary); font-size: 14px; font-style: italic; margin-bottom: 10px; }
+
+.btn-agregar {
+  background: var(--color-blue);
+  color: #fff;
+}
+
+.btn-agregar:hover {
+  background: var(--color-primary);
+}
+
+.btn-quitar {
+  background: #fdecec;
+  color: var(--color-alerta);
+}
+
+.vacio {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-style: italic;
+  margin-bottom: 10px;
+}
 
 
 /* BANNER DE CABECERA */
@@ -68,9 +131,15 @@
   box-shadow: 0 6px 14px rgba(29, 95, 209, 0.28);
 }
 
-.banner-cabecera .banner-icono i { font-size: 22px; color: #fff; }
+.banner-cabecera .banner-icono i {
+  font-size: 22px;
+  color: #fff;
+}
 
-.banner-cabecera .banner-texto { position: relative; z-index: 1; }
+.banner-cabecera .banner-texto {
+  position: relative;
+  z-index: 1;
+}
 
 .banner-cabecera .banner-texto h3 {
   margin: 0 0 2px;
@@ -96,7 +165,11 @@
   pointer-events: none;
 }
 
-.banner-cabecera .banner-pulmones { font-size: 70px; color: #1d5fd1; opacity: 0.14; }
+.banner-cabecera .banner-pulmones {
+  font-size: 70px;
+  color: #1d5fd1;
+  opacity: 0.14;
+}
 
 .banner-cabecera .banner-frase {
   max-width: 150px;
@@ -107,19 +180,28 @@
   color: #2b4a80;
 }
 
-.banner-cabecera .banner-frase i { margin-left: 6px; color: #3b8bf5; }
+.banner-cabecera .banner-frase i {
+  margin-left: 6px;
+  color: #3b8bf5;
+}
 
 @media (max-width: 768px) {
-  .banner-cabecera .banner-deco { display: none; }
+  .banner-cabecera .banner-deco {
+    display: none;
+  }
 }
 
 
 /* BUSCADOR (Síntomas y Enfermedades) */
-.buscador { position: relative; margin-bottom: 16px; }
+.buscador {
+  position: relative;
+  margin-bottom: 16px;
+}
 
 .buscador input {
   width: 100%;
-  padding: 10px 12px 10px 38px; /* espacio a la izquierda para la lupa */
+  padding: 10px 12px 10px 38px;
+  /* espacio a la izquierda para la lupa */
   border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 14px;
@@ -127,7 +209,10 @@
   color: var(--color-text);
 }
 
-.buscador input:focus { outline: 2px solid var(--color-blue); border-color: transparent; }
+.buscador input:focus {
+  outline: 2px solid var(--color-blue);
+  border-color: transparent;
+}
 
 .buscador i {
   position: absolute;
@@ -140,7 +225,12 @@
 
 
 /*  FILTROS TIPO PILL*/
-.filtros-categoria { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.filtros-categoria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
 
 .chip-filtro {
   border: 1px solid var(--color-border);
@@ -153,7 +243,9 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.chip-filtro:hover { border-color: var(--color-blue); }
+.chip-filtro:hover {
+  border-color: var(--color-blue);
+}
 
 .chip-filtro.activo {
   background: var(--color-primary);
@@ -201,7 +293,9 @@
   padding-right: 24px;
 }
 
-.tarjeta-seleccionable.seleccionada .tarjeta-nombre { color: #0b2a5b; }
+.tarjeta-seleccionable.seleccionada .tarjeta-nombre {
+  color: #0b2a5b;
+}
 
 /* Check circular con efecto "pop" */
 .tarjeta-check {
@@ -221,7 +315,9 @@
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.tarjeta-seleccionable.seleccionada .tarjeta-check { transform: scale(1); }
+.tarjeta-seleccionable.seleccionada .tarjeta-check {
+  transform: scale(1);
+}
 
 
 /*  ENFERMEDADES*/
@@ -246,7 +342,7 @@
   --fondo: #fff;
   min-height: 90px;
   padding-left: 24px;
-  border-left-color: transparent; 
+  border-left-color: transparent;
   background:
     linear-gradient(#2f6fe4, #2f6fe4) left center / 6px 100% no-repeat border-box,
     var(--fondo) border-box;
@@ -293,10 +389,17 @@
 
 .tarjeta-detalle select:hover,
 .tarjeta-detalle select:focus,
-.tarjeta-detalle input:focus { border-color: #3b8bf5; }
+.tarjeta-detalle input:focus {
+  border-color: #3b8bf5;
+}
 
-.tarjeta-detalle input { padding: 0 10px; }
-.tarjeta-detalle input::placeholder { color: #9aabb9; }
+.tarjeta-detalle input {
+  padding: 0 10px;
+}
+
+.tarjeta-detalle input::placeholder {
+  color: #9aabb9;
+}
 
 /* Select con flecha propia */
 .tarjeta-detalle select {
@@ -312,7 +415,11 @@
   background-color: #fff;
 }
 
-.tarjeta-detalle select option { background: #fff; color: #0b2a5b; font-weight: 500; }
+.tarjeta-detalle select option {
+  background: #fff;
+  color: #0b2a5b;
+  font-weight: 500;
+}
 
 .tarjeta-detalle select:has(option:nth-child(1):checked) {
   background-color: #e8f7f0;
@@ -332,7 +439,12 @@
   color: #b42318;
 }
 
-.resumen-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.resumen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
 
 .chip-resumen {
   display: flex;

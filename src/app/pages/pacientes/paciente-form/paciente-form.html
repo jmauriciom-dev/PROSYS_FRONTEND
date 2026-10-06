@@ -1,0 +1,83 @@
+<div class="fondo">
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="titulo-paciente">
+
+    <h2 id="titulo-paciente">Agregar paciente</h2>
+
+    <form [formGroup]="form" (ngSubmit)="guardarPaciente()" novalidate>
+      <div class="contenido">
+
+        <!-- Campos -->
+        <div class="campos">
+          <div class="campo" [class.invalido]="error('nombres')">
+            <label for="nombres">Nombres</label>
+            <input #primerCampo id="nombres" type="text" formControlName="nombres" autocomplete="off" />
+            @if (error('nombres'); as msg) { <span class="error">{{ msg }}</span> }
+          </div>
+
+          <div class="campo" [class.invalido]="error('apellidos')">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" type="text" formControlName="apellidos" autocomplete="off" />
+            @if (error('apellidos'); as msg) { <span class="error">{{ msg }}</span> }
+          </div>
+
+          <div class="campo" [class.invalido]="error('dni')">
+            <label for="dni">DNI</label>
+            <input id="dni" type="text" inputmode="numeric" maxlength="8" formControlName="dni"
+                   autocomplete="off" (input)="soloDigitos($event)" />
+            @if (error('dni'); as msg) { <span class="error">{{ msg }}</span> }
+          </div>
+
+          <div class="campo" [class.invalido]="error('fechaNacimiento')">
+            <label for="nacimiento">Fecha de nacimiento</label>
+            <input id="nacimiento" type="date" [max]="hoy" formControlName="fechaNacimiento" />
+            @if (error('fechaNacimiento'); as msg) { <span class="error">{{ msg }}</span> }
+          </div>
+
+          <div class="campo" [class.invalido]="error('estado')">
+            <label for="estado">Estado</label>
+            <select id="estado" formControlName="estado">
+              <option value="" disabled>Selecciona un estado</option>
+              @for (e of estados; track e.valor) { <option [value]="e.valor">{{ e.texto }}</option> }
+            </select>
+            @if (error('estado'); as msg) { <span class="error">{{ msg }}</span> }
+          </div>
+
+          <div class="campo" [class.invalido]="error('ultimaConsulta')">
+            <label for="consulta">Última consulta <small>(opcional)</small></label>
+            <input id="consulta" type="date" [max]="hoy" formControlName="ultimaConsulta" />
+            @if (error('ultimaConsulta'); as msg) { <span class="error">{{ msg }}</span> }
+          </div>
+        </div>
+
+        <!-- Foto -->
+        <div class="foto-col">
+          <input #archivo type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="elegirFoto($event)" />
+
+          <button type="button" class="foto-caja" [class.con-foto]="foto()"
+                  [attr.aria-label]="foto() ? 'Cambiar foto del paciente' : 'Subir foto del paciente'"
+                  (click)="archivo.click()">
+            @if (foto()) {
+              <img [src]="foto()" alt="Vista previa de la foto del paciente" />
+            } @else {
+              <span class="mas" aria-hidden="true">+</span>
+              <span class="texto-foto">Subir foto</span>
+            }
+          </button>
+
+          @if (foto()) {
+            <button type="button" class="btn-texto" (click)="quitarFoto($event)">Quitar foto</button>
+          }
+          @if (errorFoto()) { <span class="error" role="alert">{{ errorFoto() }}</span> }
+          @else { <span class="ayuda">JPG, PNG o WEBP · máximo 2 MB</span> }
+        </div>
+
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="cerrar.emit()">Cancelar</button>
+        <button type="submit" class="btn-principal">Guardar paciente</button>
+      </div>
+    </form>
+
+  </div>
+</div>
