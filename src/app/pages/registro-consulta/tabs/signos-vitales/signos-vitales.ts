@@ -1,45 +1,141 @@
 import { Component, input } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-// Lista de campos: para agregar o quitar un signo vital solo se toca esta lista.
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+
+
+// Lista de signos vitales utilizados por el formulario.
 export const CAMPOS_SIGNOS = [
-  { nombre: 'sistolica',   etiqueta: 'Presión sistólica',      unidad: 'mmHg',  min: 50, max: 250, requerido: true },
-  { nombre: 'diastolica',  etiqueta: 'Presión diastólica',     unidad: 'mmHg',  min: 30, max: 150, requerido: true },
-  { nombre: 'glucosa',     etiqueta: 'Glucosa',                unidad: 'mg/dL', min: 20, max: 600, requerido: true },
-  { nombre: 'temperatura', etiqueta: 'Temperatura',            unidad: '°C',    min: 30, max: 45,  requerido: true },
-  { nombre: 'saturacion',  etiqueta: 'Saturación de oxígeno',  unidad: '%',     min: 50, max: 100, requerido: false },
-  { nombre: 'frecuencia',  etiqueta: 'Frecuencia cardíaca',    unidad: 'lpm',   min: 30, max: 220, requerido: false },
+  {
+    nombre: 'sistolica',
+    etiqueta: 'Presión sistólica',
+    unidad: 'mmHg',
+    min: 50,
+    max: 250,
+    requerido: true,
+  },
+  {
+    nombre: 'diastolica',
+    etiqueta: 'Presión diastólica',
+    unidad: 'mmHg',
+    min: 30,
+    max: 150,
+    requerido: true,
+  },
+  {
+    nombre: 'glucosa',
+    etiqueta: 'Glucosa',
+    unidad: 'mg/dL',
+    min: 20,
+    max: 600,
+    requerido: true,
+  },
+  {
+    nombre: 'temperatura',
+    etiqueta: 'Temperatura',
+    unidad: '°C',
+    min: 30,
+    max: 45,
+    requerido: true,
+  },
+  {
+    nombre: 'saturacion',
+    etiqueta: 'Saturación de oxígeno',
+    unidad: '%',
+    min: 50,
+    max: 100,
+    requerido: false,
+  },
+  {
+    nombre: 'frecuencia',
+    etiqueta: 'Frecuencia cardíaca',
+    unidad: 'lpm',
+    min: 30,
+    max: 220,
+    requerido: false,
+  },
+  {
+    nombre: 'frecuenciaRespiratoria',
+    etiqueta: 'Frecuencia respiratoria',
+    unidad: 'rpm',
+    min: 5,
+    max: 60,
+    requerido: false,
+  },
 ];
 
-// El formulario padre llama a esta función para crear el grupo de esta pestaña.
-export function crearFormSignosVitales(fb: FormBuilder) {
+
+// Crea el grupo de signos vitales utilizado
+// dentro del formulario principal de la consulta.
+export function crearFormSignosVitales(
+  fb: FormBuilder,
+) {
   const controles: Record<string, any> = {};
-  for (const c of CAMPOS_SIGNOS) {
-    const validadores = [Validators.min(c.min), Validators.max(c.max)];
-    if (c.requerido) validadores.push(Validators.required);
-    controles[c.nombre] = [null, validadores];
+
+  for (const campo of CAMPOS_SIGNOS) {
+    const validadores = [
+      Validators.min(campo.min),
+      Validators.max(campo.max),
+    ];
+
+    if (campo.requerido) {
+      validadores.push(
+        Validators.required,
+      );
+    }
+
+    controles[campo.nombre] = [
+      null,
+      validadores,
+    ];
   }
+
   return fb.group(controles);
 }
 
+
 @Component({
   selector: 'app-signos-vitales',
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+  ],
   templateUrl: './signos-vitales.html',
   styleUrl: '../tab-comun.css',
 })
 export class SignosVitales {
-  form = input.required<FormGroup>(); // recibe el grupo "signosVitales" del padre
+  // Recibe el grupo signosVitales
+  // creado por el componente padre.
+  form = input.required<FormGroup>();
+
   campos = CAMPOS_SIGNOS;
 
+
   invalido(nombre: string): boolean {
-    const c = this.form().get(nombre);
-    return !!c && c.invalid && c.touched;
+    const control = this.form().get(nombre);
+
+    return Boolean(
+      control
+      && control.invalid
+      && control.touched
+    );
   }
 
-  mensajeError(nombre: string, min: number, max: number): string {
-    const c = this.form().get(nombre);
-    if (c?.hasError('required')) return 'Campo obligatorio';
+
+  mensajeError(
+    nombre: string,
+    min: number,
+    max: number,
+  ): string {
+    const control = this.form().get(nombre);
+
+    if (control?.hasError('required')) {
+      return 'Campo obligatorio';
+    }
+
     return `Valor entre ${min} y ${max}`;
   }
 }

@@ -202,3 +202,354 @@
     width: 100%;
   }
 }
+
+/* =====================================================
+   BOTÓN DE EVALUACIÓN
+   ===================================================== */
+
+.btn-evaluar {
+  border: 0;
+  border-radius: 10px;
+  padding: 0.85rem 1.2rem;
+  background: #087c8c;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.btn-evaluar:hover:not(:disabled) {
+  background: #066b79;
+  transform: translateY(-1px);
+}
+
+.btn-evaluar:focus-visible {
+  outline: 3px solid rgba(8, 124, 140, 0.28);
+  outline-offset: 2px;
+}
+
+.btn-evaluar:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+
+/* =====================================================
+   ERROR DE EVALUACIÓN
+   ===================================================== */
+
+.error-evaluacion {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #efb8b8;
+  border-radius: 12px;
+  background: #fff4f4;
+  color: #842029;
+}
+
+.error-evaluacion p {
+  margin: 0.4rem 0 0;
+}
+
+.ayuda-error {
+  font-size: 0.88rem;
+  opacity: 0.82;
+}
+
+
+/* =====================================================
+   RESULTADOS
+   ===================================================== */
+
+.resultados-inferencia {
+  margin-top: 1.5rem;
+  padding: 1.4rem;
+  border: 1px solid #d7e4ec;
+  border-radius: 16px;
+  background: #f8fbfd;
+}
+
+.resultado-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.resultado-etiqueta {
+  margin: 0 0 0.25rem;
+  color: #087c8c;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resultado-cabecera h2 {
+  margin: 0;
+  color: #183b56;
+}
+
+.resultado-subtitulo {
+  margin: 0.4rem 0 0;
+  color: #647789;
+}
+
+.badge-candidato {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  background: #fff1c2;
+  color: #735500;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+
+/* =====================================================
+   RANKING
+   ===================================================== */
+
+.ranking {
+  margin-bottom: 1.5rem;
+}
+
+.ranking h3 {
+  margin: 0 0 0.8rem;
+  color: #183b56;
+}
+
+.ranking-lista {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ranking-elemento {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  border: 1px solid #dbe7ee;
+  border-radius: 12px;
+  padding: 0.9rem;
+  background: #ffffff;
+}
+
+.ranking-posicion {
+  display: grid;
+  flex: 0 0 2.2rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0f3f5;
+  color: #087c8c;
+  font-weight: 800;
+}
+
+.ranking-contenido {
+  flex: 1;
+  min-width: 0;
+}
+
+.ranking-superior {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ranking-superior strong {
+  color: #183b56;
+}
+
+.ranking-porcentaje {
+  color: #087c8c;
+  font-weight: 800;
+}
+
+.barra-probabilidad {
+  width: 100%;
+  height: 8px;
+  margin: 0.55rem 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4ebef;
+}
+
+.barra-progreso {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #11a4b8,
+    #087c8c
+  );
+}
+
+.senal {
+  color: #677985;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.senal.positiva {
+  color: #9b5a00;
+}
+
+
+/* =====================================================
+   TARJETAS DE MODELOS
+   ===================================================== */
+
+.resultados-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.resultado-tarjeta {
+  border: 1px solid #d9e4ea;
+  border-radius: 14px;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.resultado-tarjeta.resultado-positivo {
+  border-color: #e6c777;
+  box-shadow:
+    inset 4px 0 0 #dba935;
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.tarjeta-cabecera h3 {
+  margin: 0;
+  color: #183b56;
+}
+
+.modelo-version {
+  display: block;
+  margin-top: 0.25rem;
+  color: #778995;
+  font-size: 0.78rem;
+}
+
+.estado-modelo {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem;
+  background: #eef3f6;
+  color: #4d6474;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.probabilidad-principal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 1rem 0;
+}
+
+.probabilidad-principal strong {
+  color: #087c8c;
+  font-size: 1.8rem;
+}
+
+.probabilidad-principal span {
+  color: #647789;
+  font-size: 0.82rem;
+}
+
+.datos-modelo {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.datos-modelo div {
+  border-radius: 9px;
+  padding: 0.65rem;
+  background: #f4f8fa;
+}
+
+.datos-modelo dt {
+  color: #67808f;
+  font-size: 0.75rem;
+}
+
+.datos-modelo dd {
+  margin: 0.2rem 0 0;
+  color: #183b56;
+  font-weight: 800;
+}
+
+.evidencias-descartadas {
+  margin-top: 0.9rem;
+  color: #754e00;
+  font-size: 0.82rem;
+}
+
+.evidencias-descartadas summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.evidencias-descartadas ul {
+  padding-left: 1.15rem;
+}
+
+
+/* =====================================================
+   ADVERTENCIA
+   ===================================================== */
+
+.advertencia-modelo {
+  margin-top: 1.25rem;
+  border-left: 4px solid #c98c00;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  background: #fff8e4;
+  color: #624900;
+}
+
+.advertencia-modelo p {
+  margin: 0.35rem 0 0;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 800px) {
+  .resultado-cabecera {
+    flex-direction: column;
+  }
+
+  .resultados-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .datos-modelo {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones {
+    align-items: stretch;
+  }
+
+  .acciones button {
+    width: 100%;
+  }
+}
