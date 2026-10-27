@@ -1,5 +1,44 @@
 <div [formGroup]="form()">
+<div
+  class="seccion"
+  formGroupName="respiratorios"
+>
+  <h3>
+    Antecedentes respiratorios
+  </h3>
 
+  <p class="ayuda">
+    Indica si el paciente tiene antecedentes
+    confirmados de estas condiciones.
+  </p>
+
+  <div class="grid">
+    @for (
+      antecedente of antecedentesRespiratorios;
+      track antecedente.control
+    ) {
+      <div class="campo">
+        <label [for]="antecedente.control">
+          {{ antecedente.etiqueta }}
+        </label>
+
+        <select
+          [id]="antecedente.control"
+          [formControlName]="antecedente.control"
+        >
+          @for (
+            opcion of opcionesBinarias;
+            track opcion.valor
+          ) {
+            <option [value]="opcion.valor">
+              {{ opcion.texto }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+</div>
   <!-- ALERGIAS -->
   <div class="seccion" formArrayName="alergias">
     <h3>Alergias</h3>
