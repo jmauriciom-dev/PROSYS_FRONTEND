@@ -1,60 +1,49 @@
 <aside class="sidebar">
-
     <div class="menu">
-        <h3 class="title-menu">
-            PRINCIPAL
-        </h3>
+        @if (cuenta()) {
+            @if (esAdmin()) {
+                <h3 class="title-menu">PRINCIPAL</h3>
+                <a routerLink="/admin" routerLinkActive="active">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
 
-        <a routerLink="/dashboard"
-           routerLinkActive="active">
-            Dashboard
-        </a>
+                <h3 class="title-menu">GESTIÓN</h3>
+                <a routerLink="/usuarios" routerLinkActive="active">
+                    <i class="fa-solid fa-users"></i> Usuarios
+                </a>
 
-        <h3 class="title-menu">
-            GESTIÓN
-        </h3>
+                <h3 class="title-menu">SEGURIDAD</h3>
+                <a routerLink="/auditoria" routerLinkActive="active">
+                    <i class="fa-solid fa-shield-halved"></i> Auditoría
+                </a>
+                
+            } @else {
+                <h3 class="title-menu">PRINCIPAL</h3>
+                <a routerLink="/dashboard" routerLinkActive="active">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
 
-        <a routerLink="/usuarios"
-           routerLinkActive="active">
-            Usuarios
-        </a>
+                <h3 class="title-menu">GESTIÓN</h3>
+                <a routerLink="/pacientes" routerLinkActive="active">
+                    <i class="fa-solid fa-user-injured"></i> Pacientes
+                </a>
 
-        <a routerLink="/pacientes"
-           routerLinkActive="active">
-            Pacientes
-        </a>
+                <h3 class="title-menu">SISTEMA EXPERTO</h3>
+                <a routerLink="/consulta" routerLinkActive="active">
+                    <i class="fa-solid fa-notes-medical"></i> Registro de consulta
+                </a>
+                <a routerLink="/diagnostico" routerLinkActive="active">
+                    <i class="fa-solid fa-stethoscope"></i> Diagnóstico
+                </a>
+                <a routerLink="/historial" routerLinkActive="active">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Historial
+                </a>
 
-        <h3 class="title-menu">
-            SISTEMA EXPERTO
-        </h3>
-
-        <a routerLink="/consulta"
-           routerLinkActive="active">
-            Registro de consulta
-        </a>
-
-        <a routerLink="/diagnostico"
-           routerLinkActive="active">
-            Diagnóstico
-        </a>
-
-        <a routerLink="/historial"
-           routerLinkActive="active">
-            Historial
-        </a>
-
-
-        <h3 class="title-menu">
-            SISTEMA
-        </h3>
-
-        <a routerLink="/configuracion"
-           routerLinkActive="active">
-            Configuración
-        </a>
-
-
+                <h3 class="title-menu">SISTEMA</h3>
+                <a routerLink="/configuracion" routerLinkActive="active">
+                    <i class="fa-solid fa-gear"></i> Configuración
+                </a>
+            }
+        }
     </div>
-
-
 </aside>

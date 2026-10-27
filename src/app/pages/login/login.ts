@@ -2,6 +2,10 @@ import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common'; // Para *ngIf
 import { FormsModule } from '@angular/forms'; // Para [(ngModel)] y #variable="ngModel"
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../core/auth.service';
+import { switchMap } from 'rxjs';
+
 
 @Component({
   selector: 'app-login',
@@ -13,6 +17,7 @@ import { Router } from '@angular/router';
 export class Login {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private authService = inject(AuthService);
 
   // ===== Controla qué formulario se muestra: 'login' o 'registro' =====
   modo: 'login' | 'registro' = 'login';
@@ -21,6 +26,8 @@ export class Login {
     this.modo = nuevoModo;
     this.regExito = '';
     this.regError = '';
+    this.loginError = '';
+    this.mostrarOlvido = false;
   }
 
   // ===== Campos del formulario de LOGIN =====
@@ -28,20 +35,48 @@ export class Login {
   contrasena: string = '';
   mostrarContrasena: boolean = false;
   cargando: boolean = false;
+  loginError: string = '';
+  mostrarOlvido: boolean = false;
 
   togglePassword() {
     this.mostrarContrasena = !this.mostrarContrasena;
   }
-
-  onSubmit() {
-    this.cargando = true;
+    olvidoContrasena(event: Event) {
+    event.preventDefault();
+    this.loginError = '';
     this.regExito = '';
-    console.log('Usuario:', this.usuario);
-    console.log('Contraseña:', this.contrasena);
+    this.mostrarOlvido = true;
+  }
 
-    setTimeout(() => {
-      this.router.navigate(['/dashboard']);
-    }, 1500);
+      onSubmit() {
+    this.cargando = true;
+    this.loginError = '';
+    this.mostrarOlvido = false;
+    this.regExito = '';
+
+    this.authService
+      .login(this.usuario.trim(), this.contrasena)
+      .pipe(switchMap(() => this.authService.miCuenta()))
+      .subscribe({
+        next: (cuenta) => {
+          this.cargando = false;
+          this.router.navigate([cuenta.rol === 'admin' ? '/admin' : '/dashboard']);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.cargando = false;
+          if (err.status === 0) {
+            this.loginError = 'No se pudo conectar con el servidor';
+          } else if (err.status === 422) {
+            this.loginError = 'Ingresa un correo válido';
+          } else {
+            this.loginError = typeof err.error?.detail === 'string'
+              ? err.error.detail
+              : 'No se pudo iniciar sesión';
+          }
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   // ===== Campos del formulario de REGISTRO =====
@@ -49,6 +84,8 @@ export class Login {
   regApellido: string = '';
   regCorreo: string = '';
   regColegiatura: string = '';
+  regDni: string = '';
+  regCelular: string = '';
   regContrasena: string = '';
   regConfirmarContrasena: string = '';
   regMostrarContrasena: boolean = false;
@@ -60,7 +97,7 @@ export class Login {
     this.regMostrarContrasena = !this.regMostrarContrasena;
   }
 
-  onRegistrar() {
+    onRegistrar() {
     if (this.regContrasena !== this.regConfirmarContrasena) {
       this.regError = 'Las contraseñas no coinciden';
       return;
@@ -69,22 +106,40 @@ export class Login {
     this.regError = '';
     this.regCargando = true;
 
-    console.log('Registro:', {
-      nombre: this.regNombre,
-      apellido: this.regApellido,
-      correo: this.regCorreo,
-      colegiatura: this.regColegiatura,
-      contrasena: this.regContrasena,
-    });
-
-    setTimeout(() => {
-      this.regCargando = false;
-      this.limpiarRegistro();
-      this.regExito = 'Cuenta creada. Ya puedes iniciar sesión.';
-      this.modo = 'login';
-      this.cdr.markForCheck(); // avisa a Angular que refresque la vista
-      this.cdr.detectChanges(); // refresco inmediato (por si la app es zoneless)
-    }, 1500);
+    this.authService
+      .registrar({
+        email: this.regCorreo.trim(),
+        password: this.regContrasena,
+        nombres: this.regNombre.trim(),
+        apellidos: this.regApellido.trim(),
+        num_dni: this.regDni.trim(),
+        celular: this.regCelular.trim(),
+        colegiatura: this.regColegiatura.trim() || null,
+      })
+      .subscribe({
+        next: (resp) => {
+          this.regCargando = false;
+          this.limpiarRegistro();
+          this.regExito = resp.mensaje;
+          this.modo = 'login';
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.regCargando = false;
+          if (err.status === 0) {
+            this.regError = 'No se pudo conectar con el servidor';
+          } else if (err.status === 422) {
+            this.regError = 'Revisa los datos: correo válido, DNI de 8 dígitos, celular de 9 y contraseña de 8 a 72 caracteres';
+          } else {
+            this.regError = typeof err.error?.detail === 'string'
+              ? err.error.detail
+              : 'No se pudo completar el registro';
+          }
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   private limpiarRegistro() {
@@ -95,5 +150,7 @@ export class Login {
     this.regContrasena = '';
     this.regConfirmarContrasena = '';
     this.regMostrarContrasena = false;
+    this.regDni = '';
+    this.regCelular = '';
   }
 }

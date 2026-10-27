@@ -3,65 +3,236 @@ body {
   font-family: 'Segoe UI', Arial, sans-serif;
   background: var(--fondo01);
 }
-.header{
+
+.header {
   margin: 0px;
   height: 80px;
   width: auto;
-  background-color:var(--color-primary);
-
+  background-color: var(--color-primary);
   display: flex;
-  flex-direction:row;
+  flex-direction: row;
 }
-.logo{
+
+.logo {
   height: 60px;
   width: auto;
   background-color: #ffff;
-  border-radius:50%;
+  border-radius: 50%;
 }
 
-#h-1{
+#h-1 {
   width: 70%;
-  /*border: 1px solid #910505; */
   display: flex;
   flex-flow: nowrap row;
   align-items: center;
   justify-content: flex-start;
-  font-family:  'Segoe UI', Arial, sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   font-size: 14px;
-  color:aliceblue;
+  color: aliceblue;
   padding-left: 20px;
-  gap: 20px
-
+  gap: 20px;
 }
 
-#h-2{
+#h-2 {
+  position: relative;
   width: 30%;
- display:flex;
- flex-flow: nowrap row;
- align-items: center;
- justify-content:flex-end;
- padding-right: 20px;
- gap: 20px;
+  display: flex;
+  flex-flow: nowrap row;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 20px;
+  gap: 20px;
 }
 
-.logo-user{
-  width:auto;
-  height: 60px;
-
-}
-
-
-.buscador{
-  width: 60%;
-  height: 30px;
+/* ===== Cuenta del usuario ===== */
+.cuenta-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 6px 10px;
   border-radius: 50px;
-  border: 1px solid #ffffff59;
-  padding: 10px;
-  background-color:#ffffffb2;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  transition: background 0.2s;
 }
 
-.buscador:focus{
-border: 2px solid ;
-border-color: rgb(255, 255, 255);
-outline: none;
+.cuenta-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff33;
+  border: 3px solid rgba(255, 255, 255, 0.45);
+}
+
+.cuenta-flecha {
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+
+.cuenta-flecha.abierta {
+  transform: rotate(180deg);
+}
+
+.cuenta-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 20px;
+  min-width: 240px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 8px;
+  z-index: 100;
+}
+
+.cuenta-menu-nombre {
+  padding: 8px 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.cuenta-menu-rol {
+  padding: 2px 12px 0;
+  font-size: 12px;
+  color: #6b7a8c;
+}
+
+.cuenta-menu-correo {
+  padding: 2px 12px 10px;
+  font-size: 12px;
+  color: #8a97a8;
+  border-bottom: 1px solid #e6ecf2;
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+
+.cuenta-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-primary);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cuenta-menu-item:hover {
+  background: #eef4fb;
+}
+
+.cuenta-nombre {
+  font-size: 14px;
+  font-weight: 600;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Ventanita Cambiar contraseña ===== */
+.pass-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 30, 50, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 16px;
+}
+
+.pass-modal {
+  background: #fff;
+  border-radius: 18px;
+  padding: 26px 26px 22px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.pass-modal h3 {
+  margin: 0 0 14px;
+  color: var(--color-primary);
+  font-size: 18px;
+}
+
+.pass-modal label {
+  display: block;
+  margin: 12px 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a5a6c;
+}
+
+.pass-modal input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #d5dfea;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+.pass-modal input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(24, 87, 183, 0.12);
+}
+
+.pass-error {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #fde2e2;
+  color: #b42a2a;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.pass-exito {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #dff5e6;
+  color: #1a8344;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.pass-botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.pass-botones button {
+  flex: 1;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pass-botones button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pass-cancelar { background: #eef2f7; color: #4a5a6c; }
+.pass-guardar { background: var(--color-primary); color: #fff; }

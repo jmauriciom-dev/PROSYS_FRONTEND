@@ -1,59 +1,111 @@
-.sidebar{
-
-    width:250px;
-    height:100%;
-    flex-shrink:0;
-    background:#ffffff;
-    overflow-y:auto;
-    box-shadow:
-    2px 0 10px rgba(0,0,0,0.1);
-
+.sidebar {
+    width: 260px;
+    height: 100vh; /* Ocupa todo el alto de la pantalla */
+    flex-shrink: 0;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Separa el menú de la tarjeta de cuenta */
+    border-right: 1px solid #eaeaea; /* Borde sutil formal en vez de sombra gruesa */
 }
-
 
 /* Contenedor del menú */
-.menu{
-    display:flex;
-    flex-direction:column;
-    padding:20px;
-    gap:10px;
-
+.menu {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px;
+    gap: 4px;
+    overflow-y: auto;
 }
-
 
 /* Títulos de sección */
-.title-menu{
-    font-size:12px;
-    color:#8a8a8a;
-    font-weight:bold;
-    margin-top:15px;
-    margin-bottom:5px;
-
+.title-menu {
+    font-size: 11px;
+    color: #8a8a8a;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    padding-left: 12px;
 }
 
-
-/* Opciones */
-.menu a{
-    text-decoration:none;
-    color:#1d4fa8;
-    font-size:17px;
-    padding:12px;
-    border-radius:8px;
-    cursor:pointer;
-    transition:0.3s;
-
+/* Opciones (Estado inactivo) */
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #6b7a8c;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent; /* Evita que el botón brinque al activarse */
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
 }
 
-
-/* Cuando pasas el mouse */
-.menu a:hover{
-    background:#dcecff;
+/* Tamaño uniforme para los íconos */
+.menu a i {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
 }
 
+/* Hover (Al pasar el mouse) */
+.menu a:hover {
+    background: #f4f5f7;
+    color: #3b8be0;
+}
 
-/* Opción seleccionada */
-.menu a.active{
-    background:#1d4fa8;
-    color:white;
+/* Opción seleccionada (Estado activo) */
+.menu a.active {
+    background: #e3edfb;
+    color: #3b8be0;
+    border: 1px solid #3b8be0;
+}
 
+/* --- ESTILOS DE LA TARJETA DE CUENTA (FOOTER) --- */
+.account-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid #eaeaea;
+    background: #fafbfc;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e3edfb;
+    color: #3b8be0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.account-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.account-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #172b4d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.account-email {
+    font-size: 12px;
+    color: #6b7a8c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
