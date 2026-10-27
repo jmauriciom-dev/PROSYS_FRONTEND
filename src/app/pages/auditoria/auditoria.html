@@ -1,0 +1,67 @@
+<section class="auditoria">
+
+  <div class="aud-cabecera">
+    <div>
+      <h2>Auditoría</h2>
+      <p>Historial de decisiones administrativas sobre las cuentas.</p>
+    </div>
+    <div class="aud-buscador">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="text"
+        placeholder="Buscar por correo, nombre o acción..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="aud-error">
+      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <div class="aud-caja">
+    @if (cargando()) {
+      <div class="aud-vacio">Cargando registros...</div>
+    } @else if (visibles().length === 0) {
+      <div class="aud-vacio">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        No hay registros de auditoría
+      </div>
+    } @else {
+      <div class="aud-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>Administrador</th>
+              <th>Acción</th>
+              <th>Usuario afectado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of visibles(); track r.id_auditoria) {
+              <tr>
+                <td>{{ fechaHora(r.fecha) }}</td>
+                <td>{{ r.admin_email || '—' }}</td>
+                <td>
+                  <span class="chip" [class]="'chip chip-' + r.accion">{{ r.accion }}</span>
+                </td>
+                <td>
+                  <div class="afectado">
+                    <span class="afectado-nombre">{{ r.afectado_nombre || 'Sin nombre' }}</span>
+                    <span class="afectado-correo">{{ r.afectado_email }}</span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</section>

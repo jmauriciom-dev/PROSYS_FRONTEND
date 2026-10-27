@@ -915,3 +915,19 @@
 .login-inner-content .form-registro {
   margin-bottom: 14px;
 }
+.mensaje-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: #e3edfb;
+  color: #1857b7;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mensaje-info i {
+  margin-top: 2px;
+}

@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService, Cuenta } from '../../../core/auth.service';
+import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   imports: [],
@@ -6,4 +9,103 @@ import { Component } from '@angular/core';
   styleUrl: './header.css',
   templateUrl: './header.html',
 })
-export class Header {}
+export class Header {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private el = inject(ElementRef);
+
+  cuenta = signal<Cuenta | null>(null);
+  menuAbierto = signal(false);
+    // Ventanita "Cambiar contraseña"
+  cambiandoPassword = signal(false);
+  passActual = signal('');
+  passNueva = signal('');
+  passRepetir = signal('');
+  passError = signal('');
+  passExito = signal('');
+  passEnviando = signal(false);
+
+  constructor() {
+    this.auth.miCuenta().subscribe({
+      next: (c) => this.cuenta.set(c),
+      error: () => this.cuenta.set(null),
+    });
+  }
+
+  alternarMenu() {
+    this.menuAbierto.update((v) => !v);
+  }
+
+  // Cierra el menú al hacer clic fuera del header
+  @HostListener('document:click', ['$event'])
+  clicFuera(e: MouseEvent) {
+    if (!this.el.nativeElement.contains(e.target)) {
+      this.menuAbierto.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarConEscape() {
+    this.menuAbierto.set(false);
+  }
+    abrirCambioPassword() {
+    this.menuAbierto.set(false);
+    this.passActual.set('');
+    this.passNueva.set('');
+    this.passRepetir.set('');
+    this.passError.set('');
+    this.passExito.set('');
+    this.cambiandoPassword.set(true);
+  }
+
+  cerrarCambioPassword() {
+    if (!this.passEnviando()) {
+      this.cambiandoPassword.set(false);
+    }
+  }
+
+  guardarPassword() {
+    this.passError.set('');
+    const nueva = this.passNueva();
+
+    if (!this.passActual()) {
+      this.passError.set('Escribe tu contraseña actual');
+      return;
+    }
+    if (nueva.length < 8) {
+      this.passError.set('La nueva contraseña debe tener al menos 8 caracteres');
+      return;
+    }
+    if (nueva !== this.passRepetir()) {
+      this.passError.set('Las contraseñas nuevas no coinciden');
+      return;
+    }
+
+    this.passEnviando.set(true);
+    this.auth.cambiarPassword(this.passActual(), nueva).subscribe({
+      next: () => {
+        this.passEnviando.set(false);
+        this.passExito.set('Contraseña actualizada');
+        setTimeout(() => this.cambiandoPassword.set(false), 1200);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.passEnviando.set(false);
+        this.passError.set(
+          err.status === 0
+            ? 'No se pudo conectar con el servidor'
+            : err.status === 422
+              ? 'La nueva contraseña debe tener de 8 a 72 caracteres'
+              : typeof err.error?.detail === 'string'
+                ? err.error.detail
+                : 'No se pudo cambiar la contraseña'
+        );
+      },
+    });
+  }
+
+  cerrarSesion() {
+    this.menuAbierto.set(false);
+    this.auth.cerrarSesion();
+    this.router.navigate(['/']);
+  }
+}

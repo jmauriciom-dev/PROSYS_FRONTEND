@@ -4,8 +4,11 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
 import { RegistroConsulta } from './pages/registro-consulta/registro-consulta';
 import { Pacientes } from './pages/pacientes/pacientes';
-
-
+import { authGuard } from './core/auth.guard';
+import { Usuarios } from './pages/usuarios/usuarios';
+import { adminGuard } from './core/admin.guard';
+import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
+import { Auditoria } from './pages/auditoria/auditoria';
 
 export const routes: Routes = [
 
@@ -19,7 +22,9 @@ export const routes: Routes = [
     {
         path:'',
         component: MainLayoutComponent,
-        children:[
+        canActivate: [authGuard],
+
+                children:[
             {
                 path:'dashboard',
                 component: Dashboard
@@ -31,6 +36,21 @@ export const routes: Routes = [
             {
                 path:'pacientes',
                 component: Pacientes
+            },
+            {
+                path:'usuarios',
+                component: Usuarios,
+                canActivate: [adminGuard]
+            },
+            {
+                path:'admin',
+                component: AdminDashboard,
+                canActivate: [adminGuard]
+            },
+            {
+                path:'auditoria',
+                component: Auditoria,
+                canActivate: [adminGuard]
             }
         ]
     }

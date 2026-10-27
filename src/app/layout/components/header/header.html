@@ -5,7 +5,80 @@
   </div>
 
   <div id="h-2">
-    <input class="buscador" type="text" alt="buscador" placeholder="Buscador..."/>
-    <img src="imagenes/icono_user.png" alt="usuario" class="logo_user"/>
+        <button
+      type="button"
+      class="cuenta-btn"
+      (click)="alternarMenu()"
+      [attr.aria-expanded]="menuAbierto()"
+      [attr.title]="cuenta()?.email"
+    >
+      <img src="imagenes/icono_user.png" alt="usuario" class="avatar" />
+      @if (cuenta(); as c) {
+        <span class="cuenta-nombre">
+          {{ c.nombres ? c.nombres + ' ' + (c.apellidos || '') : 'Administrador' }}
+        </span>
+      }
+      <i class="fa-solid fa-chevron-down cuenta-flecha" [class.abierta]="menuAbierto()" aria-hidden="true"></i>
+    </button>
+
+    @if (menuAbierto()) {
+      <div class="cuenta-menu">
+        @if (cuenta(); as c) {
+          <div class="cuenta-menu-nombre">
+              {{ c.nombres ? c.nombres + ' ' + (c.apellidos || '') : 'Administrador' }}
+          </div>
+           @if (c.nombres) {
+            <div class="cuenta-menu-rol">
+              {{ c.rol === 'admin' ? 'Administrador' : 'Especialista' }}
+            </div>
+          }
+          <div class="cuenta-menu-correo">{{ c.email }}</div>
+        }
+        <button type="button" class="cuenta-menu-item" (click)="abrirCambioPassword()">
+          <i class="fa-solid fa-key" aria-hidden="true"></i>
+          Cambiar contraseña
+        </button>
+
+        <button type="button" class="cuenta-menu-item" (click)="cerrarSesion()">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+          Cerrar sesión
+        </button>
+      </div>
+    }
   </div>
+  
 </div>
+@if (cambiandoPassword()) {
+  <div class="pass-fondo" (click)="cerrarCambioPassword()">
+    <div class="pass-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <h3>Cambiar contraseña</h3>
+
+      <label for="passActual">Contraseña actual</label>
+      <input id="passActual" type="password" autocomplete="current-password"
+             [value]="passActual()" (input)="passActual.set($any($event.target).value)" />
+
+      <label for="passNueva">Contraseña nueva</label>
+      <input id="passNueva" type="password" autocomplete="new-password" maxlength="72"
+             placeholder="Mínimo 8 caracteres"
+             [value]="passNueva()" (input)="passNueva.set($any($event.target).value)" />
+
+      <label for="passRepetir">Repite la contraseña nueva</label>
+      <input id="passRepetir" type="password" autocomplete="new-password" maxlength="72"
+             [value]="passRepetir()" (input)="passRepetir.set($any($event.target).value)" />
+
+      @if (passError()) {
+        <div class="pass-error">{{ passError() }}</div>
+      }
+      @if (passExito()) {
+        <div class="pass-exito">{{ passExito() }}</div>
+      }
+
+      <div class="pass-botones">
+        <button type="button" class="pass-cancelar" [disabled]="passEnviando()" (click)="cerrarCambioPassword()">Cancelar</button>
+        <button type="button" class="pass-guardar" [disabled]="passEnviando() || !!passExito()" (click)="guardarPassword()">
+          {{ passEnviando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

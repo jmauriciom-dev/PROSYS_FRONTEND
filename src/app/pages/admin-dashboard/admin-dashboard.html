@@ -1,0 +1,212 @@
+<section class="admin-dash">
+
+  <div class="saludo">
+    <div class="saludo-icono"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+    <div>
+      <h2>¡Hola, Administrador!</h2>
+      <p>Aquí tienes un resumen del estado del sistema y la gestión de usuarios.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="dash-error">
+      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <!-- Tarjetas -->
+  <div class="indicadores">
+    <a class="ind ind-total" routerLink="/usuarios" [queryParams]="{ estado: 'todos' }">
+      <div class="ind-icono"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+      <div class="ind-datos">
+        <span class="ind-titulo">Total de usuarios</span>
+        <strong>{{ conteo().total }}</strong>
+      </div>
+      <i class="fa-solid fa-arrow-right ind-flecha" aria-hidden="true"></i>
+      <span class="ind-desc">Cuentas registradas en el sistema.</span>
+    </a>
+
+    <a class="ind ind-pendiente" routerLink="/usuarios" [queryParams]="{ estado: 'pendiente' }">
+      <div class="ind-icono"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></div>
+      <div class="ind-datos">
+        <span class="ind-titulo">Pendientes</span>
+        <strong>{{ conteo().pendiente }}</strong>
+      </div>
+      <i class="fa-solid fa-arrow-right ind-flecha" aria-hidden="true"></i>
+      <span class="ind-desc">Solicitudes que esperan revisión.</span>
+    </a>
+
+    <a class="ind ind-aprobado" routerLink="/usuarios" [queryParams]="{ estado: 'aprobado' }">
+      <div class="ind-icono"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+      <div class="ind-datos">
+        <span class="ind-titulo">Aprobados</span>
+        <strong>{{ conteo().aprobado }}</strong>
+      </div>
+      <i class="fa-solid fa-arrow-right ind-flecha" aria-hidden="true"></i>
+      <span class="ind-desc">Cuentas con acceso autorizado.</span>
+    </a>
+
+    <a class="ind ind-rechazado" routerLink="/usuarios" [queryParams]="{ estado: 'rechazado' }">
+      <div class="ind-icono"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div>
+      <div class="ind-datos">
+        <span class="ind-titulo">Rechazados</span>
+        <strong>{{ conteo().rechazado }}</strong>
+      </div>
+      <i class="fa-solid fa-arrow-right ind-flecha" aria-hidden="true"></i>
+      <span class="ind-desc">Solicitudes denegadas.</span>
+    </a>
+  </div>
+
+  <!-- Fila del medio -->
+  <div class="fila-medio">
+
+    <div class="caja">
+      <div class="caja-cabecera">
+        <div>
+          <h3>Distribución de usuarios</h3>
+          <span class="caja-sub">Estado actual de las cuentas en el sistema.</span>
+        </div>
+      </div>
+
+      <div class="dona-contenedor">
+        <div class="dona" [style.background]="dona()">
+          <div class="dona-centro">
+            <strong>{{ conteo().total }}</strong>
+            <span>{{ conteo().total === 1 ? 'usuario' : 'usuarios' }}</span>
+          </div>
+        </div>
+
+        @if (conteo().total === 0) {
+          <p class="dona-vacio">Sin usuarios aún</p>
+        } @else {
+          <ul class="leyenda">
+            <li>
+              <span class="punto p-aprobado"></span>
+              <span class="ley-nombre">Aprobados</span>
+              <span class="ley-valor">{{ porcentaje(conteo().aprobado) }}% ({{ conteo().aprobado }})</span>
+            </li>
+            <li>
+              <span class="punto p-pendiente"></span>
+              <span class="ley-nombre">Pendientes</span>
+              <span class="ley-valor">{{ porcentaje(conteo().pendiente) }}% ({{ conteo().pendiente }})</span>
+            </li>
+            <li>
+              <span class="punto p-rechazado"></span>
+              <span class="ley-nombre">Rechazados</span>
+              <span class="ley-valor">{{ porcentaje(conteo().rechazado) }}% ({{ conteo().rechazado }})</span>
+            </li>
+          </ul>
+        }
+      </div>
+    </div>
+
+    <div class="caja">
+      <div class="caja-cabecera">
+        <h3>Solicitudes recientes</h3>
+        <a routerLink="/usuarios" [queryParams]="{ estado: 'todos' }" class="ver-todo">Ver todas</a>
+      </div>
+
+      @if (cargando()) {
+        <div class="vacio">Cargando...</div>
+      } @else if (recientes().length === 0) {
+        <div class="vacio">
+          <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+          Aún no hay solicitudes
+        </div>
+      } @else {
+        <div class="tabla-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Especialista</th>
+                <th>Fecha de registro</th>
+                <th>Estado</th>
+                <th class="col-der">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of recientes(); track u.id_usuario) {
+                <tr>
+                  <td>
+                    <div class="persona-datos">
+                      <span class="persona-nombre">{{ nombreCompleto(u) }}</span>
+                      <span class="persona-correo">{{ u.email }}</span>
+                    </div>
+                  </td>
+                  <td>{{ fechaHora(u.fecha_registro) }}</td>
+                  <td><span [class]="'chip chip-' + u.estado">{{ u.estado }}</span></td>
+                  <td class="col-der">
+                    <a routerLink="/usuarios" [queryParams]="{ estado: u.estado }" class="btn-revisar">
+                      {{ u.estado === 'pendiente' ? 'Revisar' : 'Ver' }}
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Fila de abajo -->
+  <div class="fila-abajo">
+
+    <div class="caja">
+      <div class="caja-cabecera">
+        <div>
+          <h3>Actividad reciente</h3>
+          <span class="caja-sub">Últimas acciones realizadas en el sistema.</span>
+        </div>
+        <a routerLink="/auditoria" class="ver-todo">Ver todo</a>
+      </div>
+
+      @if (errorActividad()) {
+        <div class="vacio">{{ errorActividad() }}</div>
+      } @else if (actividad().length === 0) {
+        <div class="vacio">
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          Aún no hay actividad
+        </div>
+      } @else {
+        <div class="tabla-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Administrador</th>
+                <th>Acción</th>
+                <th>Usuario afectado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of actividad(); track a.id_auditoria) {
+                <tr>
+                  <td>{{ fechaHora(a.fecha) }}</td>
+                  <td>{{ a.admin_email || '—' }}</td>
+                  <td>
+                    <span [class]="'chip chip-' + a.accion">
+                      {{ a.accion === 'aprobado' ? 'Aprobación' : 'Rechazo' }}
+                    </span>
+                  </td>
+                  <td>{{ a.afectado_nombre || a.afectado_email }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <div class="gestion">
+      <div class="gestion-icono"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></div>
+      <h3>Gestión de usuarios</h3>
+      <p>Revisa, aprueba o rechaza las solicitudes de registro de especialistas.</p>
+      <a routerLink="/usuarios" [queryParams]="{ estado: 'pendiente' }" class="gestion-btn">
+        Ir a Usuarios <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+
+</section>
