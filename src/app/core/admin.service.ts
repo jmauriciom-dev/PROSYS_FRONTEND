@@ -1,10 +1,30 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import {
+  HttpClient,
+  HttpParams,
+} from '@angular/common/http';
 
-const API_URL = 'http://localhost:8000';
+import {
+  inject,
+  Injectable,
+} from '@angular/core';
 
-export type EstadoUsuario = 'pendiente' | 'aprobado' | 'rechazado';
+import {
+  Observable,
+} from 'rxjs';
+
+import {
+  API_CONFIG,
+} from './config/api';
+
+
+const API_URL = API_CONFIG.baseUrl;
+
+
+export type EstadoUsuario =
+  | 'pendiente'
+  | 'aprobado'
+  | 'rechazado';
+
 
 export interface UsuarioAdmin {
   id_usuario: number;
@@ -18,47 +38,100 @@ export interface UsuarioAdmin {
   colegiatura: string | null;
   fecha_registro: string | null;
 }
+
+
 export interface RegistroAuditoria {
   id_auditoria: number;
   fecha: string;
-  accion: 'aprobado' | 'rechazado';
+
+  accion:
+    | 'aprobado'
+    | 'rechazado';
+
   admin_email: string | null;
   afectado_email: string | null;
   afectado_nombre: string | null;
 }
 
-@Injectable({ providedIn: 'root' })
-export class AdminService {
-  private http = inject(HttpClient);
 
-  listarUsuarios(estado?: EstadoUsuario): Observable<UsuarioAdmin[]> {
+@Injectable({
+  providedIn: 'root',
+})
+export class AdminService {
+  private readonly http = inject(
+    HttpClient,
+  );
+
+
+  listarUsuarios(
+    estado?: EstadoUsuario,
+  ): Observable<UsuarioAdmin[]> {
     let params = new HttpParams();
+
     if (estado) {
-      params = params.set('estado', estado);
+      params = params.set(
+        'estado',
+        estado,
+      );
     }
-    return this.http.get<UsuarioAdmin[]>(`${API_URL}/admin/usuarios`, { params });
+
+    return this.http.get<UsuarioAdmin[]>(
+      `${API_URL}/admin/usuarios`,
+      {
+        params,
+      },
+    );
   }
+
 
   cambiarEstado(
     idUsuario: number,
-    estado: 'aprobado' | 'rechazado'
+    estado: 'aprobado' | 'rechazado',
   ): Observable<UsuarioAdmin> {
     return this.http.patch<UsuarioAdmin>(
-      `${API_URL}/admin/usuarios/${idUsuario}/estado`,
-      { estado }
+      `${API_URL}/admin/usuarios/`
+      + `${idUsuario}/estado`,
+      {
+        estado,
+      },
     );
   }
-    listarAuditoria(limite = 50): Observable<RegistroAuditoria[]> {
-    const params = new HttpParams().set('limite', limite);
-    return this.http.get<RegistroAuditoria[]>(`${API_URL}/admin/auditoria`, { params });
+
+
+  listarAuditoria(
+    limite = 50,
+  ): Observable<RegistroAuditoria[]> {
+    const params = new HttpParams().set(
+      'limite',
+      limite,
+    );
+
+    return this.http.get<
+      RegistroAuditoria[]
+    >(
+      `${API_URL}/admin/auditoria`,
+      {
+        params,
+      },
+    );
   }
-    restablecerPassword(
+
+
+  restablecerPassword(
     idUsuario: number,
-    passwordTemporal: string
-  ): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(
-      `${API_URL}/admin/usuarios/${idUsuario}/restablecer-password`,
-      { password_temporal: passwordTemporal }
+    passwordTemporal: string,
+  ): Observable<{
+    mensaje: string;
+  }> {
+    return this.http.post<{
+      mensaje: string;
+    }>(
+      `${API_URL}/admin/usuarios/`
+      + `${idUsuario}/restablecer-password`,
+      {
+        password_temporal:
+          passwordTemporal,
+      },
     );
   }
 }

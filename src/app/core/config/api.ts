@@ -1,3 +1,4 @@
 export const API_CONFIG = {
-  baseUrl: 'http://127.0.0.1:8000',
+  baseUrl:
+    'https://prosys-backend.onrender.com',
 } as const;

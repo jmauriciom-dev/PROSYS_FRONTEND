@@ -1,14 +1,32 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import {
+  HttpClient,
+} from '@angular/common/http';
 
-const API_URL = 'http://localhost:8000';
+import {
+  inject,
+  Injectable,
+} from '@angular/core';
+
+import {
+  Observable,
+  tap,
+} from 'rxjs';
+
+import {
+  API_CONFIG,
+} from './config/api';
+
+
+const API_URL = API_CONFIG.baseUrl;
+
 const CLAVE_TOKEN = 'prosys_token';
+
 
 export interface TokenResponse {
   access_token: string;
   token_type: string;
 }
+
 
 export interface RegistroDatos {
   email: string;
@@ -20,6 +38,7 @@ export interface RegistroDatos {
   colegiatura?: string | null;
 }
 
+
 export interface Cuenta {
   id_usuario: number;
   email: string | null;
@@ -29,59 +48,130 @@ export interface Cuenta {
   apellidos: string | null;
 }
 
-@Injectable({ providedIn: 'root' })
+
+@Injectable({
+  providedIn: 'root',
+})
 export class AuthService {
-  private http = inject(HttpClient);
+  private readonly http = inject(
+    HttpClient,
+  );
 
-  login(email: string, password: string): Observable<TokenResponse> {
+
+  login(
+    email: string,
+    password: string,
+  ): Observable<TokenResponse> {
     return this.http
-      .post<TokenResponse>(`${API_URL}/auth/login`, { email, password })
-      .pipe(tap((resp) => this.guardarToken(resp.access_token)));
+      .post<TokenResponse>(
+        `${API_URL}/auth/login`,
+        {
+          email,
+          password,
+        },
+      )
+      .pipe(
+        tap(
+          (respuesta) => {
+            this.guardarToken(
+              respuesta.access_token,
+            );
+          },
+        ),
+      );
   }
 
-  registrar(datos: RegistroDatos): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(`${API_URL}/auth/registro`, datos);
+
+  registrar(
+    datos: RegistroDatos,
+  ): Observable<{
+    mensaje: string;
+  }> {
+    return this.http.post<{
+      mensaje: string;
+    }>(
+      `${API_URL}/auth/registro`,
+      datos,
+    );
   }
+
 
   miCuenta(): Observable<Cuenta> {
-    return this.http.get<Cuenta>(`${API_URL}/auth/mi-cuenta`);
-  }
-    cambiarPassword(
-    passwordActual: string,
-    passwordNueva: string
-  ): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(`${API_URL}/auth/cambiar-password`, {
-      password_actual: passwordActual,
-      password_nueva: passwordNueva,
-    });
+    return this.http.get<Cuenta>(
+      `${API_URL}/auth/mi-cuenta`,
+    );
   }
 
-  // ----- Manejo del token -----
+
+  cambiarPassword(
+    passwordActual: string,
+    passwordNueva: string,
+  ): Observable<{
+    mensaje: string;
+  }> {
+    return this.http.post<{
+      mensaje: string;
+    }>(
+      `${API_URL}/auth/cambiar-password`,
+      {
+        password_actual: passwordActual,
+        password_nueva: passwordNueva,
+      },
+    );
+  }
+
+
+  // ===================================================
+  // MANEJO DEL TOKEN
+  // ===================================================
+
   guardarToken(token: string): void {
     try {
-      localStorage.setItem(CLAVE_TOKEN, token);
-    } catch {
-      /* si el navegador bloquea el almacenamiento, no hacemos nada */
+      localStorage.setItem(
+        CLAVE_TOKEN,
+        token,
+      );
+    }
+    catch {
+      /*
+       * Si el navegador bloquea el
+       * almacenamiento, no se interrumpe
+       * la aplicación.
+       */
     }
   }
 
+
   obtenerToken(): string | null {
     try {
-      return localStorage.getItem(CLAVE_TOKEN);
-    } catch {
+      return localStorage.getItem(
+        CLAVE_TOKEN,
+      );
+    }
+    catch {
       return null;
     }
   }
 
+
   haySesion(): boolean {
-    return this.obtenerToken() !== null;
+    return (
+      this.obtenerToken() !== null
+    );
   }
+
 
   cerrarSesion(): void {
     try {
-      localStorage.removeItem(CLAVE_TOKEN);
-    } catch {
-      /* nada */
+      localStorage.removeItem(
+        CLAVE_TOKEN,
+      );
+    }
+    catch {
+      /*
+       * No se realiza ninguna acción
+       * adicional.
+       */
     }
   }
 }
