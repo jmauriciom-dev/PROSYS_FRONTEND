@@ -1,7 +1,25 @@
 import {
+  HttpClient,
+  HttpErrorResponse,
+} from '@angular/common/http';
+
+import {
+  inject,
   Injectable,
   signal,
 } from '@angular/core';
+
+import {
+  Observable,
+  catchError,
+  map,
+  tap,
+  throwError,
+} from 'rxjs';
+
+import {
+  API_CONFIG,
+} from '../../core/config/api';
 
 
 export type EstadoPaciente =
@@ -57,11 +75,25 @@ export const TEXTO_ESTADO:
   };
 
 
-export const TEXTO_SEXO:
-  Record<SexoPaciente, string> = {
-    M: 'Masculino',
-    F: 'Femenino',
-  };
+export interface PacienteApi {
+  id_paciente: number;
+  nombres: string;
+  apellidos: string;
+  num_dni: string;
+  sexo: SexoPaciente;
+  celular: string | null;
+  fecha_nacim: string;
+}
+
+
+export interface CrearPacienteApi {
+  nombres: string;
+  apellidos: string;
+  num_dni: string;
+  sexo: SexoPaciente;
+  celular: string | null;
+  fecha_nacim: string;
+}
 
 
 export interface Paciente {
@@ -69,34 +101,35 @@ export interface Paciente {
   nombres: string;
   apellidos: string;
   dni: string;
-
   fechaNacimiento: string;
-
-  /**
-   * Valor categórico utilizado por el
-   * modelo bayesiano de EPOC.
-   */
   sexo: SexoPaciente;
+  celular: string | null;
 
-  estado: EstadoPaciente;
-
-  ultimaConsulta: string | null;
-
-  /**
-   * Imagen en base64 almacenada
-   * temporalmente en memoria.
+  /*
+   * Estos campos todavía no existen
+   * en la tabla paciente.
+   *
+   * Se conservan temporalmente para no
+   * romper la interfaz actual.
    */
+  estado: EstadoPaciente;
+  ultimaConsulta: string | null;
   foto: string | null;
 }
 
 
-export type NuevoPaciente =
-  Omit<Paciente, 'id'>;
+export interface NuevoPaciente {
+  nombres: string;
+  apellidos: string;
+  dni: string;
+  fechaNacimiento: string;
+  sexo: SexoPaciente;
+  celular: string | null;
+  estado: EstadoPaciente;
+  ultimaConsulta: string | null;
+  foto: string | null;
+}
 
-
-// =====================================================
-// FUNCIONES AUXILIARES PARA FECHAS
-// =====================================================
 
 export function hoyISO(): string {
   const fecha = new Date();
@@ -119,31 +152,26 @@ export function calcularEdad(
   fechaNacimiento: string,
 ): number {
   const [
-    anioNacimiento,
-    mesNacimiento,
-    diaNacimiento,
+    anio,
+    mes,
+    dia,
   ] = fechaNacimiento
     .split('-')
     .map(Number);
 
   const hoy = new Date();
 
-  let edad = (
-    hoy.getFullYear()
-    - anioNacimiento
-  );
+  let edad = hoy.getFullYear() - anio;
 
   const mesActual = hoy.getMonth() + 1;
 
-  const aunNoCumplioAnios = (
-    mesActual < mesNacimiento
+  if (
+    mesActual < mes
     || (
-      mesActual === mesNacimiento
-      && hoy.getDate() < diaNacimiento
+      mesActual === mes
+      && hoy.getDate() < dia
     )
-  );
-
-  if (aunNoCumplioAnios) {
+  ) {
     edad -= 1;
   }
 
@@ -168,92 +196,244 @@ export function formatoFecha(
 }
 
 
-// =====================================================
-// IMAGEN TEMPORAL DEL PACIENTE DE DEMOSTRACIÓN
-// =====================================================
-
-const FOTO_DEMO = (
-  `data:image/svg+xml;charset=UTF-8,${
-    encodeURIComponent(`
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 160 160"
-      >
-        <rect
-          width="160"
-          height="160"
-          fill="#dbe9f6"
-        />
-
-        <circle
-          cx="80"
-          cy="62"
-          r="30"
-          fill="#7fa8cf"
-        />
-
-        <path
-          d="M28 148c5-32 26-49 52-49s47 17 52 49"
-          fill="#7fa8cf"
-        />
-      </svg>
-    `)
-  }`
-);
-
-
-// =====================================================
-// SERVICIO TEMPORAL DE PACIENTES
-// =====================================================
-
-/**
- * Los pacientes todavía se almacenan
- * temporalmente en memoria.
- *
- * Más adelante este servicio se conectará
- * con el backend FastAPI.
- */
 @Injectable({
   providedIn: 'root',
 })
 export class PacientesService {
-  private lista = signal<Paciente[]>([
-    {
-      id: 1,
-      nombres: 'María',
-      apellidos: 'González',
-      dni: '12345678',
-      fechaNacimiento: '1992-06-15',
-      sexo: 'F',
-      estado: 'recuperado',
-      ultimaConsulta: '2026-09-28',
-      foto: FOTO_DEMO,
-    },
-  ]);
+  private readonly http = inject(
+    HttpClient,
+  );
+
+  private readonly endpoint = (
+    `${API_CONFIG.baseUrl}/pacientes/`
+  );
+
+  private readonly lista = signal<
+    Paciente[]
+  >([]);
 
   readonly pacientes = (
     this.lista.asReadonly()
   );
 
-  private siguienteId = 2;
+  readonly cargando = signal(false);
+
+  readonly error = signal('');
+
+
+  cargarPacientes(): void {
+    this.cargando.set(true);
+    this.error.set('');
+
+    this.http
+      .get<PacienteApi[]>(
+        this.endpoint,
+      )
+      .pipe(
+        map(
+          (pacientesApi) => {
+            return pacientesApi.map(
+              (pacienteApi) => {
+                return this.convertirDesdeApi(
+                  pacienteApi,
+                );
+              },
+            );
+          },
+        ),
+      )
+      .subscribe({
+        next: (pacientes) => {
+          this.lista.set(pacientes);
+          this.cargando.set(false);
+        },
+
+        error: (
+          error: HttpErrorResponse,
+        ) => {
+          this.cargando.set(false);
+
+          this.error.set(
+            this.obtenerMensajeError(
+              error,
+            ),
+          );
+        },
+      });
+  }
+
+
+  agregar(
+    datos: NuevoPaciente,
+  ): Observable<Paciente> {
+    const solicitud: CrearPacienteApi = {
+      nombres: datos.nombres.trim(),
+
+      apellidos:
+        datos.apellidos.trim(),
+
+      num_dni: datos.dni.trim(),
+
+      sexo: datos.sexo,
+
+      celular:
+        datos.celular?.trim()
+        || null,
+
+      fecha_nacim:
+        datos.fechaNacimiento,
+    };
+
+    return this.http
+      .post<PacienteApi>(
+        this.endpoint,
+        solicitud,
+      )
+      .pipe(
+        map(
+          (pacienteApi) => {
+            return this.convertirDesdeApi(
+              pacienteApi,
+            );
+          },
+        ),
+
+        tap(
+          (paciente) => {
+            this.lista.update(
+              (pacientes) => [
+                paciente,
+                ...pacientes,
+              ],
+            );
+          },
+        ),
+
+        catchError(
+          (error: HttpErrorResponse) => {
+            return throwError(
+              () => new Error(
+                this.obtenerMensajeError(
+                  error,
+                ),
+              ),
+            );
+          },
+        ),
+      );
+  }
+
+
+  eliminar(
+    idPaciente: number,
+  ): Observable<void> {
+    return this.http
+      .delete<void>(
+        `${this.endpoint}${idPaciente}`,
+      )
+      .pipe(
+        tap(
+          () => {
+            this.lista.update(
+              (pacientes) => {
+                return pacientes.filter(
+                  (paciente) => {
+                    return (
+                      paciente.id
+                      !== idPaciente
+                    );
+                  },
+                );
+              },
+            );
+          },
+        ),
+
+        catchError(
+          (error: HttpErrorResponse) => {
+            return throwError(
+              () => new Error(
+                this.obtenerMensajeError(
+                  error,
+                ),
+              ),
+            );
+          },
+        ),
+      );
+  }
 
 
   existeDni(dni: string): boolean {
     return this.lista().some(
-      (paciente) => paciente.dni === dni,
+      (paciente) => {
+        return paciente.dni === dni;
+      },
     );
   }
 
 
-  agregar(datos: NuevoPaciente): void {
-    this.lista.update(
-      (pacientes) => [
-        {
-          id: this.siguienteId++,
-          ...datos,
-        },
-        ...pacientes,
-      ],
+  private convertirDesdeApi(
+    paciente: PacienteApi,
+  ): Paciente {
+    return {
+      id: paciente.id_paciente,
+      nombres: paciente.nombres.trim(),
+      apellidos: paciente.apellidos.trim(),
+      dni: paciente.num_dni.trim(),
+      fechaNacimiento:
+        paciente.fecha_nacim,
+      sexo: paciente.sexo,
+      celular: paciente.celular,
+
+      /*
+       * Valores temporales hasta que
+       * estas propiedades se persistan
+       * en la base de datos.
+       */
+      estado: 'recuperacion',
+      ultimaConsulta: null,
+      foto: null,
+    };
+  }
+
+
+  private obtenerMensajeError(
+    error: HttpErrorResponse,
+  ): string {
+    if (error.status === 0) {
+      return (
+        'No fue posible comunicarse '
+        + 'con el servidor.'
+      );
+    }
+
+    if (error.status === 401) {
+      return (
+        'La sesión venció o no se inició '
+        + 'sesión correctamente.'
+      );
+    }
+
+    if (error.status === 409) {
+      return (
+        typeof error.error?.detail
+          === 'string'
+          ? error.error.detail
+          : 'El DNI ya está registrado.'
+      );
+    }
+
+    if (
+      typeof error.error?.detail
+      === 'string'
+    ) {
+      return error.error.detail;
+    }
+
+    return (
+      `No fue posible completar la operación `
+      + `(error ${error.status}).`
     );
   }
 }

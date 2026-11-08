@@ -18,11 +18,20 @@ function normalizar(texto: string): string {
   host: { '(document:click)': 'clicFuera($event)', '(document:keydown.escape)': 'panelFiltros.set(false)' },
 })
 export class Pacientes {
-  private servicio = inject(PacientesService);
+readonly servicio = inject(
+  PacientesService,
+);
+
+readonly mensaje = signal('');
+
+readonly guardandoPaciente = signal(false);
 
   estados = ESTADOS;
   todos = this.servicio.pacientes;
 
+  constructor() {
+  this.servicio.cargarPacientes();
+}
   // Estado de la pantalla
   busqueda = signal('');
   estadosFiltro = signal<EstadoPaciente[]>([]); // vacío = sin filtrar por estado
@@ -78,10 +87,33 @@ export class Pacientes {
   }
 
   // ----- Nuevo paciente -----
-  guardarPaciente(datos: NuevoPaciente) {
-    this.servicio.agregar(datos);
-    this.modalAbierto.set(false);
-  }
+  guardarPaciente(
+  datos: NuevoPaciente,
+): void {
+  this.guardandoPaciente.set(true);
+  this.mensaje.set('');
+
+  this.servicio
+    .agregar(datos)
+    .subscribe({
+      next: () => {
+        this.guardandoPaciente.set(false);
+        this.modalAbierto.set(false);
+
+        this.mensaje.set(
+          'Paciente registrado correctamente.',
+        );
+      },
+
+      error: (error: Error) => {
+        this.guardandoPaciente.set(false);
+
+        this.mensaje.set(
+          error.message,
+        );
+      },
+    });
+}
 
   // ----- Datos para la tabla -----
   edad = (p: Paciente) => calcularEdad(p.fechaNacimiento);

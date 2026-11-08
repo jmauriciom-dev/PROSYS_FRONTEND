@@ -51,34 +51,43 @@ const TIPOS_FOTO = [
   },
 })
 export class PacienteForm {
-  private fb = inject(FormBuilder);
+  private readonly fb = inject(
+    FormBuilder,
+  );
 
-  private servicio = inject(
+  private readonly servicio = inject(
     PacientesService,
   );
 
 
-  // Eventos emitidos hacia la página
-  // principal de pacientes.
-  cerrar = output<void>();
+  // ===================================================
+  // EVENTOS DEL COMPONENTE
+  // ===================================================
 
-  guardar = output<NuevoPaciente>();
+  readonly cerrar = output<void>();
 
-
-  estados = ESTADOS;
-
-  sexos = SEXOS;
-
-  hoy = hoyISO();
-
-  foto = signal<string | null>(null);
-
-  errorFoto = signal('');
-
-  intentoGuardar = signal(false);
+  readonly guardar = output<NuevoPaciente>();
 
 
-  primerCampo = viewChild<
+  // ===================================================
+  // CATÁLOGOS Y ESTADO
+  // ===================================================
+
+  readonly estados = ESTADOS;
+
+  readonly sexos = SEXOS;
+
+  readonly hoy = hoyISO();
+
+  readonly foto = signal<string | null>(
+    null,
+  );
+
+  readonly errorFoto = signal('');
+
+  readonly intentoGuardar = signal(false);
+
+  readonly primerCampo = viewChild<
     ElementRef<HTMLInputElement>
   >('primerCampo');
 
@@ -87,14 +96,16 @@ export class PacienteForm {
   // VALIDACIONES PERSONALIZADAS
   // ===================================================
 
-  private dniUnico = (
+  private readonly dniUnico = (
     control: AbstractControl,
   ): ValidationErrors | null => {
+    const dni = String(
+      control.value ?? '',
+    ).trim();
+
     if (
-      control.value
-      && this.servicio.existeDni(
-        control.value,
-      )
+      dni
+      && this.servicio.existeDni(dni)
     ) {
       return {
         duplicado: true,
@@ -105,14 +116,18 @@ export class PacienteForm {
   };
 
 
-  private fechaPasada = (
+  private readonly fechaPasada = (
     control: AbstractControl,
   ): ValidationErrors | null => {
+    const fecha = String(
+      control.value ?? '',
+    );
+
     if (
-      control.value
+      fecha
       && (
-        control.value > this.hoy
-        || control.value < '1900-01-01'
+        fecha > this.hoy
+        || fecha < '1900-01-01'
       )
     ) {
       return {
@@ -124,8 +139,10 @@ export class PacienteForm {
   };
 
 
-  private soloLetras = Validators.pattern(
-    /^[\p{L}][\p{L}' -]*$/u,
+  private readonly soloLetras = (
+    Validators.pattern(
+      /^[\p{L}][\p{L}' -]*$/u,
+    )
   );
 
 
@@ -133,7 +150,7 @@ export class PacienteForm {
   // FORMULARIO
   // ===================================================
 
-  form = this.fb.nonNullable.group({
+  readonly form = this.fb.nonNullable.group({
     nombres: [
       '',
       [
@@ -154,8 +171,19 @@ export class PacienteForm {
       '',
       [
         Validators.required,
-        Validators.pattern(/^\d{8}$/),
+        Validators.pattern(
+          /^\d{8}$/,
+        ),
         this.dniUnico,
+      ],
+    ],
+
+    celular: [
+      '',
+      [
+        Validators.pattern(
+          /^9\d{8}$/,
+        ),
       ],
     ],
 
@@ -169,17 +197,31 @@ export class PacienteForm {
 
     sexo: [
       '',
-      Validators.required,
+      [
+        Validators.required,
+      ],
     ],
 
+    /*
+     * Estado todavía es un dato visual.
+     * La tabla paciente aún no lo almacena.
+     */
     estado: [
       '',
-      Validators.required,
+      [
+        Validators.required,
+      ],
     ],
 
+    /*
+     * Última consulta se conservará
+     * temporalmente en la interfaz.
+     */
     ultimaConsulta: [
       '',
-      this.fechaPasada,
+      [
+        this.fechaPasada,
+      ],
     ],
   });
 
@@ -231,17 +273,39 @@ export class PacienteForm {
 
     if (campo === 'dni') {
       return (
-        'El DNI debe tener 8 dígitos'
+        'El DNI debe tener exactamente '
+        + '8 dígitos'
       );
     }
 
-    return (
-      'Solo letras, espacios y guiones'
-    );
+    if (campo === 'celular') {
+      return (
+        'El celular debe tener 9 dígitos '
+        + 'y comenzar con 9'
+      );
+    }
+
+    if (
+      campo === 'nombres'
+      || campo === 'apellidos'
+    ) {
+      return (
+        'Solo se permiten letras, espacios, '
+        + 'apóstrofes y guiones'
+      );
+    }
+
+    return 'Valor no válido';
   }
 
 
-  soloDigitos(evento: Event): void {
+  // ===================================================
+  // CAMPOS NUMÉRICOS
+  // ===================================================
+
+  soloDigitosDni(
+    evento: Event,
+  ): void {
     const input = (
       evento.target as HTMLInputElement
     );
@@ -252,7 +316,30 @@ export class PacienteForm {
         .slice(0, 8)
     );
 
+    input.value = valorLimpio;
+
     this.form.controls.dni.setValue(
+      valorLimpio,
+    );
+  }
+
+
+  soloDigitosCelular(
+    evento: Event,
+  ): void {
+    const input = (
+      evento.target as HTMLInputElement
+    );
+
+    const valorLimpio = (
+      input.value
+        .replace(/\D/g, '')
+        .slice(0, 9)
+    );
+
+    input.value = valorLimpio;
+
+    this.form.controls.celular.setValue(
       valorLimpio,
     );
   }
@@ -262,15 +349,19 @@ export class PacienteForm {
   // FOTO
   // ===================================================
 
-  elegirFoto(evento: Event): void {
+  elegirFoto(
+    evento: Event,
+  ): void {
     const entrada = (
       evento.target as HTMLInputElement
     );
 
     const archivo = entrada.files?.[0];
 
-    // Permite seleccionar nuevamente
-    // el mismo archivo.
+    /*
+     * Permite seleccionar nuevamente
+     * el mismo archivo.
+     */
     entrada.value = '';
 
     if (!archivo) {
@@ -315,11 +406,12 @@ export class PacienteForm {
   }
 
 
-  quitarFoto(evento: Event): void {
+  quitarFoto(
+    evento: Event,
+  ): void {
     evento.stopPropagation();
 
     this.foto.set(null);
-
     this.errorFoto.set('');
   }
 
@@ -333,7 +425,6 @@ export class PacienteForm {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-
       return;
     }
 
@@ -342,9 +433,18 @@ export class PacienteForm {
     );
 
     this.guardar.emit({
-      nombres: valores.nombres.trim(),
-      apellidos: valores.apellidos.trim(),
-      dni: valores.dni,
+      nombres:
+        valores.nombres.trim(),
+
+      apellidos:
+        valores.apellidos.trim(),
+
+      dni:
+        valores.dni.trim(),
+
+      celular:
+        valores.celular.trim()
+        || null,
 
       fechaNacimiento:
         valores.fechaNacimiento,
@@ -356,9 +456,11 @@ export class PacienteForm {
         valores.estado as EstadoPaciente,
 
       ultimaConsulta:
-        valores.ultimaConsulta || null,
+        valores.ultimaConsulta
+        || null,
 
-      foto: this.foto(),
+      foto:
+        this.foto(),
     });
   }
 }
