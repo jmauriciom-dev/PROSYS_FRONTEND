@@ -11,6 +11,27 @@
     </span>
   </header>
 
+  @if (servicio.cargando()) {
+  <p class="mensaje" role="status">
+    Cargando pacientes...
+  </p>
+}
+
+@if (servicio.error()) {
+  <p
+    class="mensaje error"
+    role="alert"
+  >
+    {{ servicio.error() }}
+  </p>
+}
+
+@if (mensaje()) {
+  <p class="mensaje" role="status">
+    {{ mensaje() }}
+  </p>
+}
+
   <!-- Buscador, filtros y botón agregar -->
   <div class="barra">
     <div class="buscador">
