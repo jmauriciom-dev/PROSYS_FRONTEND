@@ -46,6 +46,9 @@ import {
   adminGuard,
 } from './core/admin.guard';
 
+import {
+  DiagnosticoConclusion,
+} from './pages/diagnostico-conclusion/diagnostico-conclusion';
 
 export const routes: Routes = [
   // Pantalla de inicio de sesión sin menú.
@@ -53,7 +56,10 @@ export const routes: Routes = [
     path: '',
     component: Login,
   },
-
+{
+  path: 'diagnostico/conclusion',
+  component: DiagnosticoConclusion,
+},
   // Área interna protegida del sistema.
   {
     path: '',
@@ -107,4 +113,6 @@ export const routes: Routes = [
     path: '**',
     redirectTo: '',
   },
+
+
 ];

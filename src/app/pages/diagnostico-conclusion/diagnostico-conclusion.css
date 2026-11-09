@@ -1,0 +1,729 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+
+/* =====================================================
+   CONTENEDOR GENERAL
+   ===================================================== */
+
+.pagina-conclusion {
+  --conclusion-primary:
+    var(--color-primary, #1857b5);
+
+  --conclusion-primary-dark:
+    var(--color-primary-dark, #0b2a55);
+
+  --conclusion-accent:
+    var(--color-accent, #11b8a0);
+
+  --conclusion-bg:
+    var(--color-bg, #f4f8fb);
+
+  --conclusion-white:
+    var(--color-white, #ffffff);
+
+  --conclusion-border:
+    var(--color-border, #d5e2eb);
+
+  --conclusion-text:
+    var(--color-text, #17324d);
+
+  --conclusion-secondary:
+    var(--color-text-secondary, #6b8194);
+
+  --conclusion-success:
+    var(--color-estable, #4caf7d);
+
+  --conclusion-warning:
+    var(--color-moderado, #e0a83e);
+
+  --conclusion-danger:
+    var(--color-alerta, #d64545);
+
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.5rem 1.75rem 2.5rem;
+  box-sizing: border-box;
+  color: var(--conclusion-text);
+  font-family:
+    var(
+      --tipoLetra,
+      "Segoe UI",
+      Arial,
+      sans-serif
+    );
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =====================================================
+   ELEMENTOS COMPARTIDOS
+   ===================================================== */
+
+.cabecera,
+.panel,
+.sin-evaluacion {
+  border: 1px solid var(--conclusion-border);
+  border-radius: 16px;
+  background: var(--conclusion-white);
+  box-shadow:
+    0 7px 22px rgba(11, 42, 85, 0.055);
+}
+
+.etiqueta,
+.titulo-panel {
+  display: inline-block;
+  color: var(--conclusion-primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.cabecera h1,
+.panel h2 {
+  color: var(--conclusion-primary-dark);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+
+/* =====================================================
+   CABECERA
+   ===================================================== */
+
+.cabecera {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+  overflow: hidden;
+  padding: 1.4rem 1.5rem;
+  background:
+    linear-gradient(
+      120deg,
+      #ffffff 0%,
+      #f3f8ff 70%,
+      #edf9f7 100%
+    );
+}
+
+.cabecera::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+  background:
+    linear-gradient(
+      180deg,
+      var(--conclusion-primary),
+      var(--conclusion-accent)
+    );
+  content: "";
+}
+
+.cabecera > div {
+  min-width: 0;
+}
+
+.cabecera h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+
+.cabecera p {
+  max-width: 720px;
+  margin: 0.45rem 0 0;
+  color: var(--conclusion-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+
+/* =====================================================
+   PANELES
+   ===================================================== */
+
+.panel {
+  margin-top: 1rem;
+  padding: 1.25rem 1.4rem;
+}
+
+.panel-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--conclusion-border);
+  padding-bottom: 0.8rem;
+}
+
+.panel-cabecera h2 {
+  margin: 0.18rem 0 0;
+  font-size: 1.16rem;
+}
+
+
+/* =====================================================
+   PACIENTE
+   ===================================================== */
+
+.paciente-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  background:
+    linear-gradient(
+      100deg,
+      #ffffff 0%,
+      #f8fbfe 100%
+    );
+}
+
+.paciente-panel h2 {
+  margin: 0.18rem 0 0;
+  font-size: 1.16rem;
+}
+
+.paciente-panel p {
+  margin: 0.3rem 0 0;
+  color: var(--conclusion-secondary);
+  font-size: 0.82rem;
+}
+
+.datos-paciente {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.datos-paciente > span {
+  display: flex;
+  min-width: 105px;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 9px;
+  padding: 0.55rem 0.75rem;
+  background: var(--conclusion-white);
+}
+
+.datos-paciente small {
+  color: var(--conclusion-secondary);
+  font-size: 0.68rem;
+}
+
+.datos-paciente strong {
+  color: var(--conclusion-text);
+  font-size: 0.84rem;
+}
+
+
+/* =====================================================
+   SUGERENCIA DEL MODELO
+   ===================================================== */
+
+.sugerencia {
+  display: flex;
+  min-width: 220px;
+  flex-direction: column;
+  gap: 0.16rem;
+  border: 1px solid
+    rgba(24, 87, 181, 0.2);
+  border-radius: 11px;
+  padding: 0.7rem 0.9rem;
+  background:
+    linear-gradient(
+      135deg,
+      #edf5ff,
+      #eaf9f6
+    );
+}
+
+.sugerencia small {
+  color: var(--conclusion-secondary);
+  font-size: 0.68rem;
+}
+
+.sugerencia strong {
+  color: var(--conclusion-primary-dark);
+  font-size: 0.88rem;
+}
+
+.sugerencia span {
+  color: var(--conclusion-primary);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+
+/* =====================================================
+   RESUMEN PROBABILÍSTICO
+   ===================================================== */
+
+.ranking-resumen {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ranking-fila {
+  display: grid;
+  grid-template-columns:
+    2.15rem
+    minmax(180px, 1fr)
+    6rem
+    8rem;
+  align-items: center;
+  gap: 0.8rem;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 11px;
+  padding: 0.72rem 0.85rem;
+  background: #ffffff;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.ranking-fila:first-child {
+  border-color:
+    rgba(24, 87, 181, 0.38);
+  background:
+    linear-gradient(
+      90deg,
+      #edf5ff 0%,
+      #ffffff 65%
+    );
+}
+
+.ranking-fila:hover {
+  border-color:
+    rgba(24, 87, 181, 0.38);
+  box-shadow:
+    0 5px 15px rgba(11, 42, 85, 0.06);
+  transform: translateY(-1px);
+}
+
+.posicion {
+  display: grid;
+  width: 2.15rem;
+  height: 2.15rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf3f7;
+  color: var(--conclusion-secondary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.ranking-fila:first-child .posicion {
+  background: var(--conclusion-primary);
+  color: #ffffff;
+}
+
+.ranking-fila > strong {
+  color: var(--conclusion-text);
+  font-size: 0.88rem;
+}
+
+.probabilidad {
+  color: var(--conclusion-primary);
+  font-size: 0.94rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.senal {
+  border: 1px solid var(--conclusion-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.5rem;
+  background: #f3f6f8;
+  color: var(--conclusion-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.senal.positiva {
+  border-color:
+    rgba(17, 184, 160, 0.25);
+  background:
+    rgba(17, 184, 160, 0.1);
+  color: #087c6d;
+}
+
+
+/* =====================================================
+   FORMULARIO
+   ===================================================== */
+
+.formulario {
+  position: relative;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.campo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.campo label,
+fieldset legend {
+  color: var(--conclusion-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.campo small,
+fieldset small {
+  color: var(--conclusion-secondary);
+  font-weight: 400;
+}
+
+.campo select,
+.campo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 9px;
+  padding: 0.72rem 0.8rem;
+  background: #ffffff;
+  color: var(--conclusion-text);
+  font: inherit;
+  font-size: 0.84rem;
+  outline: 0;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.campo select {
+  min-height: 42px;
+  cursor: pointer;
+}
+
+.campo textarea {
+  min-height: 118px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.campo select:hover,
+.campo textarea:hover {
+  border-color:
+    rgba(24, 87, 181, 0.4);
+}
+
+.campo select:focus,
+.campo textarea:focus {
+  border-color: var(--conclusion-primary);
+  box-shadow:
+    0 0 0 3px rgba(24, 87, 181, 0.12);
+}
+
+.campo.invalido select,
+.campo.invalido textarea {
+  border-color: var(--conclusion-danger);
+  background: #fffafa;
+}
+
+.campo.invalido select:focus,
+.campo.invalido textarea:focus {
+  box-shadow:
+    0 0 0 3px rgba(214, 69, 69, 0.1);
+}
+
+.error {
+  color: var(--conclusion-danger);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+
+/* =====================================================
+   DIAGNÓSTICOS SECUNDARIOS
+   ===================================================== */
+
+fieldset {
+  margin: 0;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 11px;
+  padding: 0.9rem 1rem 1rem;
+  background: #fafcfe;
+}
+
+fieldset legend {
+  padding: 0 0.35rem;
+}
+
+.opciones-check {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.opciones-check label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 9px;
+  padding: 0.65rem 0.75rem;
+  background: #ffffff;
+  color: var(--conclusion-text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.opciones-check label:hover {
+  border-color:
+    rgba(24, 87, 181, 0.4);
+  background: #f4f8ff;
+}
+
+.opciones-check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--conclusion-primary);
+  cursor: pointer;
+}
+
+
+/* =====================================================
+   MENSAJE
+   ===================================================== */
+
+.mensaje {
+  margin: 1rem 0 0;
+  border: 1px solid
+    rgba(24, 87, 181, 0.2);
+  border-left: 4px solid
+    var(--conclusion-primary);
+  border-radius: 9px;
+  padding: 0.75rem 0.9rem;
+  background: #edf5ff;
+  color: var(--conclusion-primary-dark);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+
+/* =====================================================
+   ACCIONES
+   ===================================================== */
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.15rem;
+  border-top: 1px solid var(--conclusion-border);
+  padding-top: 1rem;
+}
+
+.btn-principal,
+.btn-secundario {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 9px;
+  padding: 0.62rem 1rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.btn-principal {
+  border: 1px solid var(--conclusion-primary);
+  background: var(--conclusion-primary);
+  color: #ffffff;
+  box-shadow:
+    0 3px 9px rgba(24, 87, 181, 0.2);
+}
+
+.btn-principal:hover {
+  border-color: #124995;
+  background: #124995;
+  box-shadow:
+    0 5px 13px rgba(24, 87, 181, 0.23);
+  transform: translateY(-1px);
+}
+
+.btn-secundario {
+  border: 1px solid
+    rgba(24, 87, 181, 0.3);
+  background: #ffffff;
+  color: var(--conclusion-primary);
+}
+
+.btn-secundario:hover {
+  border-color: var(--conclusion-primary);
+  background: #edf5ff;
+  transform: translateY(-1px);
+}
+
+.btn-principal:focus-visible,
+.btn-secundario:focus-visible {
+  outline: 3px solid
+    rgba(8, 127, 232, 0.22);
+  outline-offset: 2px;
+}
+
+
+/* =====================================================
+   ESTADO SIN EVALUACIÓN
+   ===================================================== */
+
+.sin-evaluacion {
+  max-width: 620px;
+  margin: 4rem auto;
+  padding: 2.5rem;
+  text-align: center;
+}
+
+.sin-evaluacion::before {
+  display: grid;
+  width: 3.7rem;
+  height: 3.7rem;
+  margin: 0 auto 1rem;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      145deg,
+      #edf5ff,
+      #e8f8f5
+    );
+  color: var(--conclusion-primary);
+  font-size: 1.4rem;
+  font-weight: 800;
+  content: "?";
+}
+
+.sin-evaluacion h1 {
+  margin: 0;
+  color: var(--conclusion-primary-dark);
+  font-size: 1.35rem;
+}
+
+.sin-evaluacion p {
+  margin: 0.65rem 0 1.2rem;
+  color: var(--conclusion-secondary);
+  line-height: 1.5;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 900px) {
+  .cabecera,
+  .paciente-panel,
+  .panel-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sugerencia {
+    min-width: 0;
+  }
+
+  .ranking-fila {
+    grid-template-columns:
+      2.15rem
+      minmax(0, 1fr)
+      5.5rem;
+  }
+
+  .ranking-fila .senal {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 700px) {
+  .pagina-conclusion {
+    padding: 1rem;
+  }
+
+  .form-grid,
+  .opciones-check {
+    grid-template-columns: 1fr;
+  }
+
+  .datos-paciente {
+    flex-direction: column;
+  }
+
+  .datos-paciente > span {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .acciones {
+    flex-direction: column-reverse;
+  }
+
+  .acciones button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .cabecera {
+    padding: 1.15rem;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  .ranking-fila {
+    grid-template-columns:
+      2rem minmax(0, 1fr);
+  }
+
+  .ranking-fila .probabilidad,
+  .ranking-fila .senal {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

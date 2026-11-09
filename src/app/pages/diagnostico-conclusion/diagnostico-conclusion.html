@@ -1,0 +1,473 @@
+<div class="pagina-conclusion">
+  @if (evaluacion(); as resultado) {
+    <header class="cabecera">
+      <div>
+        <span class="etiqueta">
+          Revisión profesional
+        </span>
+
+        <h1>
+          Conclusión clínica
+        </h1>
+
+        <p>
+          Registra la interpretación profesional
+          después de revisar los resultados de
+          los modelos probabilísticos.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-secundario"
+        (click)="volverResultado()"
+      >
+        ← Volver al resultado
+      </button>
+    </header>
+
+    <section class="panel paciente-panel">
+      <div>
+        <span class="titulo-panel">
+          Paciente
+        </span>
+
+        <h2>
+          {{ resultado.paciente.nombres }}
+          {{ resultado.paciente.apellidos }}
+        </h2>
+
+        <p>
+          Evaluación del
+          {{
+            fechaHora(
+              resultado.fechaEvaluacion
+            )
+          }}
+        </p>
+      </div>
+
+      <div class="datos-paciente">
+        <span>
+          <small>DNI</small>
+
+          <strong>
+            {{ resultado.paciente.dni }}
+          </strong>
+        </span>
+
+        <span>
+          <small>Edad</small>
+
+          <strong>
+            {{
+              edad(
+                resultado.paciente
+                  .fechaNacimiento
+              )
+            }}
+            años
+          </strong>
+        </span>
+
+        <span>
+          <small>Sexo</small>
+
+          <strong>
+            {{
+              resultado.paciente.sexo === 'M'
+                ? 'Masculino'
+                : resultado.paciente.sexo === 'F'
+                  ? 'Femenino'
+                  : resultado.paciente.sexo
+            }}
+          </strong>
+        </span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-cabecera">
+        <div>
+          <span class="titulo-panel">
+            Apoyo algorítmico
+          </span>
+
+          <h2>
+            Resumen probabilístico
+          </h2>
+        </div>
+
+        @if (resultadoPrincipal(); as principal) {
+          <div class="sugerencia">
+            <small>
+              Mayor señal probabilística
+            </small>
+
+            <strong>
+              {{
+                nombreEnfermedad(
+                  principal.enfermedad
+                )
+              }}
+            </strong>
+
+            <span>
+              {{
+                principal
+                  .probabilidad_porcentaje
+              }}
+              %
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="ranking-resumen">
+        @for (
+          elemento of
+            resultado.respuesta
+              .ranking_probabilistico;
+          track elemento.enfermedad;
+          let posicion = $index
+        ) {
+          <div class="ranking-fila">
+            <span class="posicion">
+              {{ posicion + 1 }}
+            </span>
+
+            <strong>
+              {{
+                nombreEnfermedad(
+                  elemento.enfermedad
+                )
+              }}
+            </strong>
+
+            <span class="probabilidad">
+              {{
+                elemento
+                  .probabilidad_porcentaje
+              }}
+              %
+            </span>
+
+            <span
+              class="senal"
+              [class.positiva]="
+                elemento
+                  .senal_probabilistica_positiva
+              "
+            >
+              {{
+                elemento
+                  .senal_probabilistica_positiva
+                  ? 'Señal positiva'
+                  : 'Señal negativa'
+              }}
+            </span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <form
+      class="panel formulario"
+      [formGroup]="form"
+      (ngSubmit)="guardarConclusion()"
+      novalidate
+    >
+      <div class="panel-cabecera">
+        <div>
+          <span class="titulo-panel">
+            Decisión profesional
+          </span>
+
+          <h2>
+            Conclusión del especialista
+          </h2>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div
+          class="campo campo-completo"
+          [class.invalido]="
+            error('diagnosticoPrincipal')
+          "
+        >
+          <label for="diagnosticoPrincipal">
+            Diagnóstico principal
+          </label>
+
+          <select
+            id="diagnosticoPrincipal"
+            formControlName="diagnosticoPrincipal"
+          >
+            <option
+              value=""
+              disabled
+            >
+              Selecciona una conclusión
+            </option>
+
+            @for (
+              opcion of
+                enfermedadesDisponibles;
+              track opcion.valor
+            ) {
+              <option
+                [value]="opcion.valor"
+              >
+                {{ opcion.texto }}
+              </option>
+            }
+          </select>
+
+          @if (
+            error('diagnosticoPrincipal');
+            as mensajeError
+          ) {
+            <span class="error">
+              {{ mensajeError }}
+            </span>
+          }
+        </div>
+
+        <fieldset class="campo-completo">
+          <legend>
+            Diagnósticos secundarios
+            <small>(opcional)</small>
+          </legend>
+
+          <div class="opciones-check">
+            <label>
+              <input
+                type="checkbox"
+                formControlName="
+                  insuficienciaRespiratoria
+                "
+              />
+
+              Insuficiencia respiratoria
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                formControlName="neumonia"
+              />
+
+              Neumonía
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                formControlName="epoc"
+              />
+
+              EPOC
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                formControlName="asma"
+              />
+
+              Asma
+            </label>
+          </div>
+        </fieldset>
+
+        <div
+          class="campo"
+          [class.invalido]="
+            error('concordancia')
+          "
+        >
+          <label for="concordancia">
+            Concordancia con los modelos
+          </label>
+
+          <select
+            id="concordancia"
+            formControlName="concordancia"
+          >
+            <option
+              value=""
+              disabled
+            >
+              Selecciona una opción
+            </option>
+
+            @for (
+              opcion of concordancias;
+              track opcion.valor
+            ) {
+              <option
+                [value]="opcion.valor"
+              >
+                {{ opcion.texto }}
+              </option>
+            }
+          </select>
+
+          @if (
+            error('concordancia');
+            as mensajeError
+          ) {
+            <span class="error">
+              {{ mensajeError }}
+            </span>
+          }
+        </div>
+
+        <div
+          class="campo"
+          [class.invalido]="
+            error('prioridad')
+          "
+        >
+          <label for="prioridad">
+            Prioridad clínica
+          </label>
+
+          <select
+            id="prioridad"
+            formControlName="prioridad"
+          >
+            <option
+              value=""
+              disabled
+            >
+              Selecciona una prioridad
+            </option>
+
+            @for (
+              opcion of prioridades;
+              track opcion.valor
+            ) {
+              <option
+                [value]="opcion.valor"
+              >
+                {{ opcion.texto }}
+              </option>
+            }
+          </select>
+
+          @if (
+            error('prioridad');
+            as mensajeError
+          ) {
+            <span class="error">
+              {{ mensajeError }}
+            </span>
+          }
+        </div>
+
+        <div
+          class="campo campo-completo"
+          [class.invalido]="
+            error('observaciones')
+          "
+        >
+          <label for="observaciones">
+            Observaciones clínicas
+          </label>
+
+          <textarea
+            id="observaciones"
+            rows="5"
+            maxlength="1000"
+            formControlName="observaciones"
+            placeholder="Describe los hallazgos clínicos y la interpretación profesional."
+          ></textarea>
+
+          @if (
+            error('observaciones');
+            as mensajeError
+          ) {
+            <span class="error">
+              {{ mensajeError }}
+            </span>
+          }
+        </div>
+
+        <div
+          class="campo campo-completo"
+          [class.invalido]="
+            error('recomendaciones')
+          "
+        >
+          <label for="recomendaciones">
+            Recomendaciones o plan de atención
+          </label>
+
+          <textarea
+            id="recomendaciones"
+            rows="5"
+            maxlength="1000"
+            formControlName="recomendaciones"
+            placeholder="Registra las recomendaciones o acciones posteriores."
+          ></textarea>
+
+          @if (
+            error('recomendaciones');
+            as mensajeError
+          ) {
+            <span class="error">
+              {{ mensajeError }}
+            </span>
+          }
+        </div>
+      </div>
+
+      @if (mensaje()) {
+        <p
+          class="mensaje"
+          role="status"
+        >
+          {{ mensaje() }}
+        </p>
+      }
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="btn-secundario"
+          (click)="volverResultado()"
+        >
+          Volver al resultado
+        </button>
+
+        <button
+          type="submit"
+          class="btn-principal"
+        >
+          Preparar consulta para guardar
+        </button>
+      </div>
+    </form>
+  } @else {
+    <section class="sin-evaluacion">
+      <h1>
+        No hay una evaluación disponible
+      </h1>
+
+      <p>
+        Ejecuta primero el modelo probabilístico
+        desde Registro de consulta.
+      </p>
+
+      <button
+        type="button"
+        class="btn-principal"
+        (click)="volverResultado()"
+      >
+        Volver a diagnóstico
+      </button>
+    </section>
+  }
+</div>
