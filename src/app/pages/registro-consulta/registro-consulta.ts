@@ -4,7 +4,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import {
+  Router,
+} from '@angular/router';
 
+import {
+  ResultadoDiagnosticoService,
+} from '../../core/services/resultado-diagnostico.service';
 import {
   HttpErrorResponse,
 } from '@angular/common/http';
@@ -81,7 +87,13 @@ export class RegistroConsulta {
   private readonly fb = inject(
     FormBuilder,
   );
+private readonly router = inject(
+  Router,
+);
 
+private readonly resultadoDiagnosticoService = inject(
+  ResultadoDiagnosticoService,
+);
   private readonly pacientesService = inject(
     PacientesService,
   );
@@ -627,120 +639,135 @@ export class RegistroConsulta {
   // ===================================================
   // EVALUACIÓN BAYESIANA
   // ===================================================
+evaluarModelo(): void {
+  const paciente = (
+    this.pacienteSeleccionado()
+  );
 
-  evaluarModelo(): void {
-    const paciente = (
-      this.pacienteSeleccionado()
+  if (!paciente) {
+    this.mensaje.set(
+      'Selecciona un paciente antes '
+      + 'de ejecutar la evaluación.',
     );
 
-    if (!paciente) {
-      this.mensaje.set(
-        'Selecciona un paciente antes '
-        + 'de ejecutar la evaluación.',
-      );
-
-      return;
-    }
-
-    if (
-      this.form.controls.signosVitales.invalid
-    ) {
-      this.form
-        .controls
-        .signosVitales
-        .markAllAsTouched();
-
-      this.pestanaActiva.set(
-        'signosVitales',
-      );
-
-      this.mensaje.set(
-        'Completa correctamente los signos '
-        + 'vitales obligatorios.',
-      );
-
-      return;
-    }
-
-    this.evaluando.set(true);
-    this.errorEvaluacion.set('');
-    this.resultadoInferencia.set(null);
-
-    let evidencias: Record<
-      string,
-      ValorEvidencia
-    >;
-
-    try {
-      evidencias = (
-        this.prepararEvidencias()
-      );
-    }
-    catch {
-      this.evaluando.set(false);
-
-      this.errorEvaluacion.set(
-        'No fue posible preparar '
-        + 'las evidencias clínicas.',
-      );
-
-      this.mensaje.set(
-        'No se pudo iniciar la evaluación.',
-      );
-
-      return;
-    }
-
-    this.diagnosticoService
-      .inferir({
-        evidencias,
-      })
-      .pipe(
-        finalize(
-          () => {
-            this.evaluando.set(false);
-          },
-        ),
-      )
-      .subscribe({
-        next: (
-          respuesta: RespuestaInferencia,
-        ) => {
-          this.resultadoInferencia.set(
-            respuesta,
-          );
-
-          this.mensaje.set(
-            'Evaluación probabilística '
-            + 'completada correctamente.',
-          );
-        },
-
-        error: (
-          error: HttpErrorResponse,
-        ) => {
-          const detalle = (
-            typeof error.error?.detail
-              === 'string'
-              ? error.error.detail
-              : null
-          );
-
-          this.errorEvaluacion.set(
-            detalle
-            ?? (
-              'No fue posible comunicarse '
-              + 'con el backend de ProSys.'
-            ),
-          );
-
-          this.mensaje.set(
-            'No se pudo completar la '
-            + 'evaluación probabilística.',
-          );
-        },
-      });
+    return;
   }
+
+  if (
+    this.form.controls.signosVitales.invalid
+  ) {
+    this.form
+      .controls
+      .signosVitales
+      .markAllAsTouched();
+
+    this.pestanaActiva.set(
+      'signosVitales',
+    );
+
+    this.mensaje.set(
+      'Completa correctamente los signos '
+      + 'vitales obligatorios.',
+    );
+
+    return;
+  }
+
+  this.evaluando.set(true);
+  this.errorEvaluacion.set('');
+  this.mensaje.set('');
+
+  let evidencias: Record<
+    string,
+    ValorEvidencia
+  >;
+
+  try {
+    evidencias = (
+      this.prepararEvidencias()
+    );
+  }
+  catch {
+    this.evaluando.set(false);
+
+    this.errorEvaluacion.set(
+      'No fue posible preparar '
+      + 'las evidencias clínicas.',
+    );
+
+    this.mensaje.set(
+      'No se pudo iniciar la evaluación.',
+    );
+
+    return;
+  }
+
+  this.diagnosticoService
+    .inferir({
+      evidencias,
+    })
+    .pipe(
+      finalize(
+        () => {
+          this.evaluando.set(false);
+        },
+      ),
+    )
+    .subscribe({
+      next: (
+        respuesta: RespuestaInferencia,
+      ) => {
+        /*
+         * Conserva el paciente y la respuesta
+         * real de los cuatro modelos para
+         * mostrarlos en la página Diagnóstico.
+         */
+        this.resultadoDiagnosticoService.guardar({
+          paciente,
+          respuesta,
+          fechaEvaluacion:
+            new Date().toISOString(),
+        });
+
+        this.mensaje.set(
+          'Evaluación probabilística '
+          + 'completada correctamente.',
+        );
+
+        /*
+         * Abre la página independiente
+         * de resultados.
+         */
+        void this.router.navigate([
+          '/diagnostico',
+        ]);
+      },
+
+      error: (
+        error: HttpErrorResponse,
+      ) => {
+        const detalle = (
+          typeof error.error?.detail
+            === 'string'
+            ? error.error.detail
+            : null
+        );
+
+        this.errorEvaluacion.set(
+          detalle
+          ?? (
+            'No fue posible comunicarse '
+            + 'con el backend de ProSys.'
+          ),
+        );
+
+        this.mensaje.set(
+          'No se pudo completar la '
+          + 'evaluación probabilística.',
+        );
+      },
+    });
+}
 
 
   // ===================================================

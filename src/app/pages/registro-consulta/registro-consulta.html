@@ -1,7 +1,10 @@
 <div class="pagina">
   <h1>Registro de consulta</h1>
 
-  <!-- Paciente seleccionado -->
+  <!-- =================================================
+       PACIENTE SELECCIONADO
+       ================================================= -->
+
   <section
     class="contexto-paciente"
     aria-labelledby="paciente-titulo"
@@ -127,6 +130,7 @@
             "
           >
             {{ pestana.texto }}:
+
             {{
               seccionGuardada(pestana.id)
                 ? 'Guardada'
@@ -138,7 +142,11 @@
     }
   </section>
 
-  <!-- Pestañas -->
+
+  <!-- =================================================
+       PESTAÑAS DE LA CONSULTA
+       ================================================= -->
+
   <nav
     class="pestanas"
     aria-label="Secciones de la consulta"
@@ -162,14 +170,18 @@
         @if (tieneErrores(pestana.id)) {
           <span
             class="punto"
-            aria-label="Contiene errores"
+            aria-label="La sección contiene errores"
           ></span>
         }
       </button>
     }
   </nav>
 
-  <!-- Panel de la pestaña activa -->
+
+  <!-- =================================================
+       CONTENIDO DE LA PESTAÑA ACTIVA
+       ================================================= -->
+
   <section class="panel">
     @switch (pestanaActiva()) {
       @case ('signosVitales') {
@@ -206,12 +218,17 @@
     }
   </section>
 
-  <!-- Acciones -->
+
+  <!-- =================================================
+       MENSAJE Y ACCIONES
+       ================================================= -->
+
   <div class="acciones">
     @if (mensaje()) {
       <span
         class="mensaje"
         role="status"
+        aria-live="polite"
       >
         {{ mensaje() }}
       </span>
@@ -228,7 +245,10 @@
     <button
       type="button"
       class="btn-evaluar"
-      [disabled]="evaluando()"
+      [disabled]="
+        evaluando()
+        || !pacienteSeleccionado()
+      "
       (click)="evaluarModelo()"
     >
       @if (evaluando()) {
@@ -237,21 +257,18 @@
         Evaluar con modelo probabilístico
       }
     </button>
-
-    <button
-      type="button"
-      class="btn-guardar"
-      (click)="guardar()"
-    >
-      Guardar consulta
-    </button>
   </div>
 
-  <!-- Error de evaluación -->
+
+  <!-- =================================================
+       ERROR DE EVALUACIÓN
+       ================================================= -->
+
   @if (errorEvaluacion()) {
     <section
       class="error-evaluacion"
       role="alert"
+      aria-live="assertive"
     >
       <strong>
         No se pudo completar la evaluación
@@ -263,279 +280,9 @@
 
       <p class="ayuda-error">
         Comprueba que el backend de ProSys
-        esté activo en el puerto 8000.
+        se encuentre disponible y que la
+        sesión continúe activa.
       </p>
-    </section>
-  }
-
-  <!-- Resultados de la inferencia -->
-  @if (
-    resultadoInferencia();
-    as resultado
-  ) {
-    <section
-      class="resultados-inferencia"
-      aria-labelledby="titulo-resultados"
-    >
-      <div class="resultado-cabecera">
-        <div>
-          <p class="resultado-etiqueta">
-            Evaluación experimental
-          </p>
-
-          <h2 id="titulo-resultados">
-            Resultados probabilísticos
-          </h2>
-
-          <p class="resultado-subtitulo">
-            Se evaluaron
-            {{ resultado.cantidad_modelos_evaluados }}
-            modelos bayesianos independientes.
-          </p>
-        </div>
-
-        <span class="badge-candidato">
-          Modelos candidatos
-        </span>
-      </div>
-
-      <!-- Ranking probabilístico -->
-      <div class="ranking">
-        <h3>
-          Ranking probabilístico
-        </h3>
-
-        <div class="ranking-lista">
-          @for (
-            elemento of
-              resultado.ranking_probabilistico;
-            track elemento.enfermedad;
-            let posicion = $index
-          ) {
-            <article class="ranking-elemento">
-              <div class="ranking-posicion">
-                {{ posicion + 1 }}
-              </div>
-
-              <div class="ranking-contenido">
-                <div class="ranking-superior">
-                  <strong>
-                    {{
-                      nombreEnfermedad(
-                        elemento.enfermedad
-                      )
-                    }}
-                  </strong>
-
-                  <span class="ranking-porcentaje">
-                    {{
-                      elemento
-                        .probabilidad_porcentaje
-                    }} %
-                  </span>
-                </div>
-
-                <div
-                  class="barra-probabilidad"
-                  aria-hidden="true"
-                >
-                  <div
-                    class="barra-progreso"
-                    [style.width.%]="
-                      elemento
-                        .probabilidad_porcentaje
-                    "
-                  ></div>
-                </div>
-
-                <span
-                  class="senal"
-                  [class.positiva]="
-                    elemento
-                      .senal_probabilistica_positiva
-                  "
-                >
-                  {{
-                    elemento
-                      .senal_probabilistica_positiva
-                      ? 'Señal experimental positiva'
-                      : 'Señal experimental negativa'
-                  }}
-                </span>
-              </div>
-            </article>
-          }
-        </div>
-      </div>
-
-      <!-- Detalle de cada modelo -->
-      <div class="resultados-grid">
-        @for (
-          elemento of
-            resultado.ranking_probabilistico;
-          track elemento.enfermedad
-        ) {
-          @if (
-            resultado.resultados[
-              elemento.enfermedad
-            ];
-            as detalle
-          ) {
-            <article
-              class="resultado-tarjeta"
-              [class.resultado-positivo]="
-                detalle
-                  .senal_probabilistica_positiva
-              "
-            >
-              <div class="tarjeta-cabecera">
-                <div>
-                  <h3>
-                    {{
-                      nombreEnfermedad(
-                        detalle.enfermedad
-                      )
-                    }}
-                  </h3>
-
-                  <span class="modelo-version">
-                    {{ detalle.nombre_modelo }}
-                    · versión {{ detalle.version }}
-                  </span>
-                </div>
-
-                <span class="estado-modelo">
-                  {{ detalle.estado_modelo }}
-                </span>
-              </div>
-
-              <div class="probabilidad-principal">
-                <strong>
-                  {{
-                    detalle.probabilidad_porcentaje
-                  }} %
-                </strong>
-
-                <span>
-                  Probabilidad experimental
-                  de presencia
-                </span>
-              </div>
-
-              <dl class="datos-modelo">
-                <div>
-                  <dt>
-                    Umbral experimental
-                  </dt>
-
-                  <dd>
-                    {{
-                      detalle.umbral_experimental
-                      * 100
-                    }} %
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>
-                    Evidencias utilizadas
-                  </dt>
-
-                  <dd>
-                    {{
-                      detalle
-                        .cantidad_evidencias_utilizadas
-                    }}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>
-                    ROC-AUC de referencia
-                  </dt>
-
-                  <dd>
-                    {{
-                      detalle
-                        .metricas_referencia
-                        .roc_auc
-                      ?? 'No disponible'
-                    }}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>
-                    Casos de prueba
-                  </dt>
-
-                  <dd>
-                    {{
-                      detalle
-                        .metricas_referencia
-                        .casos_prueba
-                      ?? 'No disponible'
-                    }}
-                  </dd>
-                </div>
-              </dl>
-
-              @if (
-                detalle.evidencias_descartadas
-                  .length > 0
-              ) {
-                <details
-                  class="evidencias-descartadas"
-                >
-                  <summary>
-                    {{
-                      detalle
-                        .evidencias_descartadas
-                        .length
-                    }}
-                    evidencias descartadas
-                  </summary>
-
-                  <ul>
-                    @for (
-                      evidencia of
-                        detalle
-                          .evidencias_descartadas;
-                      track evidencia.variable
-                    ) {
-                      <li>
-                        <strong>
-                          {{ evidencia.variable }}:
-                        </strong>
-
-                        {{ evidencia.motivo }}
-                      </li>
-                    }
-                  </ul>
-                </details>
-              }
-            </article>
-          }
-        }
-      </div>
-
-      <!-- Advertencia académica -->
-      <div class="advertencia-modelo">
-        <strong>
-          Importante
-        </strong>
-
-        <p>
-          {{ resultado.advertencia }}
-        </p>
-
-        <p>
-          Las probabilidades no constituyen
-          un diagnóstico confirmado ni
-          sustituyen la evaluación de un
-          profesional.
-        </p>
-      </div>
     </section>
   }
 </div>

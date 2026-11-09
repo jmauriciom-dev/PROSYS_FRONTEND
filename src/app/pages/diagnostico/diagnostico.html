@@ -1,0 +1,323 @@
+<div class="pagina-diagnostico">
+  @if (resultado(); as evaluacion) {
+
+    <!-- FILA SUPERIOR A 2 COLUMNAS (Izquierda: Informe + KPIs | Derecha: Ranking) -->
+    <div class="fila-superior-grid">
+
+      <!-- COLUMNA IZQUIERDA -->
+      <div class="columna-izquierda">
+        <div class="panel-clinico-superior">
+          <header class="cabecera">
+            <div class="cabecera-info">
+              <div class="etiqueta-grupo">
+                <span class="punto-pulso"></span>
+                <p class="etiqueta">Sistema Experto Respiratorio</p>
+              </div>
+              <h1>Informe de Diagnóstico Probabilístico</h1>
+              <p class="subtitulo">
+                Generado el {{ fechaHora(evaluacion.fechaEvaluacion) }}
+              </p>
+            </div>
+
+            <span class="badge-experimental">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              Evaluación experimental
+            </span>
+          </header>
+
+          <!-- Barra de Paciente Integrada -->
+          <section class="paciente-barra">
+            <div class="paciente-identidad">
+              <div class="avatar-paciente">
+                {{ evaluacion.paciente.nombres[0] }}{{ evaluacion.paciente.apellidos[0] }}
+              </div>
+              <div>
+                <span class="titulo-secundario">Paciente evaluado</span>
+                <h2>{{ evaluacion.paciente.nombres }} {{ evaluacion.paciente.apellidos }}</h2>
+              </div>
+            </div>
+
+            <div class="datos-paciente">
+              <div class="dato-chip">
+                <span class="chip-label">DNI</span>
+                <strong>{{ evaluacion.paciente.dni }}</strong>
+              </div>
+              <div class="dato-chip">
+                <span class="chip-label">Edad</span>
+                <strong>{{ edad(evaluacion.paciente.fechaNacimiento) }} años</strong>
+              </div>
+              <div class="dato-chip">
+                <span class="chip-label">Sexo</span>
+                <strong>{{ evaluacion.paciente.sexo === 'M' ? 'Masculino' : (evaluacion.paciente.sexo === 'F' ? 'Femenino' : evaluacion.paciente.sexo) }}</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- KPIs DE RESUMEN DEBAJO DEL PACIENTE -->
+        <section class="resumen-grid">
+          <div class="kpi-card kpi-principal">
+            <div class="kpi-contenido">
+              <span class="kpi-etiqueta">Condición Principal Detectada</span>
+              <strong class="kpi-titulo">
+                {{ nombreEnfermedad(evaluacion.respuesta.ranking_probabilistico[0].enfermedad) }}
+              </strong>
+              <span class="kpi-sub">Primera condición en el ranking</span>
+            </div>
+            <div class="kpi-icono">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-contenido">
+              <span class="kpi-etiqueta">Probabilidad Máxima</span>
+              <strong class="kpi-numero" [class.alerta-alta]="evaluacion.respuesta.ranking_probabilistico[0].probabilidad_porcentaje >= 75">
+                {{ evaluacion.respuesta.ranking_probabilistico[0].probabilidad_porcentaje }}%
+              </strong>
+              <span class="kpi-sub">Pico de coincidencia</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-contenido">
+              <span class="kpi-etiqueta">Cobertura de Análisis</span>
+              <strong class="kpi-numero">
+                {{ evaluacion.respuesta.cantidad_modelos_evaluados }}
+              </strong>
+              <span class="kpi-sub">Modelos clínicos ejecutados</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUMNA DERECHA: RANKING PROBABILÍSTICO -->
+      <section class="seccion seccion-ranking">
+        <div class="seccion-cabecera">
+          <div>
+            <span class="titulo-secundario">Comparativa de Modelos</span>
+            <h2>Ranking Probabilístico</h2>
+          </div>
+          <div class="leyenda-niveles">
+            <span class="leyenda-item"><i class="dot dot-alto"></i> Alta (&ge;75%)</span>
+            <span class="leyenda-item"><i class="dot dot-medio"></i> Moderada (40-74%)</span>
+            <span class="leyenda-item"><i class="dot dot-bajo"></i> Baja (&lt;40%)</span>
+          </div>
+        </div>
+
+        <div class="ranking-lista">
+          @for (elemento of evaluacion.respuesta.ranking_probabilistico; track elemento.enfermedad; let posicion = $index) {
+            @let prob = elemento.probabilidad_porcentaje;
+            @let detalleRef = evaluacion.respuesta.resultados[elemento.enfermedad];
+
+            <article class="ranking-item" [class.top-ranking]="posicion === 0">
+              <div class="posicion" [class.posicion-top]="posicion === 0">
+                {{ posicion + 1 }}
+              </div>
+
+              <div class="ranking-contenido">
+                <div class="ranking-superior">
+                  <div class="enfermedad-titulo">
+                    <strong>{{ nombreEnfermedad(elemento.enfermedad) }}</strong>
+                    <span
+                      class="badge-senal"
+                      [class.positiva]="elemento.senal_probabilistica_positiva"
+                    >
+                      {{ elemento.senal_probabilistica_positiva ? 'Señal Positiva' : 'Señal Negativa' }}
+                    </span>
+                  </div>
+
+                  <span
+                    class="porcentaje"
+                    [class.nivel-alto]="prob >= 75"
+                    [class.nivel-medio]="prob >= 40 && prob < 75"
+                    [class.nivel-bajo]="prob < 40"
+                  >
+                    {{ prob }}%
+                  </span>
+                </div>
+
+                <div class="barra-contenedor">
+                  <div class="barra">
+                    <div
+                      class="barra-valor"
+                      [class.bg-alto]="prob >= 75"
+                      [class.bg-medio]="prob >= 40 && prob < 75"
+                      [class.bg-bajo]="prob < 40"
+                      [style.width.%]="prob"
+                    ></div>
+                  </div>
+                  @if (detalleRef) {
+                    <div
+                      class="marca-umbral"
+                      [style.left.%]="porcentajeUmbral(detalleRef.umbral_experimental)"
+                      title="Umbral: {{ porcentajeUmbral(detalleRef.umbral_experimental) }}%"
+                    ></div>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+
+    </div>
+
+    <!-- FILA INFERIOR ANCHO COMPLETO: DETALLE TÉCNICO DE MODELOS -->
+    <section class="seccion">
+      <div class="seccion-cabecera">
+        <div>
+          <span class="titulo-secundario">Desglose Algorítmico</span>
+          <h2>Detalle Técnico por Patología</h2>
+        </div>
+      </div>
+
+      <div class="modelos-grid">
+        @for (elemento of evaluacion.respuesta.ranking_probabilistico; track elemento.enfermedad) {
+          @if (evaluacion.respuesta.resultados[elemento.enfermedad]; as detalle) {
+            @let prob = detalle.probabilidad_porcentaje;
+            @let umbral = porcentajeUmbral(detalle.umbral_experimental);
+
+            <article
+              class="modelo-card"
+              [class.positivo]="detalle.senal_probabilistica_positiva"
+              [class.riesgo-alto]="prob >= 75"
+            >
+              <div class="modelo-cabecera">
+                <div>
+                  <h3>{{ nombreEnfermedad(detalle.enfermedad) }}</h3>
+                  <span class="codigo-modelo">
+                    {{ detalle.nombre_modelo }} · v{{ detalle.version }}
+                  </span>
+                </div>
+
+                <span class="estado-modelo">
+                  {{ detalle.estado_modelo }}
+                </span>
+              </div>
+
+              <div class="comparativa-bloque">
+                <div class="probabilidad-principal">
+                  <strong
+                    [class.nivel-alto]="prob >= 75"
+                    [class.nivel-medio]="prob >= 40 && prob < 75"
+                    [class.nivel-bajo]="prob < 40"
+                  >
+                    {{ prob }}%
+                  </strong>
+                  <span>Probabilidad de presencia</span>
+                </div>
+
+                <div class="umbral-indicador">
+                  <span class="umbral-label">Umbral de corte</span>
+                  <strong>{{ umbral }}%</strong>
+                  <small [class.supera]="prob >= umbral">
+                    {{ prob >= umbral ? 'Supera el umbral' : 'Bajo el umbral' }}
+                  </small>
+                </div>
+              </div>
+
+              <dl class="metricas">
+                <div>
+                  <dt>Evidencias activas</dt>
+                  <dd>{{ detalle.cantidad_evidencias_utilizadas }} variables</dd>
+                </div>
+
+                <div>
+                  <dt>Precisión (ROC-AUC)</dt>
+                  <dd>
+                    {{
+                      detalle.metricas_referencia.roc_auc != null
+                        ? (detalle.metricas_referencia.roc_auc * 1).toFixed(3)
+                        : 'N/A'
+                    }}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>Cohorte de prueba</dt>
+                  <dd>{{ detalle.metricas_referencia.casos_prueba ?? 'N/A' }} casos</dd>
+                </div>
+              </dl>
+
+              <div class="acordeones-contenedor">
+                <details class="evidencias">
+                  <summary>
+                    <span>Variables clínicas empleadas</span>
+                    <span class="contador-chip">{{ detalle.cantidad_evidencias_utilizadas }}</span>
+                  </summary>
+
+                  <div class="lista-variables">
+                    @for (evidencia of evidenciasUtilizadas(detalle); track evidencia.variable) {
+                      <div class="fila-variable">
+                        <span class="var-nombre">{{ evidencia.variable }}</span>
+                        <strong class="var-valor">{{ evidencia.valor }}</strong>
+                      </div>
+                    }
+                  </div>
+                </details>
+
+                @if (detalle.evidencias_descartadas.length > 0) {
+                  <details class="descartadas">
+                    <summary>
+                      <span>Variables descartadas</span>
+                      <span class="contador-chip chip-gris">{{ detalle.evidencias_descartadas.length }}</span>
+                    </summary>
+
+                    <div class="lista-variables">
+                      @for (evidencia of detalle.evidencias_descartadas; track evidencia.variable) {
+                        <div class="fila-variable">
+                          <strong class="var-nombre">{{ evidencia.variable }}</strong>
+                          <span class="var-motivo">{{ evidencia.motivo }}</span>
+                        </div>
+                      }
+                    </div>
+                  </details>
+                }
+              </div>
+            </article>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- PIE DE PÁGINA: ADVERTENCIA + BOTONES -->
+    <section class="advertencia">
+      <div class="advertencia-icono">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="advertencia-texto">
+        <strong>Aviso de Responsabilidad Clínica</strong>
+        <p>{{ evaluacion.respuesta.advertencia }}</p>
+        <p>Estas probabilidades constituyen un soporte a la decisión clínica y deben ser validadas por un médico especialista.</p>
+      </div>
+    </section>
+
+    <div class="acciones">
+      <button type="button" class="btn-secundario" (click)="volverConsulta()">
+        ← Volver a la consulta
+      </button>
+
+      <button type="button" class="btn-principal" (click)="nuevaEvaluacion()">
+        + Nueva evaluación
+      </button>
+    </div>
+
+  } @else {
+    <section class="sin-resultado">
+      <div class="icono">?</div>
+      <h1>No hay una evaluación disponible</h1>
+      <p>Primero registra los datos clínicos de un paciente y ejecuta el modelo probabilístico.</p>
+      <button type="button" class="btn-principal" (click)="volverConsulta()">
+        Ir a registro de consulta
+      </button>
+    </section>
+  }
+</div>
