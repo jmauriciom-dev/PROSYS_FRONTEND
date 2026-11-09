@@ -119,8 +119,8 @@ export class Diagnostico {
   }
 
 
-  volverConsulta(): void {
-    this.router.navigate([
+    volverConsulta(): void {
+    void this.router.navigate([
       '/consulta',
     ]);
   }
@@ -129,8 +129,16 @@ export class Diagnostico {
   nuevaEvaluacion(): void {
     this.resultadoService.limpiar();
 
-    this.router.navigate([
+    void this.router.navigate([
       '/consulta',
     ]);
   }
+
+
+  continuarConclusion(): void {
+    void this.router.navigate([
+      '/diagnostico/conclusion',
+    ]);
+  }
 }
+
