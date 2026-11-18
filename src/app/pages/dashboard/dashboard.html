@@ -1,11 +1,54 @@
-<div class="dashboard-container">
-
-    <div class="welcome-card">
-        <h1>
-            Bienvenido al Dashboard, PROSYS
-        </h1>
-       
+<section class="dashboard" aria-labelledby="dashboard-title">
+  <header class="welcome">
+    <div class="welcome-copy">
+      <p class="panel-name">Panel del especialista</p>
+      <h1 id="dashboard-title">{{ saludo() }}</h1>
+      <time class="today" [attr.datetime]="hoy.toISOString()">
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        {{ fecha }}
+      </time>
     </div>
-</div>
+    <img class="lungs" src="prosys-dashboard/pulmones.png" alt="" width="240" height="240">
+  </header>
 
-
+  <section class="overview" aria-label="Información clínica">
+    <div class="cards">
+      <details class="card card-blue">
+        <summary>
+          <span class="card-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
+          <strong>Datos clínicos</strong>
+          <span class="card-description">Síntomas y antecedentes registrados durante la consulta.</span>
+        </summary>
+        <p class="card-detail">Incluye el motivo de consulta, los síntomas descritos y los antecedentes consignados por el especialista.</p>
+      </details>
+      <details class="card card-teal">
+        <summary>
+          <span class="card-icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
+          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
+          <strong>Signos vitales</strong>
+          <span class="card-description">Mediciones registradas durante la consulta.</span>
+        </summary>
+        <p class="card-detail">Puedes revisar valores como la frecuencia respiratoria y la saturación de oxígeno en el registro de la consulta.</p>
+      </details>
+      <details class="card card-indigo">
+        <summary>
+          <span class="card-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span>
+          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
+          <strong>Probabilidades estimadas</strong>
+          <span class="card-description">Estimaciones según los datos disponibles.</span>
+        </summary>
+        <p class="card-detail">El resultado presenta una estimación por cada afección analizada para que el especialista la revise junto con los datos del paciente.</p>
+      </details>
+      <details class="card card-slate">
+        <summary>
+          <span class="card-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
+          <strong>Evidencia del resultado</strong>
+          <span class="card-description">Datos considerados en el cálculo.</span>
+        </summary>
+        <p class="card-detail">El detalle del resultado muestra las evidencias utilizadas y, cuando corresponde, las descartadas.</p>
+      </details>
+    </div>
+  </section>
+</section>

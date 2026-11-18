@@ -32,6 +32,10 @@
   </p>
 }
 
+  @if (errorEliminacion()) {
+    <p class="mensaje error" role="alert">{{ errorEliminacion() }}</p>
+  }
+
   <!-- Buscador, filtros y botón agregar -->
   <div class="barra">
     <div class="buscador">
@@ -83,7 +87,7 @@
       }
     </div>
 
-    <button type="button" class="btn-agregar" (click)="modalAbierto.set(true)">+ Agregar paciente</button>
+    <button type="button" class="btn-agregar" (click)="abrirFormulario()">+ Agregar paciente</button>
   </div>
 
   <!-- Tabla -->
@@ -97,6 +101,7 @@
           <th>Última consulta</th>
           <th>Estado</th>
           <th class="col-foto">Foto</th>
+          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -113,6 +118,28 @@
               } @else {
                 <span class="avatar iniciales" aria-hidden="true">{{ iniciales(p) }}</span>
               }
+            </td>
+            <td>
+              <div class="acciones-paciente">
+                <button type="button" class="accion-paciente" title="Ver datos"
+                  aria-haspopup="dialog"
+                  [attr.aria-label]="'Ver datos de ' + p.nombres + ' ' + p.apellidos"
+                  (click)="verPaciente(p.id, dialogoDetalle)">
+                  <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="accion-paciente" title="Editar"
+                  [disabled]="eliminandoPaciente() === p.id"
+                  [attr.aria-label]="'Editar a ' + p.nombres + ' ' + p.apellidos"
+                  (click)="abrirFormulario(p)">
+                  <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="accion-paciente eliminar-paciente" title="Eliminar"
+                  [disabled]="eliminandoPaciente() !== null"
+                  [attr.aria-label]="'Eliminar a ' + p.nombres + ' ' + p.apellidos"
+                  (click)="eliminarPaciente(p)">
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
+              </div>
             </td>
           </tr>
         }
@@ -134,6 +161,37 @@
   </div>
 </section>
 
+<dialog #dialogoDetalle class="dialogo-detalle" aria-labelledby="titulo-detalle-paciente"
+  (close)="detallePaciente.set(null)">
+  <header class="detalle-cabecera">
+    <h2 id="titulo-detalle-paciente">Datos del paciente</h2>
+    <button type="button" class="accion-paciente" aria-label="Cerrar ventana"
+      (click)="dialogoDetalle.close()" autofocus>
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </header>
+  @if (pacienteDetalle(); as paciente) {
+    <h3>{{ paciente.nombres }} {{ paciente.apellidos }}</h3>
+    <dl class="detalle-datos">
+      <div><dt>DNI</dt><dd>{{ paciente.dni }}</dd></div>
+      <div><dt>Fecha de nacimiento</dt><dd>{{ fecha(paciente.fechaNacimiento) }}</dd></div>
+      <div><dt>Edad</dt><dd>{{ edad(paciente) }} años</dd></div>
+      <div><dt>Sexo</dt><dd>{{ paciente.sexo === 'M' ? 'Masculino' : 'Femenino' }}</dd></div>
+      <div><dt>Celular</dt><dd>{{ paciente.celular || 'Sin registrar' }}</dd></div>
+      <div><dt>Última consulta</dt><dd>{{ fecha(paciente.ultimaConsulta) }}</dd></div>
+    </dl>
+  }
+  <footer class="detalle-acciones">
+    <button type="button" class="btn-agregar" (click)="dialogoDetalle.close()">Cerrar</button>
+  </footer>
+</dialog>
+
 @if (modalAbierto()) {
-  <app-paciente-form (cerrar)="modalAbierto.set(false)" (guardar)="guardarPaciente($event)" />
+  <app-paciente-form
+    [paciente]="pacienteEnEdicion()"
+    [guardando]="guardandoPaciente()"
+    [errorGuardado]="errorGuardado()"
+    (cerrar)="cerrarFormulario()"
+    (guardar)="guardarPaciente($event)"
+  />
 }

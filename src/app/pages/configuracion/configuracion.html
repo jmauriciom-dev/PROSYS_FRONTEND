@@ -1,0 +1,33 @@
+<section aria-labelledby="configuracion-titulo">
+  <h1 id="configuracion-titulo">Configuración</h1>
+  <div class="tarjetas">
+    <section class="tarjeta" aria-labelledby="cuenta-titulo">
+      <h2 id="cuenta-titulo">Mi cuenta</h2>
+      @if (cuenta(); as perfil) {
+        <dl>
+          <div><dt>Nombre</dt><dd>{{ (perfil.nombres || '') + ' ' + (perfil.apellidos || '') }}</dd></div>
+          <div><dt>Correo</dt><dd>{{ perfil.email || 'Sin registrar' }}</dd></div>
+          <div><dt>Rol</dt><dd>{{ perfil.rol || 'Sin registrar' }}</dd></div>
+        </dl>
+      } @else if (errorCuenta()) {
+        <p role="alert">No se pudo cargar la cuenta.</p>
+      } @else {
+        <p role="status">Cargando cuenta…</p>
+      }
+    </section>
+    <section class="tarjeta" aria-labelledby="clave-titulo">
+      <h2 id="clave-titulo">Cambiar contraseña</h2>
+      <form [formGroup]="clave" (ngSubmit)="guardar()" novalidate>
+        <fieldset [disabled]="guardando()">
+          <label>Contraseña actual <input type="password" autocomplete="current-password" formControlName="actual" required></label>
+          <label>Contraseña nueva <input type="password" autocomplete="new-password" formControlName="nueva" aria-describedby="requisito-clave" required></label>
+          <small id="requisito-clave">Mínimo 8 caracteres.</small>
+          <label>Confirmar contraseña nueva <input type="password" autocomplete="new-password" formControlName="confirmar" required></label>
+          <button type="submit">{{ guardando() ? 'Guardando…' : 'Cambiar contraseña' }}</button>
+        </fieldset>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        @if (mensaje()) { <p class="exito" role="status">{{ mensaje() }}</p> }
+      </form>
+    </section>
+  </div>
+</section>

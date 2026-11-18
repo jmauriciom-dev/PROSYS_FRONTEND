@@ -25,9 +25,17 @@ readonly servicio = inject(
 readonly mensaje = signal('');
 
 readonly guardandoPaciente = signal(false);
+  readonly errorGuardado = signal('');
+  readonly detallePaciente = signal<number | null>(null);
+  readonly eliminandoPaciente = signal<number | null>(null);
+  readonly errorEliminacion = signal('');
+  readonly pacienteEnEdicion = signal<Paciente | null>(null);
 
   estados = ESTADOS;
   todos = this.servicio.pacientes;
+  readonly pacienteDetalle = computed(
+    () => this.todos().find((paciente) => paciente.id === this.detallePaciente()),
+  );
 
   constructor() {
   this.servicio.cargarPacientes();
@@ -86,34 +94,75 @@ readonly guardandoPaciente = signal(false);
     if (!(evento.target as HTMLElement).closest('.filtros-wrap')) this.panelFiltros.set(false);
   }
 
-  // ----- Nuevo paciente -----
-  guardarPaciente(
-  datos: NuevoPaciente,
-): void {
-  this.guardandoPaciente.set(true);
-  this.mensaje.set('');
+  abrirFormulario(paciente: Paciente | null = null): void {
+    this.pacienteEnEdicion.set(paciente);
+    this.errorGuardado.set('');
+    this.mensaje.set('');
+    this.modalAbierto.set(true);
+  }
 
-  this.servicio
-    .agregar(datos)
-    .subscribe({
+  cerrarFormulario(): void {
+    if (!this.guardandoPaciente()) {
+      this.modalAbierto.set(false);
+      this.pacienteEnEdicion.set(null);
+    }
+  }
+
+  guardarPaciente(datos: NuevoPaciente): void {
+    if (this.guardandoPaciente()) return;
+
+    const paciente = this.pacienteEnEdicion();
+    this.guardandoPaciente.set(true);
+    this.errorGuardado.set('');
+
+    const solicitud = paciente
+      ? this.servicio.actualizar(paciente, datos)
+      : this.servicio.agregar(datos);
+
+    solicitud.subscribe({
       next: () => {
         this.guardandoPaciente.set(false);
-        this.modalAbierto.set(false);
-
-        this.mensaje.set(
-          'Paciente registrado correctamente.',
-        );
+        this.cerrarFormulario();
+        this.mensaje.set(paciente
+          ? 'Paciente actualizado correctamente.'
+          : 'Paciente registrado correctamente.');
       },
-
       error: (error: Error) => {
         this.guardandoPaciente.set(false);
-
-        this.mensaje.set(
-          error.message,
-        );
+        this.errorGuardado.set(error.message);
       },
     });
-}
+  }
+
+  verPaciente(id: number, dialogo: HTMLDialogElement): void {
+    this.detallePaciente.set(id);
+    dialogo.showModal();
+  }
+
+  eliminarPaciente(paciente: Paciente): void {
+    if (this.eliminandoPaciente() !== null) return;
+
+    const confirmar = window.confirm(
+      '¿Eliminar a ' + paciente.nombres + ' ' + paciente.apellidos + '? Esta acción no se puede deshacer.',
+    );
+    if (!confirmar) return;
+
+    this.mensaje.set('');
+    this.errorEliminacion.set('');
+    this.eliminandoPaciente.set(paciente.id);
+    this.servicio.eliminar(paciente.id).subscribe({
+      next: () => {
+        if (this.detallePaciente() === paciente.id) this.detallePaciente.set(null);
+        this.eliminandoPaciente.set(null);
+        this.mensaje.set('Paciente eliminado correctamente.');
+      },
+      error: (error: Error) => {
+        this.eliminandoPaciente.set(null);
+        this.errorEliminacion.set(error.message);
+      },
+    });
+  }
+
 
   // ----- Datos para la tabla -----
   edad = (p: Paciente) => calcularEdad(p.fechaNacimiento);

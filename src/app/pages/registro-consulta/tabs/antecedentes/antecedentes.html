@@ -1,16 +1,9 @@
-<div [formGroup]="form()">
+<div class="antecedentes" [formGroup]="form()">
 <div
-  class="seccion"
+  class="seccion respiratorios"
   formGroupName="respiratorios"
 >
-  <h3>
-    Antecedentes respiratorios
-  </h3>
-
-  <p class="ayuda">
-    Indica si el paciente tiene antecedentes
-    confirmados de estas condiciones.
-  </p>
+  <header class="seccion-cabecera"><h3>Antecedentes respiratorios</h3></header>
 
   <div class="grid">
     @for (
@@ -41,8 +34,10 @@
 </div>
   <!-- ALERGIAS -->
   <div class="seccion" formArrayName="alergias">
-    <h3>Alergias</h3>
-    <p class="ayuda">Agrega una fila por cada alergia del paciente.</p>
+    <header class="seccion-cabecera">
+      <h3>Alergias</h3>
+      <span class="registros">{{ alergias.length }} {{ alergias.length === 1 ? 'registro' : 'registros' }}</span>
+    </header>
 
     @if (alergias.length === 0) { <p class="vacio">Sin alergias registradas.</p> }
 
@@ -73,8 +68,10 @@
 
   <!-- ENFERMEDADES CRÓNICAS -->
   <div class="seccion" formArrayName="cronicas">
-    <h3>Enfermedades crónicas o previas</h3>
-    <p class="ayuda">Lo que el paciente ya padecía antes de esta consulta.</p>
+    <header class="seccion-cabecera">
+      <h3>Enfermedades crónicas o previas</h3>
+      <span class="registros">{{ cronicas.length }} {{ cronicas.length === 1 ? 'registro' : 'registros' }}</span>
+    </header>
 
     @if (cronicas.length === 0) { <p class="vacio">Sin enfermedades crónicas registradas.</p> }
 
@@ -98,8 +95,10 @@
 
   <!-- MEDICACIÓN HABITUAL -->
   <div class="seccion" formArrayName="medicacion">
-    <h3>Medicación habitual</h3>
-    <p class="ayuda">Medicamentos que toma de forma regular (opcional).</p>
+    <header class="seccion-cabecera">
+      <h3>Medicación habitual</h3>
+      <span class="registros">{{ medicacion.length }} {{ medicacion.length === 1 ? 'registro' : 'registros' }}</span>
+    </header>
 
     @if (medicacion.length === 0) { <p class="vacio">Sin medicación registrada.</p> }
 

@@ -1,51 +1,59 @@
 .pagina h1 {
   color: var(--color-primary-dark);
-  font-size: 26px;
-  margin-bottom: 18px;
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  margin: 0 0 18px;
 }
 
 .contexto-paciente {
-  background: var(--color-white);
+  padding: clamp(16px, 2.3vw, 24px);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 16px 20px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #eef6ff, var(--color-white) 70%);
+  box-shadow: 0 4px 14px #183b560b;
 }
 
 .contexto-cabecera {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(190px, 275px) minmax(0, 1fr);
   align-items: center;
-  gap: 24px;
+  gap: clamp(12px, 2vw, 24px);
 }
 
 .contexto-etiqueta {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
+  color: var(--color-primary-dark);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .contexto-cabecera select {
-  min-width: 230px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
   padding: 9px 12px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-text);
+  border-radius: 9px;
   background: var(--color-white);
-  font-size: 15px;
+  color: var(--color-text);
+  font: inherit;
 }
 
 .datos-paciente {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border-left: 3px solid #88afd8;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .datos-paciente strong {
+  flex-basis: 100%;
   color: var(--color-primary-dark);
-  font-size: 16px;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
 }
 
 .estado-paciente {
@@ -103,30 +111,43 @@
 
 .pestanas {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  border-bottom: 2px solid var(--color-border);
+  margin-top: 16px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #eaf2fb;
 }
 
 .pestana {
   position: relative;
-  padding: 11px 20px;
-  border: none;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 650;
   cursor: pointer;
-  border-radius: 10px 10px 0 0;
 }
 
 .pestana:hover {
-  background: #e9f1f8;
+  background: #f4f8ff;
 }
 
 .pestana.activa {
+  border-color: #cadcf0;
   background: var(--color-white);
-  color: var(--color-blue);
-  box-shadow: 0 -2px 0 var(--color-blue) inset;
+  color: var(--color-primary-dark);
+  box-shadow: 0 2px 6px #183b5612;
+}
+
+.pestana:focus-visible,
+.contexto-cabecera select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .punto {
@@ -140,12 +161,12 @@
 }
 
 .panel {
-  background: var(--color-white);
+  min-height: 250px;
+  margin-top: 10px;
+  padding: clamp(16px, 2.5vw, 28px);
   border: 1px solid var(--color-border);
-  border-top: none;
-  border-radius: 0 0 12px 12px;
-  padding: 26px;
-  min-height: 320px;
+  border-radius: 14px;
+  background: var(--color-white);
 }
 
 .acciones {
@@ -193,13 +214,16 @@
 
 @media (max-width: 720px) {
   .contexto-cabecera {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .contexto-cabecera select {
-    width: 100%;
+  .pestana {
+    flex: 1 1 auto;
+  }
+
+  .acciones {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }
 

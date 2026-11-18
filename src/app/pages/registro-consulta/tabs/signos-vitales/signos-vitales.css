@@ -1,0 +1,118 @@
+.vitales {
+  color: var(--color-primary-dark);
+}
+
+.vitales-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  border: 1px solid #d8e7f6;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #eaf4ff, #f8fbff);
+}
+
+.vitales-icono {
+  display: grid;
+  flex: 0 0 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: #d9ebff;
+  color: #1a5599;
+}
+
+.vitales-cabecera h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.vitales-cabecera p {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.mediciones {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.mediciones legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.mediciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 10px;
+}
+
+.medicion {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #dbe7f3;
+  border-radius: 11px;
+  background: #f8fbff;
+}
+
+.medicion label {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.medicion-control {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #bccfe3;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.medicion-control:focus-within {
+  outline: 2px solid #2563ad;
+  outline-offset: 2px;
+}
+
+.medicion-control input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.unidad {
+  display: grid;
+  place-items: center;
+  padding-inline: 9px;
+  border-left: 1px solid #dbe7f3;
+  background: #eef5fc;
+  color: #365878;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.medicion.invalida .medicion-control {
+  border-color: var(--color-alerta);
+}
+
+.error {
+  color: var(--color-alerta);
+  font-size: 0.75rem;
+}

@@ -104,14 +104,17 @@ export function crearFormSignosVitales(
     ReactiveFormsModule,
   ],
   templateUrl: './signos-vitales.html',
-  styleUrl: '../tab-comun.css',
+  styleUrl: './signos-vitales.css',
 })
 export class SignosVitales {
   // Recibe el grupo signosVitales
   // creado por el componente padre.
   form = input.required<FormGroup>();
 
-  campos = CAMPOS_SIGNOS;
+  protected readonly grupos = [
+    { titulo: 'Mediciones obligatorias', campos: CAMPOS_SIGNOS.filter((campo) => campo.requerido) },
+    { titulo: 'Mediciones opcionales', campos: CAMPOS_SIGNOS.filter((campo) => !campo.requerido) },
+  ];
 
 
   invalido(nombre: string): boolean {

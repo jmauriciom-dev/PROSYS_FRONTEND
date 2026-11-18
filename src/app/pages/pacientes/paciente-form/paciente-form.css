@@ -24,6 +24,8 @@
 .contenido { display: grid; grid-template-columns: 1fr 260px; gap: 28px; }
 
 /* ---- Campos ---- */
+.contenido.solo-campos { grid-template-columns: 1fr; }
+
 .campos { display: flex; flex-direction: column; gap: 14px; }
 .campo { display: flex; flex-direction: column; gap: 5px; }
 .campo label { font-size: 13px; font-weight: 600; color: var(--color-text); }

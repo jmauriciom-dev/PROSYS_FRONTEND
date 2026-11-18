@@ -23,7 +23,7 @@ export function crearFormAntecedentes(
   selector: 'app-antecedentes',
   imports: [ReactiveFormsModule],
   templateUrl: './antecedentes.html',
-  styleUrl: '../tab-comun.css',
+  styleUrls: ['../tab-comun.css', './antecedentes.css'],
 })
 export class Antecedentes {
   form = input.required<FormGroup>(); // recibe el grupo "antecedentes" del padre

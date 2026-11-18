@@ -13,6 +13,7 @@ import {
   Observable,
   catchError,
   map,
+  of,
   tap,
   throwError,
 } from 'rxjs';
@@ -266,23 +267,7 @@ export class PacientesService {
   agregar(
     datos: NuevoPaciente,
   ): Observable<Paciente> {
-    const solicitud: CrearPacienteApi = {
-      nombres: datos.nombres.trim(),
-
-      apellidos:
-        datos.apellidos.trim(),
-
-      num_dni: datos.dni.trim(),
-
-      sexo: datos.sexo,
-
-      celular:
-        datos.celular?.trim()
-        || null,
-
-      fecha_nacim:
-        datos.fechaNacimiento,
-    };
+    const solicitud = this.convertirParaApi(datos);
 
     return this.http
       .post<PacienteApi>(
@@ -324,6 +309,47 @@ export class PacientesService {
   }
 
 
+  actualizar(original: Paciente, datos: NuevoPaciente): Observable<Paciente> {
+    const anterior = this.convertirParaApi(original);
+    const actual = this.convertirParaApi(datos);
+    const cambios = Object.fromEntries(
+      (Object.keys(actual) as (keyof CrearPacienteApi)[])
+        .filter((campo) => actual[campo] !== anterior[campo])
+        .map((campo) => [campo, actual[campo]]),
+    );
+
+    if (Object.keys(cambios).length === 0) {
+      return of(original);
+    }
+
+    return this.http.put<PacienteApi>(`${this.endpoint}${original.id}`, cambios).pipe(
+      map((respuesta) => ({
+        ...original,
+        ...this.convertirDesdeApi(respuesta),
+        estado: original.estado,
+        ultimaConsulta: original.ultimaConsulta,
+        foto: original.foto,
+      })),
+      tap((actualizado) => this.lista.update(
+        (pacientes) => pacientes.map((p) => p.id === actualizado.id ? actualizado : p),
+      )),
+      catchError((error: HttpErrorResponse) =>
+        throwError(() => new Error(this.obtenerMensajeError(error))),
+      ),
+    );
+  }
+
+  private convertirParaApi(datos: NuevoPaciente): CrearPacienteApi {
+    return {
+      nombres: datos.nombres.trim(),
+      apellidos: datos.apellidos.trim(),
+      num_dni: datos.dni.trim(),
+      sexo: datos.sexo,
+      celular: datos.celular?.trim() || null,
+      fecha_nacim: datos.fechaNacimiento,
+    };
+  }
+
   eliminar(
     idPaciente: number,
   ): Observable<void> {
@@ -364,10 +390,10 @@ export class PacientesService {
   }
 
 
-  existeDni(dni: string): boolean {
+  existeDni(dni: string, excluirId?: number): boolean {
     return this.lista().some(
       (paciente) => {
-        return paciente.dni === dni;
+        return paciente.dni === dni && paciente.id !== excluirId;
       },
     );
   }

@@ -1,21 +1,32 @@
-<div [formGroup]="form()">
-  <div class="seccion">
-    <h3>Signos vitales</h3>
-    <p class="ayuda">Mediciones tomadas en el momento de la consulta.</p>
-
-    <div class="grid">
-      @for (c of campos; track c.nombre) {
-        <div class="campo" [class.invalido]="invalido(c.nombre)">
-          <label [for]="c.nombre">
-            {{ c.etiqueta }} <small>({{ c.unidad }})</small>
-            @if (!c.requerido) { <small>· opcional</small> }
-          </label>
-          <input [id]="c.nombre" type="number" [formControlName]="c.nombre" />
-          @if (invalido(c.nombre)) {
-            <span class="error">{{ mensajeError(c.nombre, c.min, c.max) }}</span>
-          }
-        </div>
-      }
+<section class="vitales" [formGroup]="form()" aria-labelledby="vitales-titulo">
+  <header class="vitales-cabecera">
+    <span class="vitales-icono"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
+    <div>
+      <h3 id="vitales-titulo">Signos vitales</h3>
+      <p>Registra las mediciones tomadas durante la consulta.</p>
     </div>
-  </div>
-</div>
+  </header>
+
+  @for (grupo of grupos; track grupo.titulo) {
+    <fieldset class="mediciones">
+      <legend>{{ grupo.titulo }}</legend>
+      <div class="mediciones-grid">
+        @for (c of grupo.campos; track c.nombre) {
+          <div class="medicion" [class.invalida]="invalido(c.nombre)">
+            <label [for]="c.nombre">{{ c.etiqueta }}</label>
+            <div class="medicion-control">
+              <input [id]="c.nombre" type="number" [formControlName]="c.nombre"
+                [attr.aria-required]="c.requerido"
+                [attr.aria-invalid]="invalido(c.nombre)"
+                [attr.aria-describedby]="c.nombre + '-unidad' + (invalido(c.nombre) ? ' ' + c.nombre + '-error' : '')" />
+              <span class="unidad" [id]="c.nombre + '-unidad'">{{ c.unidad }}</span>
+            </div>
+            @if (invalido(c.nombre)) {
+              <span class="error" [id]="c.nombre + '-error'">{{ mensajeError(c.nombre, c.min, c.max) }}</span>
+            }
+          </div>
+        }
+      </div>
+    </fieldset>
+  }
+</section>

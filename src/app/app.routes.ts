@@ -85,6 +85,10 @@ export const routes: Routes = [
         component: Diagnostico,
       },
       {
+        path: 'configuracion',
+        loadComponent: () => import('./pages/configuracion/configuracion').then((modulo) => modulo.Configuracion),
+      },
+      {
         path: 'usuarios',
         component: Usuarios,
         canActivate: [

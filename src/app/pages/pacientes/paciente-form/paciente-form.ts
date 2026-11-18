@@ -3,6 +3,8 @@ import {
   ElementRef,
   afterNextRender,
   inject,
+  input,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -21,6 +23,7 @@ import {
   SEXOS,
   EstadoPaciente,
   NuevoPaciente,
+  Paciente,
   PacientesService,
   SexoPaciente,
   hoyISO,
@@ -47,10 +50,13 @@ const TIPOS_FOTO = [
   styleUrl: './paciente-form.css',
   host: {
     '(document:keydown.escape)':
-      'cerrar.emit()',
+      'solicitarCierre()',
   },
 })
-export class PacienteForm {
+export class PacienteForm implements OnInit {
+  readonly paciente = input<Paciente | null>(null);
+  readonly guardando = input(false);
+  readonly errorGuardado = input('');
   private readonly fb = inject(
     FormBuilder,
   );
@@ -105,7 +111,7 @@ export class PacienteForm {
 
     if (
       dni
-      && this.servicio.existeDni(dni)
+      && this.servicio.existeDni(dni, this.paciente()?.id)
     ) {
       return {
         duplicado: true,
@@ -155,6 +161,7 @@ export class PacienteForm {
       '',
       [
         Validators.required,
+        Validators.maxLength(50),
         this.soloLetras,
       ],
     ],
@@ -163,6 +170,7 @@ export class PacienteForm {
       '',
       [
         Validators.required,
+        Validators.maxLength(50),
         this.soloLetras,
       ],
     ],
@@ -226,6 +234,28 @@ export class PacienteForm {
   });
 
 
+  ngOnInit(): void {
+    const paciente = this.paciente();
+    if (paciente) {
+      this.form.patchValue({
+        nombres: paciente.nombres,
+        apellidos: paciente.apellidos,
+        dni: paciente.dni,
+        celular: paciente.celular ?? '',
+        fechaNacimiento: paciente.fechaNacimiento,
+        sexo: paciente.sexo,
+        estado: paciente.estado,
+        ultimaConsulta: paciente.ultimaConsulta ?? '',
+      });
+    }
+  }
+
+  solicitarCierre(): void {
+    if (!this.guardando()) {
+      this.cerrar.emit();
+    }
+  }
+
   constructor() {
     afterNextRender(
       () => {
@@ -257,6 +287,10 @@ export class PacienteForm {
 
     if (control.hasError('required')) {
       return 'Campo obligatorio';
+    }
+
+    if (control.hasError('maxlength')) {
+      return 'Máximo 50 caracteres';
     }
 
     if (control.hasError('duplicado')) {
@@ -421,6 +455,7 @@ export class PacienteForm {
   // ===================================================
 
   guardarPaciente(): void {
+    if (this.guardando()) return;
     this.intentoGuardar.set(true);
 
     if (this.form.invalid) {
