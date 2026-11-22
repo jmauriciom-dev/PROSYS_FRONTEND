@@ -32,7 +32,7 @@ export function crearFormSintomas(fb: FormBuilder) {
         categoria: [s.categoria],
         presente: [false],
         intensidad: ['Leve'],
-        duracionDias: [null],
+        duracionDias: fb.control<number | null>(null),
       }))
     ),
   });

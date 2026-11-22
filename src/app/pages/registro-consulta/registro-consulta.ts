@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -18,6 +19,7 @@ import {
 import {
   FormBuilder,
   ReactiveFormsModule,
+  Validators,
 } from '@angular/forms';
 
 import {
@@ -29,8 +31,17 @@ import {
 } from '../../core/services/diagnostico.service';
 
 import type {
+  DatosAntecedentes,
+  DatosEnfermedades,
+  DatosFormularioConsulta,
+  DatosSignosVitales,
+  DatosSintomas,
+  ResultadoDiagnosticoGuardado,
+} from '../../core/models/consulta';
+
+import type {
+  EvidenciasBayesianas,
   RespuestaInferencia,
-  ValorEvidencia,
 } from '../../core/models/diagnostico';
 
 import {
@@ -211,6 +222,25 @@ private readonly resultadoDiagnosticoService = inject(
 
 
   constructor() {
+    if (
+      this.pacientes().length === 0
+      && !this.pacientesService.cargando()
+    ) {
+      this.pacientesService.cargarPacientes();
+    }
+
+    const evaluacionGuardada = this.resultadoDiagnosticoService.obtener();
+    if (evaluacionGuardada) {
+      this.restaurarDesdeEvaluacionGuardada(evaluacionGuardada);
+    }
+
+    effect(() => {
+      const lista = this.pacientes();
+      if (this.pacienteId() === null && lista.length > 0) {
+        this.pacienteId.set(lista[0].id);
+      }
+    });
+
     for (const pestana of this.pestanas) {
       this.form
         .get(pestana.id)
@@ -236,6 +266,104 @@ private readonly resultadoDiagnosticoService = inject(
           this.errorEvaluacion.set('');
         });
     }
+  }
+
+
+  private restaurarDesdeEvaluacionGuardada(
+    guardado: ResultadoDiagnosticoGuardado,
+  ): void {
+    this.pacienteId.set(guardado.paciente.id);
+
+    const datos = guardado.datosConsulta;
+    if (datos) {
+      this.form.controls.signosVitales.patchValue(
+        { ...datos.signosVitales },
+        { emitEvent: false },
+      );
+
+      const antGroup = this.form.controls.antecedentes;
+      antGroup.controls.respiratorios.patchValue(
+        datos.antecedentes.respiratorios,
+        { emitEvent: false },
+      );
+
+      antGroup.controls.alergias.clear({ emitEvent: false });
+      for (const alergia of datos.antecedentes.alergias) {
+        antGroup.controls.alergias.push(
+          this.fb.group({
+            agente: [alergia.agente, Validators.required],
+            tipo: [alergia.tipo],
+            severidad: [alergia.severidad],
+          }),
+          { emitEvent: false },
+        );
+      }
+
+      antGroup.controls.cronicas.clear({ emitEvent: false });
+      for (const cronica of datos.antecedentes.cronicas) {
+        antGroup.controls.cronicas.push(
+          this.fb.group({
+            nombre: [cronica.nombre, Validators.required],
+            anio: this.fb.control<number | null>(
+              cronica.anio,
+              [Validators.min(1900), Validators.max(2100)],
+            ),
+          }),
+          { emitEvent: false },
+        );
+      }
+
+      antGroup.controls.medicacion.clear({ emitEvent: false });
+      for (const med of datos.antecedentes.medicacion) {
+        antGroup.controls.medicacion.push(
+          this.fb.group({
+            nombre: [med.nombre, Validators.required],
+          }),
+          { emitEvent: false },
+        );
+      }
+
+      const sintomasMap = new Map(
+        datos.sintomas.sintomas.map((s) => [s.id, s]),
+      );
+      for (const ctrl of this.form.controls.sintomas.controls.sintomas.controls) {
+        const id = ctrl.get('id')?.value as number;
+        const previo = sintomasMap.get(id);
+        if (previo) {
+          ctrl.patchValue(
+            {
+              presente: previo.presente,
+              intensidad: previo.intensidad,
+              duracionDias: previo.duracionDias,
+            },
+            { emitEvent: false },
+          );
+        }
+      }
+
+      const enfMap = new Map(
+        datos.enfermedades.enfermedades.map((e) => [e.id, e]),
+      );
+      for (const ctrl of this.form.controls.enfermedades.controls.enfermedades.controls) {
+        const id = ctrl.get('id')?.value as number;
+        const previo = enfMap.get(id);
+        if (previo) {
+          ctrl.patchValue(
+            {
+              seleccionada: previo.seleccionada,
+            },
+            { emitEvent: false },
+          );
+        }
+      }
+
+      if (datos.seccionesGuardadas) {
+        this.seccionesGuardadas.set({ ...datos.seccionesGuardadas });
+      }
+    }
+
+    this.resultadoInferencia.set(guardado.respuesta);
+    this.cambiosFormulario.update((c) => c + 1);
   }
 
 
@@ -527,10 +655,7 @@ private readonly resultadoDiagnosticoService = inject(
   }
 
 
-  private prepararEvidencias(): Record<
-    string,
-    ValorEvidencia
-  > {
+  private prepararEvidencias(): EvidenciasBayesianas {
     const paciente = (
       this.pacienteSeleccionado()
     );
@@ -677,10 +802,7 @@ evaluarModelo(): void {
   this.errorEvaluacion.set('');
   this.mensaje.set('');
 
-  let evidencias: Record<
-    string,
-    ValorEvidencia
-  >;
+  let evidencias: EvidenciasBayesianas;
 
   try {
     evidencias = (
@@ -702,6 +824,31 @@ evaluarModelo(): void {
     return;
   }
 
+  const raw = this.form.getRawValue();
+  const svRaw = raw.signosVitales;
+  const signosVitales: DatosSignosVitales = {
+    sistolica: this.numeroONull(svRaw['sistolica']),
+    diastolica: this.numeroONull(svRaw['diastolica']),
+    glucosa: this.numeroONull(svRaw['glucosa']),
+    temperatura: this.numeroONull(svRaw['temperatura']),
+    saturacion: this.numeroONull(svRaw['saturacion']),
+    frecuencia: this.numeroONull(svRaw['frecuencia']),
+    frecuenciaRespiratoria: this.numeroONull(svRaw['frecuenciaRespiratoria']),
+  };
+
+  const datosConsulta: DatosFormularioConsulta = {
+    signosVitales,
+    antecedentes: raw.antecedentes as DatosAntecedentes,
+    sintomas: raw.sintomas as DatosSintomas,
+    enfermedades: raw.enfermedades as DatosEnfermedades,
+    seccionesGuardadas: {
+      signosVitales: this.seccionesGuardadas()['signosVitales'] ?? false,
+      antecedentes: this.seccionesGuardadas()['antecedentes'] ?? false,
+      sintomas: this.seccionesGuardadas()['sintomas'] ?? false,
+      enfermedades: this.seccionesGuardadas()['enfermedades'] ?? false,
+    },
+  };
+
   this.diagnosticoService
     .inferir({
       evidencias,
@@ -718,12 +865,14 @@ evaluarModelo(): void {
         respuesta: RespuestaInferencia,
       ) => {
         /*
-         * Conserva el paciente y la respuesta
-         * real de los cuatro modelos para
-         * mostrarlos en la página Diagnóstico.
+         * Conserva el paciente, todos los datos clínicos
+         * ingresados en el formulario, las evidencias enviadas
+         * y la respuesta real de los cuatro modelos.
          */
         this.resultadoDiagnosticoService.guardar({
           paciente,
+          datosConsulta,
+          evidenciasEnviadas: evidencias,
           respuesta,
           fechaEvaluacion:
             new Date().toISOString(),

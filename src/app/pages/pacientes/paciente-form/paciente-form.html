@@ -14,7 +14,7 @@
       (ngSubmit)="guardarPaciente()"
       novalidate
     >
-      <div class="contenido" [class.solo-campos]="paciente()">
+      <div class="contenido solo-campos">
         <!-- Campos del paciente -->
         <div class="campos">
           <!-- Nombres -->
@@ -186,144 +186,7 @@
               </span>
             }
           </div>
-
-          @if (!paciente()) {
-            <!-- Estado visual temporal -->
-            <div
-              class="campo"
-              [class.invalido]="error('estado')"
-            >
-              <label for="estado">
-                Estado
-              </label>
-
-              <select
-                id="estado"
-                formControlName="estado"
-              >
-                <option
-                  value=""
-                  disabled
-                >
-                  Selecciona un estado
-                </option>
-
-                @for (
-                  opcion of estados;
-                  track opcion.valor
-                ) {
-                  <option
-                    [value]="opcion.valor"
-                  >
-                    {{ opcion.texto }}
-                  </option>
-                }
-              </select>
-
-              @if (error('estado'); as msg) {
-                <span class="error">
-                  {{ msg }}
-                </span>
-              }
-            </div>
-
-            <!-- Última consulta visual temporal -->
-            <div
-              class="campo"
-              [class.invalido]="
-                error('ultimaConsulta')
-              "
-            >
-              <label for="consulta">
-                Última consulta
-                <small>(opcional)</small>
-              </label>
-
-              <input
-                id="consulta"
-                type="date"
-                min="1900-01-01"
-                [max]="hoy"
-                formControlName="ultimaConsulta"
-              />
-
-              @if (
-                error('ultimaConsulta');
-                as msg
-              ) {
-                <span class="error">
-                  {{ msg }}
-                </span>
-              }
-            </div>
-          }
         </div>
-
-        @if (!paciente()) {
-          <!-- Foto del paciente -->
-          <div class="foto-col">
-            <input
-              #archivo
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-              (change)="elegirFoto($event)"
-            />
-
-            <button
-              type="button"
-              class="foto-caja"
-              [class.con-foto]="foto()"
-              [attr.aria-label]="
-                foto()
-                  ? 'Cambiar foto del paciente'
-                  : 'Subir foto del paciente'
-              "
-              (click)="archivo.click()"
-            >
-              @if (foto()) {
-                <img
-                  [src]="foto()"
-                  alt="Vista previa de la foto del paciente"
-                />
-              } @else {
-                <span
-                  class="mas"
-                  aria-hidden="true"
-                >
-                  +
-                </span>
-
-                <span class="texto-foto">
-                  Subir foto
-                </span>
-              }
-            </button>
-
-            @if (foto()) {
-              <button
-                type="button"
-                class="btn-texto"
-                (click)="quitarFoto($event)"
-              >
-                Quitar foto
-              </button>
-            }
-
-            @if (errorFoto()) {
-              <span
-                class="error"
-                role="alert"
-              >
-                {{ errorFoto() }}
-              </span>
-            } @else {
-              <span class="ayuda">
-                JPG, PNG o WEBP · máximo 2 MB
-              </span>
-            }
-          </div>
-        }
       </div>
 
       @if (errorGuardado()) {

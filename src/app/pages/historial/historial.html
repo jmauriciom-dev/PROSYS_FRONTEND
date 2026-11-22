@@ -1,0 +1,380 @@
+<section class="pagina-historial">
+  <header class="cabecera">
+    <div>
+      <h1>Historial clínico</h1>
+      <p>Consultas médicas, resultados probabilísticos y conclusiones guardadas en Supabase.</p>
+    </div>
+    <span class="contador">
+      {{ total() }} {{ total() === 1 ? 'consulta' : 'consultas' }}
+    </span>
+  </header>
+
+  @if (consultaDestacada(); as nuevaId) {
+    <div class="aviso-nueva" role="status">
+      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+      <span>
+        La consulta <strong>#{{ nuevaId }}</strong> se guardó correctamente en el historial clínico.
+      </span>
+      <button type="button" class="btn-link" (click)="verDetalle(nuevaId)">
+        Ver detalle
+      </button>
+    </div>
+  }
+
+  <!-- Filtros -->
+  <section class="filtros-caja" aria-label="Filtros del historial clínico">
+    <div class="filtros-grid">
+      <div class="campo">
+        <label for="hist-busqueda">Buscar</label>
+        <input
+          id="hist-busqueda"
+          type="search"
+          placeholder="Nombre, apellido o DNI..."
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)"
+          (keydown.enter)="aplicarFiltros()"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="hist-paciente">Paciente</label>
+        <select
+          id="hist-paciente"
+          [value]="filtroPacienteId() ?? ''"
+          (change)="filtroPacienteId.set($any($event.target).value ? +$any($event.target).value : null); aplicarFiltros()"
+        >
+          <option value="">Todos los pacientes</option>
+          @for (p of pacientes(); track p.id) {
+            <option [value]="p.id">{{ p.nombres }} {{ p.apellidos }} ({{ p.dni }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="hist-diagnostico">Diagnóstico principal</label>
+        <select
+          id="hist-diagnostico"
+          [value]="filtroDiagnostico()"
+          (change)="filtroDiagnostico.set($any($event.target).value); aplicarFiltros()"
+        >
+          <option value="">Todos</option>
+          @for (d of enfermedadesOpciones; track d.valor) {
+            <option [value]="d.valor">{{ d.texto }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="hist-prioridad">Prioridad</label>
+        <select
+          id="hist-prioridad"
+          [value]="filtroPrioridad()"
+          (change)="filtroPrioridad.set($any($event.target).value); aplicarFiltros()"
+        >
+          <option value="">Todas</option>
+          @for (p of prioridadesOpciones; track p.valor) {
+            <option [value]="p.valor">{{ p.texto }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="hist-desde">Desde</label>
+        <input
+          id="hist-desde"
+          type="date"
+          [value]="filtroDesde()"
+          (change)="filtroDesde.set($any($event.target).value); aplicarFiltros()"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="hist-hasta">Hasta</label>
+        <input
+          id="hist-hasta"
+          type="date"
+          [value]="filtroHasta()"
+          (change)="filtroHasta.set($any($event.target).value); aplicarFiltros()"
+        />
+      </div>
+    </div>
+
+    <div class="filtros-acciones">
+      @if (hayFiltrosActivos()) {
+        <button type="button" class="btn-secundario" (click)="limpiarFiltros()">
+          Limpiar filtros
+        </button>
+      }
+      <button type="button" class="btn-principal" (click)="aplicarFiltros()">
+        Buscar
+      </button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="estado-caja estado-error" role="alert">
+      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+      <span>{{ error() }}</span>
+      <button type="button" class="btn-secundario" (click)="cargarHistorial()">Reintentar</button>
+    </div>
+  }
+
+  <div class="tabla-caja">
+    @if (cargando()) {
+      <div class="estado-vacio" role="status">
+        Cargando historial clínico...
+      </div>
+    } @else if (consultas().length === 0) {
+      <div class="estado-vacio">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        @if (hayFiltrosActivos()) {
+          <strong>Ninguna consulta coincide con los filtros</strong>
+          <p>Ajusta los criterios de búsqueda o limpia los filtros actuales.</p>
+          <button type="button" class="btn-secundario" (click)="limpiarFiltros()">
+            Limpiar filtros
+          </button>
+        } @else {
+          <strong>Aún no hay consultas registradas</strong>
+          <p>Realiza una evaluación probabilística y guarda la conclusión clínica para verla aquí.</p>
+        }
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Paciente</th>
+              <th>DNI</th>
+              <th>Diagnóstico principal</th>
+              <th>Mayor señal probabilística</th>
+              <th>Probabilidad</th>
+              <th>Prioridad</th>
+              <th>Concordancia</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of consultas(); track item.id_consulta) {
+              <tr [class.fila-nueva]="item.id_consulta === consultaDestacada()">
+                <td>{{ fechaHora(item.fecha_hora) }}</td>
+                <td class="celda-nombre">{{ item.paciente_nombre }}</td>
+                <td>{{ item.paciente_dni }}</td>
+                <td>{{ nombreEnfermedad(item.diagnostico_principal) }}</td>
+                <td>{{ nombreEnfermedad(item.condicion_principal_ranking) }}</td>
+                <td class="celda-prob">
+                  {{ item.probabilidad_principal !== null ? item.probabilidad_principal + ' %' : '—' }}
+                </td>
+                <td>
+                  <span class="chip" [attr.data-prioridad]="item.prioridad">
+                    {{ textoPrioridad(item.prioridad) }}
+                  </span>
+                </td>
+                <td>{{ textoConcordancia(item.concordancia) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn-detalle"
+                    (click)="verDetalle(item.id_consulta)"
+                  >
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (total() > limite) {
+        <footer class="paginacion">
+          <span>Página {{ paginaActual() }} de {{ totalPaginas() }} ({{ total() }} registros)</span>
+          <div class="paginacion-botones">
+            <button
+              type="button"
+              class="btn-secundario"
+              [disabled]="salto() === 0"
+              (click)="paginaAnterior()"
+            >
+              Anterior
+            </button>
+            <button
+              type="button"
+              class="btn-secundario"
+              [disabled]="salto() + limite >= total()"
+              (click)="paginaSiguiente()"
+            >
+              Siguiente
+            </button>
+          </div>
+        </footer>
+      }
+    }
+  </div>
+</section>
+
+@if (cargandoDetalle() || errorDetalle() || detalleSeleccionado()) {
+  <div class="modal-fondo" (click)="cerrarDetalle()">
+    <div
+      class="modal-detalle"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-detalle-historial"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-cabecera">
+        <div>
+          <span class="modal-etiqueta">Registro clínico guardado</span>
+          <h2 id="titulo-detalle-historial">
+            @if (detalleSeleccionado(); as d) {
+              Consulta #{{ d.id_consulta }} · {{ d.paciente.nombres }} {{ d.paciente.apellidos }}
+            } @else {
+              Detalle de consulta
+            }
+          </h2>
+        </div>
+        <button type="button" class="btn-cerrar" aria-label="Cerrar detalle" (click)="cerrarDetalle()">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="modal-cuerpo">
+        @if (cargandoDetalle()) {
+          <p class="estado-vacio" role="status">Cargando información de la consulta...</p>
+        } @else if (errorDetalle()) {
+          <p class="estado-caja estado-error" role="alert">{{ errorDetalle() }}</p>
+        } @else if (detalleSeleccionado(); as det) {
+          <div class="detalle-bloques">
+            <section class="bloque">
+              <h3>Paciente y especialista</h3>
+              <dl class="grid-datos">
+                <div><dt>Paciente</dt><dd>{{ det.paciente.nombres }} {{ det.paciente.apellidos }}</dd></div>
+                <div><dt>DNI</dt><dd>{{ det.paciente.num_dni }}</dd></div>
+                <div><dt>Fecha</dt><dd>{{ fechaHora(det.fecha_hora) }}</dd></div>
+                <div><dt>Especialista</dt><dd>{{ det.especialista.nombres }} {{ det.especialista.apellidos }}</dd></div>
+              </dl>
+            </section>
+
+            <section class="bloque">
+              <h3>Signos vitales</h3>
+              <dl class="grid-datos">
+                <div><dt>Presión arterial</dt><dd>{{ det.signos_vitales.presion_sistolica }}/{{ det.signos_vitales.presion_diastolica }} mmHg</dd></div>
+                <div><dt>Glucosa</dt><dd>{{ det.signos_vitales.glucosa }} mg/dL</dd></div>
+                <div><dt>Temperatura</dt><dd>{{ det.signos_vitales.temperatura }} °C</dd></div>
+                <div><dt>Saturación O₂</dt><dd>{{ det.signos_vitales.saturacion_o2 ?? '—' }} %</dd></div>
+                <div><dt>Frec. cardíaca</dt><dd>{{ det.signos_vitales.frecuencia_cardiaca ?? '—' }} lpm</dd></div>
+                <div><dt>Frec. respiratoria</dt><dd>{{ det.signos_vitales.frecuencia_respiratoria ?? '—' }} rpm</dd></div>
+              </dl>
+            </section>
+
+            <section class="bloque">
+              <h3>Resultados probabilísticos ({{ det.resultado_probabilistico.cantidad_modelos_evaluados }} modelos)</h3>
+              <div class="ranking-detalle">
+                @for (r of det.resultado_probabilistico.ranking_probabilistico; track r.enfermedad; let i = $index) {
+                  @let mod = det.resultado_probabilistico.resultados[r.enfermedad];
+                  <div class="ranking-fila">
+                    <span class="rank-pos">{{ i + 1 }}</span>
+                    <div class="rank-info">
+                      <strong>{{ nombreEnfermedad(r.enfermedad) }}</strong>
+                      @if (mod) {
+                        <small>
+                          Umbral: {{ (mod.umbral_experimental * 100).toFixed(0) }} % ·
+                          Modelo: {{ mod.nombre_modelo }} v{{ mod.version }}
+                          @if (mod.metricas_referencia.roc_auc != null) {
+                            · ROC-AUC {{ mod.metricas_referencia.roc_auc.toFixed(3) }}
+                          }
+                        </small>
+                      }
+                    </div>
+                    <span class="rank-prob">{{ r.probabilidad_porcentaje }} %</span>
+                    <span class="senal" [class.positiva]="r.senal_probabilistica_positiva">
+                      {{ r.senal_probabilistica_positiva ? 'Señal positiva' : 'Señal negativa' }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </section>
+
+            <section class="bloque">
+              <h3>Conclusión clínica</h3>
+              <dl class="grid-datos">
+                <div><dt>Diagnóstico principal</dt><dd>{{ nombreEnfermedad(det.conclusion_profesional.diagnostico_principal) }}</dd></div>
+                <div><dt>Prioridad</dt><dd>{{ textoPrioridad(det.conclusion_profesional.prioridad) }}</dd></div>
+                <div><dt>Concordancia</dt><dd>{{ textoConcordancia(det.conclusion_profesional.concordancia) }}</dd></div>
+                <div>
+                  <dt>Diagnósticos secundarios</dt>
+                  <dd>
+                    @if (det.conclusion_profesional.diagnosticos_secundarios.length) {
+                      @for (sec of det.conclusion_profesional.diagnosticos_secundarios; track sec; let last = $last) {
+                        {{ nombreEnfermedad(sec) }}{{ last ? '' : ', ' }}
+                      }
+                    } @else {
+                      Ninguno
+                    }
+                  </dd>
+                </div>
+              </dl>
+              <div class="textos-clinicos">
+                <div><strong>Observaciones:</strong><p>{{ det.conclusion_profesional.observaciones }}</p></div>
+                <div><strong>Recomendaciones:</strong><p>{{ det.conclusion_profesional.recomendaciones }}</p></div>
+              </div>
+            </section>
+
+            <section class="bloque">
+              <h3>Síntomas, antecedentes y evidencias</h3>
+              <div class="dos-columnas">
+                <div>
+                  <h4>Síntomas presentes ({{ sintomasMarcados(det).length }})</h4>
+                  @if (sintomasMarcados(det).length) {
+                    <ul class="lista-simple">
+                      @for (s of sintomasMarcados(det); track s.nombre) {
+                        <li>
+                          {{ s.nombre }}
+                          @if (s.intensidad) { ({{ s.intensidad }}) }
+                          @if (s.duracion_dias != null) { · {{ s.duracion_dias }} días }
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="texto-suave">Sin síntomas marcados.</p>
+                  }
+
+                  <h4>Enfermedades diferenciales ({{ enfermedadesMarcadas(det).length }})</h4>
+                  @if (enfermedadesMarcadas(det).length) {
+                    <ul class="lista-simple">
+                      @for (e of enfermedadesMarcadas(det); track e.nombre) {
+                        <li>{{ e.codigo ? e.codigo + ' · ' : '' }}{{ e.nombre }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="texto-suave">Sin enfermedades diferenciales seleccionadas.</p>
+                  }
+                </div>
+
+                <div>
+                  <h4>Antecedentes respiratorios</h4>
+                  <ul class="lista-simple">
+                    @for (a of antecedentesRespLista(det); track a.nombre) {
+                      <li>{{ a.nombre }}: <strong>{{ a.valor }}</strong></li>
+                    }
+                  </ul>
+
+                  <h4>Evidencias enviadas al modelo ({{ evidenciasLista(det).length }})</h4>
+                  <ul class="lista-simple">
+                    @for (ev of evidenciasLista(det); track ev.variable) {
+                      <li><code>{{ ev.variable }}</code>: <strong>{{ ev.valor }}</strong></li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        }
+      </div>
+
+      <footer class="modal-pie">
+        <button type="button" class="btn-principal" (click)="cerrarDetalle()">Cerrar</button>
+      </footer>
+    </div>
+  </div>
+}

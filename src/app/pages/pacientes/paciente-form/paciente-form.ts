@@ -19,7 +19,6 @@ import {
 } from '@angular/forms';
 
 import {
-  ESTADOS,
   SEXOS,
   EstadoPaciente,
   NuevoPaciente,
@@ -28,17 +27,6 @@ import {
   SexoPaciente,
   hoyISO,
 } from '../pacientes.service';
-
-
-const TAMANO_MAX_FOTO = (
-  2 * 1024 * 1024
-);
-
-const TIPOS_FOTO = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-];
 
 
 @Component({
@@ -79,17 +67,9 @@ export class PacienteForm implements OnInit {
   // CATÁLOGOS Y ESTADO
   // ===================================================
 
-  readonly estados = ESTADOS;
-
   readonly sexos = SEXOS;
 
   readonly hoy = hoyISO();
-
-  readonly foto = signal<string | null>(
-    null,
-  );
-
-  readonly errorFoto = signal('');
 
   readonly intentoGuardar = signal(false);
 
@@ -209,28 +189,6 @@ export class PacienteForm implements OnInit {
         Validators.required,
       ],
     ],
-
-    /*
-     * Estado todavía es un dato visual.
-     * La tabla paciente aún no lo almacena.
-     */
-    estado: [
-      '',
-      [
-        Validators.required,
-      ],
-    ],
-
-    /*
-     * Última consulta se conservará
-     * temporalmente en la interfaz.
-     */
-    ultimaConsulta: [
-      '',
-      [
-        this.fechaPasada,
-      ],
-    ],
   });
 
 
@@ -244,8 +202,6 @@ export class PacienteForm implements OnInit {
         celular: paciente.celular ?? '',
         fechaNacimiento: paciente.fechaNacimiento,
         sexo: paciente.sexo,
-        estado: paciente.estado,
-        ultimaConsulta: paciente.ultimaConsulta ?? '',
       });
     }
   }
@@ -380,77 +336,6 @@ export class PacienteForm implements OnInit {
 
 
   // ===================================================
-  // FOTO
-  // ===================================================
-
-  elegirFoto(
-    evento: Event,
-  ): void {
-    const entrada = (
-      evento.target as HTMLInputElement
-    );
-
-    const archivo = entrada.files?.[0];
-
-    /*
-     * Permite seleccionar nuevamente
-     * el mismo archivo.
-     */
-    entrada.value = '';
-
-    if (!archivo) {
-      return;
-    }
-
-    if (
-      !TIPOS_FOTO.includes(
-        archivo.type,
-      )
-    ) {
-      this.errorFoto.set(
-        'Usa una imagen JPG, PNG o WEBP.',
-      );
-
-      return;
-    }
-
-    if (
-      archivo.size > TAMANO_MAX_FOTO
-    ) {
-      this.errorFoto.set(
-        'La imagen supera los 2 MB.',
-      );
-
-      return;
-    }
-
-    this.errorFoto.set('');
-
-    const lector = new FileReader();
-
-    lector.onload = () => {
-      this.foto.set(
-        lector.result as string,
-      );
-    };
-
-    lector.readAsDataURL(
-      archivo,
-    );
-  }
-
-
-  quitarFoto(
-    evento: Event,
-  ): void {
-    evento.stopPropagation();
-
-    this.foto.set(null);
-    this.errorFoto.set('');
-  }
-
-
-  // ===================================================
   // GUARDAR
   // ===================================================
 
@@ -466,6 +351,8 @@ export class PacienteForm implements OnInit {
     const valores = (
       this.form.getRawValue()
     );
+
+    const existente = this.paciente();
 
     this.guardar.emit({
       nombres:
@@ -488,14 +375,12 @@ export class PacienteForm implements OnInit {
         valores.sexo as SexoPaciente,
 
       estado:
-        valores.estado as EstadoPaciente,
+        (existente?.estado ?? 'recuperacion') as EstadoPaciente,
 
       ultimaConsulta:
-        valores.ultimaConsulta
-        || null,
+        existente?.ultimaConsulta ?? null,
 
-      foto:
-        this.foto(),
+      foto: null,
     });
   }
 }

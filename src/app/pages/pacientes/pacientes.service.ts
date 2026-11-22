@@ -84,6 +84,7 @@ export interface PacienteApi {
   sexo: SexoPaciente;
   celular: string | null;
   fecha_nacim: string;
+  ultima_consulta?: string | null;
 }
 
 
@@ -191,7 +192,7 @@ export function formatoFecha(
     anio,
     mes,
     dia,
-  ] = iso.split('-');
+  ] = iso.slice(0, 10).split('-');
 
   return `${dia}/${mes}/${anio}`;
 }
@@ -413,12 +414,13 @@ export class PacientesService {
       celular: paciente.celular,
 
       /*
-       * Valores temporales hasta que
-       * estas propiedades se persistan
-       * en la base de datos.
+       * ultimaConsulta proviene del backend cuando
+       * existen consultas reales en Supabase.
+       * estado y foto permanecen locales hasta su
+       * implementación en base de datos.
        */
       estado: 'recuperacion',
-      ultimaConsulta: null,
+      ultimaConsulta: paciente.ultima_consulta ?? null,
       foto: null,
     };
   }

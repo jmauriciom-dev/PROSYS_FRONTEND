@@ -1,5 +1,5 @@
 import type {
-  ValorEvidencia,
+  EvidenciasBayesianas,
 } from '../models/diagnostico';
 
 
@@ -54,6 +54,14 @@ export function categorizarEdad(
 }
 
 
+/**
+ * Discretiza la temperatura corporal según los intervalos aprendidos
+ * por el modelo de neumonía v1.0.0 ('35.1-36.0' y '36.1-38.0').
+ *
+ * Nota técnica: las temperaturas febriles > 38.0 °C se convierten en
+ * 'DESCONOCIDO' para mantener compatibilidad con las CPT actuales.
+ * Incorporar una categoría '>38.0' requiere reentrenamiento posterior del PKL.
+ */
 export function categorizarTemperatura(
   temperatura: number | null,
 ): string {
@@ -168,10 +176,7 @@ export function convertirBooleano(
 
 
 function agregarAntecedente(
-  evidencias: Record<
-    string,
-    ValorEvidencia
-  >,
+  evidencias: EvidenciasBayesianas,
   variable: string,
   valor: ValorBinario,
 ): void {
@@ -186,11 +191,8 @@ function agregarAntecedente(
 
 export function prepararEvidenciasBayesianas(
   datos: DatosPreparacionEvidencias,
-): Record<string, ValorEvidencia> {
-  const evidencias: Record<
-    string,
-    ValorEvidencia
-  > = {
+): EvidenciasBayesianas {
+  const evidencias: EvidenciasBayesianas = {
     grupo_edad: categorizarEdad(
       datos.edad,
     ),
@@ -229,6 +231,14 @@ export function prepararEvidenciasBayesianas(
         datos.frecuenciaCardiaca,
       ),
   };
+
+  if (
+    datos.temperatura !== null
+    && Number.isFinite(datos.temperatura)
+    && datos.temperatura > 38.0
+  ) {
+    evidencias['temperatura_original_c'] = datos.temperatura;
+  }
 
   if (
     datos.saturacion !== null

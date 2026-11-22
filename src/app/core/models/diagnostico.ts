@@ -4,9 +4,11 @@ export type ValorEvidencia =
   | boolean
   | null;
 
+export type EvidenciasBayesianas = Record<string, ValorEvidencia>;
+
 
 export interface SolicitudInferencia {
-  evidencias: Record<string, ValorEvidencia>;
+  evidencias: EvidenciasBayesianas;
 }
 
 
@@ -27,6 +29,7 @@ export interface EvidenciaDescartada {
 export interface MetricasReferencia {
   roc_auc: number | null;
   brier_score: number | null;
+  f1_score?: number | null;
   casos_prueba: number | null;
   positivos_reales: number | null;
 }
@@ -46,16 +49,16 @@ export interface ResultadoEnfermedad {
 
   cantidad_evidencias_utilizadas: number;
 
-  evidencias_utilizadas: Record<
-    string,
-    ValorEvidencia
-  >;
+  evidencias_utilizadas: EvidenciasBayesianas;
 
   evidencias_descartadas:
     EvidenciaDescartada[];
 
   metricas_referencia:
     MetricasReferencia;
+
+  advertencia_calibracion?: string;
+  advertencias_tecnicas?: string[];
 }
 
 
@@ -81,4 +84,5 @@ export interface RespuestaInferencia {
 
   cantidad_modelos_evaluados: number;
   advertencia: string;
+  advertencias_tecnicas?: string[];
 }
