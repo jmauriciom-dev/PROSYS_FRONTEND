@@ -15,6 +15,10 @@
   --color-text: #17324d;
   --color-text-secondary: #6b8194;
 
+  --sidebar-expanded-width: 260px;
+  --sidebar-collapsed-width: 76px;
+  --sidebar-width: var(--sidebar-expanded-width);
+
   --color-estable: #4caf7d;
   --color-moderado: #e0a83e;
   --color-alerta: #d64545;
@@ -58,4 +62,20 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
   -webkit-text-fill-color: var(--color-text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.sidebar-scroll-locked {
+  overflow: hidden;
 }

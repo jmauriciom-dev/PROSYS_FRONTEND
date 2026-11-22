@@ -1,11 +1,29 @@
-<app-header></app-header>
+<app-header
+  [mobileMenuOpen]="mobileMenuOpen()"
+  (toggleMobileMenu)="toggleMobileMenu($event)"
+></app-header>
 
-<div class="layout-container">
-    <app-sidebar></app-sidebar>
-    <main class="content">
+<div class="layout-container main-layout" [class.sidebar-collapsed]="layoutContraido()">
+  @if (mostrarOverlay()) {
+    <div
+      class="sidebar-overlay"
+      aria-hidden="true"
+      (click)="onOverlayClick()"
+    ></div>
+  }
 
-<router-outlet></router-outlet>
+  <app-sidebar
+    [collapsed]="sidebarVisualmenteContraida()"
+    [mobileOpen]="mobileMenuOpen()"
+    [isMobile]="isMobileViewport()"
+    [isTablet]="isTabletViewport()"
+    [tabletOverlayOpen]="tabletOverlayOpen()"
+    (toggleCollapse)="toggleSidebar()"
+    (closeMobile)="closeMobileMenu(true)"
+    (navigate)="onSidebarNavigate()"
+  ></app-sidebar>
 
-    </main>
-
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
 </div>

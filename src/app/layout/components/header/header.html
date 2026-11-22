@@ -1,5 +1,17 @@
 <div class="header">
   <div id="h-1">
+    <button
+      #mobileToggleBtn
+      type="button"
+      class="mobile-menu-toggle"
+      [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+      [attr.title]="mobileMenuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-controls="prosys-sidebar"
+      (click)="emitirToggleMobile(mobileToggleBtn)"
+    >
+      <i [class]="mobileMenuOpen() ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'" aria-hidden="true"></i>
+    </button>
     <img src="imagenes/logo_prosys_v22.png" alt="Logo Prosys" class="logo" />
     <h1>Sistema Inteligente ProSys</h1>
   </div>

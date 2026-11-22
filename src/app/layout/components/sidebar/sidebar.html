@@ -1,67 +1,92 @@
-<aside class="sidebar">
-    <div class="menu">
-        @if (cuenta()) {
-            @if (esAdmin()) {
-                <h3 class="title-menu">PRINCIPAL</h3>
-                <a routerLink="/admin" routerLinkActive="active">
-                    <i class="fa-solid fa-house"></i> Dashboard
-                </a>
-
-                <h3 class="title-menu">GESTIÓN</h3>
-                <a routerLink="/usuarios" routerLinkActive="active">
-                    <i class="fa-solid fa-users"></i> Usuarios
-                </a>
-
-                <h3 class="title-menu">SEGURIDAD</h3>
-                <a routerLink="/auditoria" routerLinkActive="active">
-                    <i class="fa-solid fa-shield-halved"></i> Auditoría
-                </a>
-
-                <h3 class="title-menu">SISTEMA EXPERTO</h3>
-                <a routerLink="/admin/modelos-probabilisticos" routerLinkActive="active">
-                    <i class="fa-solid fa-diagram-project"></i> Modelos probabilísticos
-                </a>
-
-                <h3 class="title-menu">EPIDEMIOLOGÍA</h3>
-                <a routerLink="/epidemiologia" routerLinkActive="active">
-                    <i class="fa-solid fa-chart-column"></i> Análisis epidemiológico
-                </a>
-                
-            } @else {
-                <h3 class="title-menu">PRINCIPAL</h3>
-                <a routerLink="/dashboard" routerLinkActive="active">
-                    <i class="fa-solid fa-house"></i> Dashboard
-                </a>
-                <a routerLink="/catalogo-cie10" routerLinkActive="active">
-                    <i class="fa-solid fa-book-medical"></i> Catálogo CIE-10
-                </a>
-
-                <h3 class="title-menu">GESTIÓN</h3>
-                <a routerLink="/pacientes" routerLinkActive="active">
-                    <i class="fa-solid fa-user-injured"></i> Pacientes
-                </a>
-
-                <h3 class="title-menu">SISTEMA EXPERTO</h3>
-                <a routerLink="/consulta" routerLinkActive="active">
-                    <i class="fa-solid fa-notes-medical"></i> Registro de consulta
-                </a>
-                <a routerLink="/diagnostico" routerLinkActive="active">
-                    <i class="fa-solid fa-stethoscope"></i> Diagnóstico
-                </a>
-                <a routerLink="/historial" routerLinkActive="active">
-                    <i class="fa-solid fa-clock-rotate-left"></i> Historial
-                </a>
-
-                <h3 class="title-menu">EPIDEMIOLOGÍA</h3>
-                <a routerLink="/epidemiologia" routerLinkActive="active">
-                    <i class="fa-solid fa-chart-column"></i> Análisis epidemiológico
-                </a>
-
-                <h3 class="title-menu">SISTEMA</h3>
-                <a routerLink="/configuracion" routerLinkActive="active">
-                    <i class="fa-solid fa-gear"></i> Configuración
-                </a>
-            }
-        }
+<aside
+  id="prosys-sidebar"
+  class="sidebar"
+  [class.collapsed]="isCollapsed()"
+  [class.sidebar-drawer-open]="mobileOpen()"
+  [class.tablet-overlay-open]="tabletOverlayOpen()"
+  [attr.aria-hidden]="isMobile() && !mobileOpen() ? 'true' : null"
+  [attr.inert]="isMobile() && !mobileOpen() ? '' : null"
+>
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-identity">
+      <img
+        src="imagenes/logo_prosys_v22.png"
+        alt="Logo ProSys"
+        class="sidebar-brand-logo"
+        width="34"
+        height="34"
+      />
+      <span class="sidebar-brand-text" [class.visually-hidden]="isCollapsed()">
+        Sistema Inteligente ProSys
+      </span>
     </div>
+
+    @if (isMobile()) {
+      <button
+        type="button"
+        class="sidebar-close-mobile"
+        aria-label="Cerrar menú de navegación"
+        title="Cerrar menú de navegación"
+        (click)="onCloseMobile()"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="sidebar-toggle"
+        [attr.aria-label]="isCollapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
+        [attr.title]="isCollapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
+        [attr.aria-expanded]="!isCollapsed()"
+        aria-controls="prosys-sidebar-nav"
+        (click)="toggleSidebar()"
+      >
+        <i
+          [class]="isCollapsed() ? 'fa-solid fa-angles-right' : 'fa-solid fa-angles-left'"
+          aria-hidden="true"
+        ></i>
+      </button>
+    }
+  </div>
+
+  <nav id="prosys-sidebar-nav" class="menu" aria-label="Navegación principal">
+    @for (seccion of seccionesMenu(); track seccion.id) {
+      <div class="sidebar-section" role="group" [attr.aria-labelledby]="'sec-' + seccion.id">
+        <h3
+          [id]="'sec-' + seccion.id"
+          class="sidebar-section-title title-menu"
+          [class.visually-hidden]="isCollapsed()"
+        >
+          {{ seccion.titulo }}
+        </h3>
+
+        @for (item of seccion.opciones; track item.id) {
+          <a
+            class="sidebar-link"
+            [routerLink]="item.ruta"
+            routerLinkActive="active"
+            #rla="routerLinkActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            [attr.aria-label]="isCollapsed() ? item.etiqueta : null"
+            [attr.aria-describedby]="mostrarTooltips() ? 'tooltip-' + item.id : null"
+            (click)="onNavigate(item.ruta)"
+          >
+            <span class="sidebar-active-indicator" aria-hidden="true"></span>
+            <span class="sidebar-link-icon" aria-hidden="true">
+              <i [class]="item.icono"></i>
+            </span>
+            <span class="sidebar-link-label" [class.visually-hidden]="isCollapsed()">
+              {{ item.etiqueta }}
+            </span>
+
+            @if (mostrarTooltips()) {
+              <span class="sidebar-tooltip" [id]="'tooltip-' + item.id" role="tooltip">
+                {{ item.etiqueta }}
+              </span>
+            }
+          </a>
+        }
+      </div>
+    }
+  </nav>
 </aside>

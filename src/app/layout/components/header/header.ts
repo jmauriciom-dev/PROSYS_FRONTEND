@@ -1,6 +1,6 @@
 import { Router } from '@angular/router';
 import { AuthService, Cuenta } from '../../../core/auth.service';
-import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
@@ -13,6 +13,9 @@ export class Header {
   private auth = inject(AuthService);
   private router = inject(Router);
   private el = inject(ElementRef);
+
+  readonly mobileMenuOpen = input<boolean>(false);
+  readonly toggleMobileMenu = output<HTMLButtonElement>();
 
   cuenta = signal<Cuenta | null>(null);
   menuAbierto = signal(false);
@@ -34,6 +37,10 @@ export class Header {
 
   alternarMenu() {
     this.menuAbierto.update((v) => !v);
+  }
+
+  emitirToggleMobile(btn: HTMLButtonElement) {
+    this.toggleMobileMenu.emit(btn);
   }
 
   // Cierra el menú al hacer clic fuera del header
