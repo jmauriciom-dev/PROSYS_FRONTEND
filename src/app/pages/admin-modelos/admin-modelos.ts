@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  HostListener,
   inject,
   OnInit,
   signal,
@@ -145,6 +146,10 @@ export class AdminModelos implements OnInit {
   readonly detalleCatalogo = signal<DetalleCatalogoModeloAdmin | null>(null);
   readonly tabActiva = signal<TabExploradorModelos>('resumen');
   readonly identificadorCopiadoMsg = signal<string | null>(null);
+
+  readonly navegadorOculto = signal<boolean>(false);
+  readonly modoEnfoqueGrafo = signal<boolean>(false);
+  readonly inspectorAbierto = signal<boolean>(false);
 
   readonly nodoSeleccionadoId = signal<string | null>(null);
   readonly cpdActual = signal<TablaCpdAdmin | null>(null);
@@ -356,7 +361,8 @@ export class AdminModelos implements OnInit {
       .subscribe({
         next: (det) => {
           this.detalleCatalogo.set(det);
-          this.nodoSeleccionadoId.set(det.objetivo || det.nodos[0]?.id || null);
+          this.inspectorAbierto.set(false);
+          this.nodoSeleccionadoId.set(null);
           this.cargandoDetalle.set(false);
 
           const tabActual = this.tabActiva();
@@ -365,6 +371,7 @@ export class AdminModelos implements OnInit {
             tabActual !== 'resumen' &&
             tabActual !== 'ficha'
           ) {
+            this.modoEnfoqueGrafo.set(false);
             this.tabActiva.set('resumen');
             return;
           }
@@ -373,6 +380,7 @@ export class AdminModelos implements OnInit {
             return;
           }
           if (tabActual === 'cpds' && det.permite_cpd) {
+            this.nodoSeleccionadoId.set(det.objetivo || det.nodos[0]?.id || null);
             this.cargarCpdActual();
           }
         },
@@ -383,6 +391,36 @@ export class AdminModelos implements OnInit {
           );
         },
       });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.inspectorAbierto()) {
+      this.cerrarInspector();
+      return;
+    }
+    if (this.modoEnfoqueGrafo()) {
+      this.modoEnfoqueGrafo.set(false);
+    }
+  }
+
+  alternarNavegadorModelos(): void {
+    this.navegadorOculto.update((v) => !v);
+  }
+
+  alternarModoEnfoqueGrafo(): void {
+    const activar = !this.modoEnfoqueGrafo();
+    this.modoEnfoqueGrafo.set(activar);
+    if (activar) {
+      this.tabActiva.set('estructura');
+      this.inspectorAbierto.set(false);
+      this.nodoSeleccionadoId.set(null);
+    }
+  }
+
+  cerrarInspector(): void {
+    this.inspectorAbierto.set(false);
+    this.nodoSeleccionadoId.set(null);
   }
 
   cambiarTab(tab: TabExploradorModelos): void {
@@ -396,14 +434,23 @@ export class AdminModelos implements OnInit {
     if (det && !det.permite_cpd && tab === 'cpds') {
       return;
     }
+    if (tab !== 'estructura' && this.modoEnfoqueGrafo()) {
+      this.modoEnfoqueGrafo.set(false);
+    }
     this.tabActiva.set(tab);
     if (tab === 'cpds') {
+      if (!this.nodoSeleccionadoId() && det) {
+        this.nodoSeleccionadoId.set(det.objetivo || det.nodos[0]?.id || null);
+      }
       this.cargarCpdActual();
     }
   }
 
   seleccionarNodo(nodoId: string): void {
     this.nodoSeleccionadoId.set(nodoId);
+    if (this.tabActiva() === 'estructura') {
+      this.inspectorAbierto.set(true);
+    }
     if (this.tabActiva() === 'cpds') {
       this.cargarCpdActual();
     }

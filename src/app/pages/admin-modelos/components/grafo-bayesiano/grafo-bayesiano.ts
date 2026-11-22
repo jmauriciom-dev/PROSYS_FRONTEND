@@ -4,6 +4,8 @@ import {
   computed,
   effect,
   ElementRef,
+  HostListener,
+  inject,
   input,
   OnDestroy,
   output,
@@ -17,6 +19,7 @@ import {
   RespuestaSimulacionAdmin,
   TipoLayoutGrafo,
 } from '../../../../core/models/admin-modelos';
+import { MainLayoutComponent } from '../../../../layout/main-layout/main-layout';
 
 const PREFIJO_CATEGORIA: Record<string, string> = {
   objetivo: 'OBJ',
@@ -38,18 +41,30 @@ export class GrafoBayesianoComponent implements OnDestroy {
   readonly detalle = input.required<DetalleEstructuraModeloAdmin>();
   readonly nodoSeleccionado = input<string | null>(null);
   readonly simulacion = input<RespuestaSimulacionAdmin | null>(null);
+  readonly modoEnfoque = input<boolean>(false);
+  readonly inspectorAbierto = input<boolean>(false);
+  readonly navegadorOculto = input<boolean>(false);
 
   readonly seleccionarNodo = output<string>();
+  readonly alternarEnfoque = output<void>();
 
   readonly layoutActual = signal<TipoLayoutGrafo>('breadthfirst');
   readonly mostrarListaAccesible = signal<boolean>(false);
   readonly filtroTextoNodo = signal<string>('');
 
+  readonly esRedCompacta = computed<boolean>(() => this.detalle().nodos.length <= 5);
+
+  private readonly mainLayout = inject(MainLayoutComponent, { optional: true });
   private readonly cyContainer = viewChild<ElementRef<HTMLDivElement>>('cyContainer');
   private cy: Core | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private ultimaClaveModelo: string | null = null;
   private ultimoLayoutAplicado: TipoLayoutGrafo | null = null;
+  private ultimoEstadoViewport = '';
+  private ultimoAnchoContenedor: number | null = null;
+  private ultimoAltoContenedor: number | null = null;
+  private rafReajusteId: number | null = null;
+  private timerReajusteId: ReturnType<typeof setTimeout> | null = null;
 
   readonly nombresPorId = computed(() => {
     const mapa = new Map<string, string>();
@@ -98,17 +113,32 @@ export class GrafoBayesianoComponent implements OnDestroy {
       const necesitaReconstruirGrafo =
         !this.cy || this.ultimaClaveModelo !== modelo.clave;
 
+      const layoutPrincipalContraido = this.mainLayout?.layoutContraido() ?? false;
+      const estadoViewport = `${this.modoEnfoque()}|${this.inspectorAbierto()}|${this.navegadorOculto()}|${layoutPrincipalContraido}`;
+
       if (necesitaReconstruirGrafo) {
         this.inicializarGrafo(containerRef.nativeElement, modelo, layout);
         this.ultimaClaveModelo = modelo.clave;
         this.ultimoLayoutAplicado = layout;
+        this.ultimoEstadoViewport = estadoViewport;
       } else if (this.ultimoLayoutAplicado !== layout) {
         this.aplicarLayout(layout);
         this.ultimoLayoutAplicado = layout;
       }
 
+      if (!necesitaReconstruirGrafo && this.ultimoEstadoViewport !== estadoViewport) {
+        this.ultimoEstadoViewport = estadoViewport;
+        this.programarReajuste();
+      }
+
       this.actualizarEstilosDinamicos(modelo, seleccionado, sim);
     });
+  }
+
+  @HostListener('window:resize')
+  @HostListener('window:orientationchange')
+  onCambioVentana(): void {
+    this.programarReajuste();
   }
 
   ngOnDestroy(): void {
@@ -372,41 +402,93 @@ export class GrafoBayesianoComponent implements OnDestroy {
 
     this.aplicarLayout(layout);
 
-    if (soportaCanvas && typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(() => {
-        this.cy?.resize();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver((entries) => {
+        const rect = entries[0]?.contentRect;
+        if (
+          rect &&
+          rect.width === this.ultimoAnchoContenedor &&
+          rect.height === this.ultimoAltoContenedor
+        ) {
+          return;
+        }
+        if (rect) {
+          this.ultimoAnchoContenedor = rect.width;
+          this.ultimoAltoContenedor = rect.height;
+        }
+        this.programarReajuste();
       });
       this.resizeObserver.observe(contenedor);
     }
   }
 
+  private programarReajuste(): void {
+    if (!this.cy) return;
+    if (this.rafReajusteId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.rafReajusteId);
+      this.rafReajusteId = null;
+    }
+    if (this.timerReajusteId !== null) {
+      clearTimeout(this.timerReajusteId);
+      this.timerReajusteId = null;
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+      this.rafReajusteId = requestAnimationFrame(() => {
+        this.rafReajusteId = null;
+        this.ejecutarReajuste();
+      });
+      return;
+    }
+
+    this.timerReajusteId = setTimeout(() => {
+      this.timerReajusteId = null;
+      this.ejecutarReajuste();
+    }, 0);
+  }
+
+  private ejecutarReajuste(): void {
+    if (!this.cy) return;
+    this.cy.resize();
+    this.aplicarLayout(this.layoutActual());
+  }
+
   private aplicarLayout(layout: TipoLayoutGrafo): void {
     if (!this.cy) return;
+    const compacta = this.esRedCompacta();
+    const padding = compacta ? 36 : 28;
     const opciones: LayoutOptions =
       layout === 'breadthfirst'
         ? {
             name: 'breadthfirst',
             directed: true,
-            spacingFactor: 1.5,
-            padding: 32,
+            spacingFactor: compacta ? 1.25 : 1.5,
+            padding,
+            fit: false,
             animate: false,
           }
         : layout === 'circle'
           ? {
               name: 'circle',
-              padding: 32,
+              padding,
+              fit: false,
               animate: false,
             }
           : {
               name: 'cose',
-              padding: 32,
+              padding,
+              fit: false,
               animate: false,
-              nodeRepulsion: () => 9800,
-              idealEdgeLength: () => 135,
+              nodeRepulsion: () => (compacta ? 6500 : 9800),
+              idealEdgeLength: () => (compacta ? 105 : 135),
             };
 
     this.cy.layout(opciones).run();
-    this.cy.fit(undefined, 32);
+    this.cy.fit(undefined, padding);
+    if (compacta && this.cy.zoom() > 1.35) {
+      this.cy.zoom(1.35);
+      this.cy.center();
+    }
   }
 
   private actualizarEstilosDinamicos(
@@ -462,6 +544,14 @@ export class GrafoBayesianoComponent implements OnDestroy {
   }
 
   private destruirInstancia(): void {
+    if (this.rafReajusteId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.rafReajusteId);
+      this.rafReajusteId = null;
+    }
+    if (this.timerReajusteId !== null) {
+      clearTimeout(this.timerReajusteId);
+      this.timerReajusteId = null;
+    }
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
       this.resizeObserver = null;
@@ -472,5 +562,7 @@ export class GrafoBayesianoComponent implements OnDestroy {
     }
     this.ultimaClaveModelo = null;
     this.ultimoLayoutAplicado = null;
+    this.ultimoAnchoContenedor = null;
+    this.ultimoAltoContenedor = null;
   }
 }

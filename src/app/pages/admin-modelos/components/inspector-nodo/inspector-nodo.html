@@ -1,7 +1,22 @@
-<aside class="inspector-card" aria-label="Inspector del nodo seleccionado">
+<aside
+  class="inspector-card"
+  [class.superpuesto]="modoSuperpuesto()"
+  aria-label="Inspector del nodo seleccionado"
+>
   @if (nodo(); as actual) {
     <section class="bloque-inspector">
-      <span class="bloque-titulo">1. Identidad</span>
+      <div class="inspector-barra-superior">
+        <span class="bloque-titulo">1. Identidad</span>
+        <button
+          type="button"
+          class="btn-cerrar-inspector"
+          aria-label="Cerrar inspector de nodo"
+          title="Cerrar inspector"
+          (click)="cerrar.emit()"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
       <header class="inspector-header">
         <div>
           <h3>{{ actual.nombre_legible }}</h3>

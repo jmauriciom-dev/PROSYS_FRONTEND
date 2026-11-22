@@ -1,4 +1,14 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
 .grafo-wrapper {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -141,14 +151,36 @@
 .b-desc { border: 2px dashed #d97706; }
 .b-sin { border: 2px dashed #94a3b8; }
 
+.btn-enfoque-grafo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .cy-canvas {
   width: 100%;
+  max-width: none;
+  min-width: 0;
   height: 500px;
-  min-height: 480px;
-  max-height: 560px;
+  min-height: 460px;
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: radial-gradient(circle at top left, #fafcff, #eef5fb);
+}
+
+.cy-canvas.red-compacta {
+  height: 380px;
+  min-height: 340px;
+}
+
+.cy-canvas.modo-enfoque {
+  height: clamp(500px, calc(100vh - 230px), 760px);
+  min-height: 480px;
+}
+
+.cy-canvas.red-compacta.modo-enfoque {
+  height: clamp(440px, calc(100vh - 240px), 640px);
+  min-height: 420px;
 }
 
 .accesible-panel {
