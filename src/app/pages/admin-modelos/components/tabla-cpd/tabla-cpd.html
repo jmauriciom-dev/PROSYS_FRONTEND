@@ -1,0 +1,127 @@
+<section class="cpd-panel" aria-label="Inspección de tabla CPD">
+  <div class="cpd-controles">
+    <div class="selector-nodo-grupo">
+      <label for="select-nodo-cpd">Nodo seleccionado:</label>
+      <select
+        id="select-nodo-cpd"
+        class="select-cpd"
+        [value]="nodoSeleccionado() ?? ''"
+        (change)="onSeleccionarNodo($event)"
+      >
+        @for (nodo of nodos(); track nodo.id) {
+          <option [value]="nodo.id">
+            {{ nodo.nombre_legible }} ({{ nodo.id }}) — dim {{ nodo.dimensiones_cpd }}D
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (cpd()) {
+      <div class="acciones-json">
+        <button type="button" class="btn-secundario" (click)="copiarJson()">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i>
+          Copiar JSON
+        </button>
+        <button type="button" class="btn-secundario" (click)="descargarJson()">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          Descargar JSON
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (mensajeCopia()) {
+    <p class="msg-copia" role="status">{{ mensajeCopia() }}</p>
+  }
+
+  @if (cargando()) {
+    <div class="estado-cpd">Cargando tabla de probabilidades condicionales reales...</div>
+  } @else if (error()) {
+    <div class="estado-cpd error" role="alert">{{ error() }}</div>
+  } @else if (cpd(); as tabla) {
+    <div class="cpd-meta">
+      <div>
+        <span class="meta-label">Variable</span>
+        <strong>{{ tabla.nombre_legible }}</strong>
+        <code>{{ tabla.variable }}</code>
+      </div>
+      <div>
+        <span class="meta-label">Orden de ejes</span>
+        <code>[{{ tabla.orden_ejes.join(', ') }}]</code>
+      </div>
+      <div>
+        <span class="meta-label">Dimensiones</span>
+        <strong>[{{ tabla.dimensiones.join(' × ') }}]</strong>
+      </div>
+      <div>
+        <span class="meta-label">Variables condicionantes (padres)</span>
+        <strong>
+          {{
+            tabla.variables_evidencia.length > 0
+              ? tabla.variables_evidencia.join(', ')
+              : 'Ninguna (probabilidad a priori)'
+          }}
+        </strong>
+      </div>
+    </div>
+
+    @if (totalPaginas() > 1) {
+      <div class="paginacion-cpd">
+        <span>
+          Mostrando columnas {{ paginaActual() * columnasPorPagina + 1 }}–{{
+            paginaActual() * columnasPorPagina + columnasVisibles().length
+          }}
+          de {{ totalColumnas() }} combinaciones condicionantes
+        </span>
+        <div class="pag-botones">
+          <button
+            type="button"
+            class="btn-pag"
+            [disabled]="paginaActual() === 0"
+            (click)="paginaAnterior()"
+          >
+            Anterior
+          </button>
+          <span>Página {{ paginaActual() + 1 }} / {{ totalPaginas() }}</span>
+          <button
+            type="button"
+            class="btn-pag"
+            [disabled]="paginaActual() + 1 >= totalPaginas()"
+            (click)="paginaSiguiente()"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+
+    <div class="tabla-scroll">
+      <table class="tabla-cpd">
+        <thead>
+          <tr>
+            <th scope="col" class="col-fija">Estado ({{ tabla.variable }})</th>
+            @for (col of columnasVisibles(); track col.etiqueta) {
+              <th scope="col">{{ col.etiqueta }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (estadoFila of tabla.filas_estados; track estadoFila; let idx = $index) {
+            <tr>
+              <th scope="row" class="col-fija">
+                <span class="estado-fila-pill">{{ estadoFila }}</span>
+              </th>
+              @for (col of columnasVisibles(); track col.etiqueta) {
+                <td class="celda-prob">
+                  {{ (col.probabilidades[idx] ?? 0) | number: '1.4-6' }}
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="estado-cpd">Selecciona un nodo para visualizar su tabla CPD.</div>
+  }
+</section>

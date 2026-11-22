@@ -1,0 +1,90 @@
+<section class="ficha-grid" aria-label="Ficha técnica y métricas del modelo">
+  @let mod = detalle();
+
+  <article class="ficha-card">
+    <h3>Identidad y configuración del modelo</h3>
+    <dl class="ficha-dl">
+      <div><dt>Nombre interno</dt><dd><code>{{ mod.nombre_modelo }}</code></dd></div>
+      <div><dt>Enfermedad clave</dt><dd>{{ mod.enfermedad }}</dd></div>
+      <div><dt>Versión</dt><dd>v{{ mod.version }}</dd></div>
+      <div><dt>Estado</dt><dd>{{ mod.estado }}</dd></div>
+      <div><dt>Tipo de modelo</dt><dd>{{ mod.tipo_modelo }}</dd></div>
+      <div><dt>Estructura</dt><dd>{{ mod.estructura }}</dd></div>
+      <div><dt>Variable objetivo</dt><dd>{{ mod.objetivo_legible }} (<code>{{ mod.objetivo }}</code>)</dd></div>
+      <div><dt>Validación check_model()</dt><dd>{{ mod.validado ? 'Válido (True)' : 'Falló validación' }}</dd></div>
+      <div><dt>Estimador / Prior</dt><dd>{{ textoONoDisponible(mod.estimador) }} / {{ textoONoDisponible(mod.prior) }}</dd></div>
+      <div><dt>Equivalent Sample Size</dt><dd>{{ textoONoDisponible(mod.equivalent_sample_size) }}</dd></div>
+      <div><dt>Semilla / Proporción prueba</dt><dd>{{ textoONoDisponible(mod.semilla_utilizada) }} / {{ mod.proporcion_prueba !== null ? (mod.proporcion_prueba * 100 | number: '1.0-1') + '%' : textoNoDisponible }}</dd></div>
+      <div><dt>Fecha de entrenamiento</dt><dd>{{ textoONoDisponible(mod.fecha_entrenamiento) }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="ficha-card">
+    <h3>Integridad del archivo PKL</h3>
+    <dl class="ficha-dl">
+      <div><dt>Archivo</dt><dd><code>{{ mod.archivo_pkl.nombre_archivo }}</code></dd></div>
+      <div><dt>Ruta relativa en repositorio</dt><dd><code>{{ mod.archivo_pkl.ruta_relativa }}</code></dd></div>
+      <div><dt>Tamaño</dt><dd>{{ (mod.archivo_pkl.tamano_bytes / 1024) | number: '1.2-2' }} KB ({{ mod.archivo_pkl.tamano_bytes }} bytes)</dd></div>
+      <div><dt>Última modificación</dt><dd>{{ mod.archivo_pkl.fecha_modificacion_iso }}</dd></div>
+      <div class="fila-completa">
+        <dt>Hash SHA-256</dt>
+        <dd><code class="sha-code">{{ mod.archivo_pkl.sha256 }}</code></dd>
+      </div>
+    </dl>
+  </article>
+
+  <article class="ficha-card">
+    <h3>Métricas de evaluación y umbral experimental</h3>
+    <dl class="ficha-dl">
+      <div><dt>ROC-AUC</dt><dd>{{ formatearNumero(mod.metricas.roc_auc, 4) }}</dd></div>
+      <div><dt>Brier Score</dt><dd>{{ formatearNumero(mod.metricas.brier_score, 4) }}</dd></div>
+      <div><dt>Log Loss</dt><dd>{{ formatearNumero(mod.metricas.log_loss, 4) }}</dd></div>
+      <div><dt>Exactitud (Accuracy)</dt><dd>{{ formatearNumero(mod.metricas.accuracy, 4) }}</dd></div>
+      <div><dt>Sensibilidad (Recall)</dt><dd>{{ formatearNumero(mod.metricas.sensibilidad_recall, 4) }}</dd></div>
+      <div><dt>Especificidad</dt><dd>{{ formatearNumero(mod.metricas.especificidad, 4) }}</dd></div>
+      <div><dt>Precisión</dt><dd>{{ formatearNumero(mod.metricas.precision, 4) }}</dd></div>
+      <div><dt>F1-Score</dt><dd>{{ formatearNumero(mod.metricas.f1_score, 4) }}</dd></div>
+      <div><dt>Índice Youden</dt><dd>{{ formatearNumero(mod.metricas.indice_youden, 4) }}</dd></div>
+      <div><dt>Umbral experimental actual</dt><dd><strong>{{ mod.metricas.umbral_experimental | number: '1.2-4' }}</strong></dd></div>
+      <div><dt>Umbral en evaluación JSON</dt><dd>{{ formatearNumero(mod.metricas.umbral_evaluacion, 2) }}</dd></div>
+      <div><dt>Criterio de selección de umbral</dt><dd>{{ textoONoDisponible(mod.metricas.criterio_seleccion_umbral) }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="ficha-card">
+    <h3>Cohorte de entrenamiento / prueba y limitaciones</h3>
+    <dl class="ficha-dl">
+      <div><dt>Casos entrenamiento</dt><dd>{{ textoONoDisponible(mod.metricas.casos_entrenamiento) }}</dd></div>
+      <div><dt>Casos prueba</dt><dd>{{ textoONoDisponible(mod.metricas.casos_prueba) }}</dd></div>
+      <div><dt>Pacientes entrenamiento / prueba</dt><dd>{{ textoONoDisponible(mod.metricas.pacientes_entrenamiento) }} / {{ textoONoDisponible(mod.metricas.pacientes_prueba) }}</dd></div>
+      <div><dt>Positivos entrenamiento / prueba</dt><dd>{{ textoONoDisponible(mod.metricas.positivos_entrenamiento) }} / {{ textoONoDisponible(mod.metricas.positivos_prueba) }}</dd></div>
+    </dl>
+
+    @if (mod.metricas.matriz_confusion; as matriz) {
+      <h4 class="subtitulo">Matriz de confusión</h4>
+      <div class="matriz-chips">
+        @for (item of matriz | keyvalue; track item.key) {
+          <span class="matriz-chip">{{ item.key }}: <strong>{{ item.value }}</strong></span>
+        }
+      </div>
+    } @else {
+      <p class="texto-nd">Matriz de confusión: {{ textoNoDisponible }}</p>
+    }
+
+    <h4 class="subtitulo">Limitaciones y advertencias registradas</h4>
+    @if (mod.advertencias.length > 0 || mod.limitaciones.length > 0) {
+      <ul class="lista-limitaciones">
+        @for (adv of mod.advertencias; track adv) {
+          <li><strong>Advertencia:</strong> {{ adv }}</li>
+        }
+        @for (lim of mod.limitaciones; track lim) {
+          <li>{{ lim }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="texto-nd">{{ textoNoDisponible }}</p>
+    }
+
+    <p class="nota-causalidad">{{ mod.nota_probabilistica }}</p>
+  </article>
+</section>
