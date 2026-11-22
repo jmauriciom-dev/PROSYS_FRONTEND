@@ -6,23 +6,27 @@ body {
 
 .header {
   margin: 0px;
-  height: 80px;
+  height: 64px;
   width: auto;
   background: radial-gradient(ellipse at 87% 48%, #2b7d9e, transparent 50%),
     linear-gradient(115deg, #102e56, #174e84);
   display: flex;
   flex-direction: row;
+  align-items: center;
+  border-bottom: 1px solid #a0ddef30;
+  box-shadow: 0 4px 16px #0b294022;
 }
 
 .logo {
-  height: 60px;
+  height: 44px;
   width: auto;
   background-color: #ffff;
   border-radius: 50%;
 }
 
 #h-1 {
-  width: 70%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-flow: nowrap row;
   align-items: center;
@@ -31,30 +35,39 @@ body {
   font-size: 14px;
   color: aliceblue;
   padding-left: 20px;
-  gap: 20px;
+  gap: 12px;
+}
+
+#h-1 h1 {
+  overflow: hidden;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 #h-2 {
   position: relative;
-  width: 30%;
+  flex: 0 0 auto;
   display: flex;
   flex-flow: nowrap row;
   align-items: center;
   justify-content: flex-end;
   padding-right: 20px;
-  gap: 20px;
+  gap: 10px;
 }
 
 /* ===== Cuenta del usuario ===== */
 .cuenta-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   background: transparent;
   border: none;
   color: #fff;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 4px 9px;
   border-radius: 50px;
   font-family: 'Segoe UI', Arial, sans-serif;
   transition: background 0.2s;
@@ -65,12 +78,12 @@ body {
 }
 
 .avatar {
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
   background: #ffffff33;
-  border: 3px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.45);
 }
 
 .cuenta-flecha {
@@ -137,12 +150,22 @@ body {
 }
 
 .cuenta-nombre {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .header { height: 58px; }
+  .logo { height: 38px; }
+  #h-1 { padding-left: 12px; gap: 8px; }
+  #h-1 h1 { font-size: .9rem; }
+  #h-2 { padding-right: 10px; }
+  .cuenta-nombre { max-width: 90px; }
+  .avatar { width: 32px; height: 32px; }
 }
 
 /* ===== Ventanita Cambiar contraseña ===== */
