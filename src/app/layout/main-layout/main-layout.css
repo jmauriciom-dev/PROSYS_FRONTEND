@@ -1,15 +1,19 @@
 :host {
-  display: block;
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .layout-container.main-layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  height: calc(100vh - 80px);
+  flex: 1;
   min-height: 0;
   width: 100%;
   position: relative;
+  overflow: hidden;
   transition: grid-template-columns 210ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -24,6 +28,7 @@
   background: #f5f7fb;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
 }
 
 .sidebar-overlay {
@@ -53,7 +58,6 @@
 @media (max-width: 767px) {
   .layout-container.main-layout {
     grid-template-columns: minmax(0, 1fr);
-    height: calc(100vh - 70px);
   }
 
   .content {
