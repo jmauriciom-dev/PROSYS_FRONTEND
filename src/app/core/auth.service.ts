@@ -8,8 +8,11 @@ import {
 } from '@angular/core';
 
 import {
+  catchError,
   Observable,
+  shareReplay,
   tap,
+  throwError,
 } from 'rxjs';
 
 import {
@@ -57,6 +60,8 @@ export class AuthService {
     HttpClient,
   );
 
+  private cuentaCache$: Observable<Cuenta> | null = null;
+
 
   login(
     email: string,
@@ -96,10 +101,28 @@ export class AuthService {
   }
 
 
-  miCuenta(): Observable<Cuenta> {
-    return this.http.get<Cuenta>(
-      `${API_URL}/auth/mi-cuenta`,
-    );
+  miCuenta(forzar = false): Observable<Cuenta> {
+    if (forzar || !this.cuentaCache$) {
+      this.cuentaCache$ = this.http
+        .get<Cuenta>(`${API_URL}/auth/mi-cuenta`)
+        .pipe(
+          shareReplay({
+            bufferSize: 1,
+            refCount: false,
+          }),
+          catchError((error) => {
+            this.cuentaCache$ = null;
+            return throwError(() => error);
+          }),
+        );
+    }
+
+    return this.cuentaCache$;
+  }
+
+
+  invalidarCacheCuenta(): void {
+    this.cuentaCache$ = null;
   }
 
 
@@ -126,6 +149,7 @@ export class AuthService {
   // ===================================================
 
   guardarToken(token: string): void {
+    this.invalidarCacheCuenta();
     try {
       localStorage.setItem(
         CLAVE_TOKEN,
@@ -162,6 +186,7 @@ export class AuthService {
 
 
   cerrarSesion(): void {
+    this.invalidarCacheCuenta();
     try {
       localStorage.removeItem(
         CLAVE_TOKEN,

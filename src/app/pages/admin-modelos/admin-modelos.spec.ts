@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
@@ -776,9 +776,11 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
       expect(el.querySelectorAll('.modelo-card').length).toBe(4);
     });
 
-    it('06. Estructura inicia con descripción textual cerrada, abre bajo demanda e Inspector + Ver tabla funcionan', () => {
+    it('06. Estructura inicia con descripción textual cerrada, abre bajo demanda e Inspector + Ver tabla funcionan', async () => {
       const fixture = iniciarPantalla();
       fixture.componentInstance.cambiarTab('estructura');
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
@@ -808,6 +810,8 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
         .expectOne(`${BASE_API}/catalogo/clinico/neumonia/cpds/spo2_cat`)
         .flush(crearCpdMock());
       fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
 
       expect(fixture.componentInstance.tabActiva()).toBe('cpds');
       const cpdPanel = el.querySelector('#panel-cpds')!;
@@ -816,9 +820,11 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
       expect(cpdPanel.textContent).toContain('0.7000');
     });
 
-    it('07. Información técnica contiene SHA completo, métricas íntegras y botón Comprobar modelos valida bajo demanda', () => {
+    it('07. Información técnica contiene SHA completo, métricas íntegras y botón Comprobar modelos valida bajo demanda', async () => {
       const fixture = iniciarPantalla();
       fixture.componentInstance.cambiarTab('ficha');
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
@@ -839,7 +845,7 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
       );
     });
 
-    it('08. epidemiológico cancer_pulmon muestra fuente SUSALUD, umbral pendiente y simulación sin señal clínica', () => {
+    it('08. epidemiológico cancer_pulmon muestra fuente SUSALUD, umbral pendiente y simulación sin señal clínica', async () => {
       const fixture = iniciarPantalla();
       (fixture.nativeElement.querySelector('[data-clave="cancer_pulmon"]') as HTMLElement).click();
       fixture.detectChanges();
@@ -856,6 +862,8 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
       expect(el.querySelector('#panel-resumen')?.textContent).toContain('0.00390');
 
       fixture.componentInstance.cambiarTab('simulador');
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.detectChanges();
       fixture.componentInstance.ejecutarSimulacion({ grupo_edad: '60-74', sexo: 'M' });
 
@@ -1207,5 +1215,63 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
     expect(cssCompacto).not.toContain('1520px');
     expect(cssCompacto).toContain('clamp(240px,18vw,300px)');
     expect(cssCompacto).toContain('minmax(600px,1fr)');
+  });
+
+  it('17. @defer en Estructura controla estados placeholder, loading (role=status), error (role=alert) y complete', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminModelos],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    }).compileComponents();
+
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AdminModelos);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${BASE_API}/catalogo`).flush(crearCatalogoCompletoMock());
+    fixture.detectChanges();
+    httpMock
+      .expectOne(`${BASE_API}/catalogo/clinico/neumonia`)
+      .flush(crearDetalleCatalogoMock('clinico', 'neumonia'));
+    fixture.detectChanges();
+
+    // En la pestaña inicial (Resumen) todavía no existe el bloque diferido del grafo
+    expect((await fixture.getDeferBlocks()).length).toBe(0);
+
+    // Al abrir Estructura se monta el bloque @defer del grafo
+    fixture.componentInstance.cambiarTab('estructura');
+    fixture.detectChanges();
+
+    const deferBlocks = await fixture.getDeferBlocks();
+    expect(deferBlocks.length).toBeGreaterThanOrEqual(1);
+    const grafoDefer = deferBlocks[0];
+    const el = fixture.nativeElement as HTMLElement;
+
+    // 1. Placeholder con altura reservada
+    await grafoDefer.render(DeferBlockState.Placeholder);
+    fixture.detectChanges();
+    expect(el.querySelector('.defer-placeholder-grafo')).not.toBeNull();
+    expect(el.textContent).toContain('Preparando visualización de la red bayesiana');
+
+    // 2. Loading accesible (role="status")
+    await grafoDefer.render(DeferBlockState.Loading);
+    fixture.detectChanges();
+    const loadingEl = el.querySelector('.defer-placeholder-grafo[role="status"]');
+    expect(loadingEl).not.toBeNull();
+    expect(loadingEl?.textContent).toContain('Cargando visualización de la red');
+
+    // 3. Complete renderiza el grafo bayesiano
+    await grafoDefer.render(DeferBlockState.Complete);
+    fixture.detectChanges();
+    expect(el.querySelector('app-grafo-bayesiano')).not.toBeNull();
+
+    // 4. Error accesible (role="alert")
+    await grafoDefer.render(DeferBlockState.Error);
+    fixture.detectChanges();
+    const errorEl = el.querySelector('.grafo-caja .caja-error[role="alert"]');
+    expect(errorEl).not.toBeNull();
+    expect(errorEl?.textContent).toContain('No se pudo cargar la visualización de la red bayesiana');
+
+    httpMock.verify();
   });
 });

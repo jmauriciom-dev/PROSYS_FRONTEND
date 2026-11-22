@@ -12,7 +12,15 @@
     >
       <i [class]="mobileMenuOpen() ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'" aria-hidden="true"></i>
     </button>
-    <img src="imagenes/logo_prosys_v22.png" alt="Logo Prosys" class="logo" />
+    <img
+      src="imagenes/logo_prosys_v22.png"
+      alt="Logo Prosys"
+      class="logo"
+      width="60"
+      height="60"
+      decoding="async"
+      fetchpriority="high"
+    />
     <h1>Sistema Inteligente ProSys</h1>
   </div>
 
@@ -24,7 +32,14 @@
       [attr.aria-expanded]="menuAbierto()"
       [attr.title]="cuenta()?.email"
     >
-      <img src="imagenes/icono_user.png" alt="usuario" class="avatar" />
+      <img
+        src="imagenes/icono_user.png"
+        alt="usuario"
+        class="avatar"
+        width="46"
+        height="46"
+        decoding="async"
+      />
       @if (cuenta(); as c) {
         <span class="cuenta-nombre">
           {{ c.nombres ? c.nombres + ' ' + (c.apellidos || '') : 'Administrador' }}

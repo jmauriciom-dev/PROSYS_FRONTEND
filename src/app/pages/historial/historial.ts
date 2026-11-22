@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
@@ -17,6 +17,7 @@ const LIMITE_POR_PAGINA = 10;
   imports: [],
   templateUrl: './historial.html',
   styleUrl: './historial.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Historial {
   private readonly consultaService = inject(ConsultaService);

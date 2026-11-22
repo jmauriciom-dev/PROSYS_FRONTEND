@@ -7,58 +7,48 @@
   overflow: hidden;
 }
 
-/* PANEL IZQUIERDO*/
-
+/* Panel izquierdo */
 .login-brand-side {
   width: 48%;
   min-height: 100vh;
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(
-      145deg,
-      #087fe8 0%,
-      #0876cf 48%,
-      #0b5da8 100%
-    );
-
-  color: #ffffff;
+  background: linear-gradient(145deg, #087fe8 0%, #0876cf 48%, #0b5da8 100%);
+  color: #fff;
   padding: 70px 52px 34px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-
-/*DECORACIONES DE FONDO */
-
-.login-brand-side::before {
+.login-brand-side::before,
+.login-brand-side::after,
+.lungs-visual::before,
+.lungs-visual::after {
   content: "";
   position: absolute;
+  border-radius: 50%;
+}
+
+.login-brand-side::before,
+.login-brand-side::after {
+  pointer-events: none;
+}
+
+.login-brand-side::before {
   width: 520px;
   height: 520px;
-  border-radius: 50%;
   top: -300px;
   right: -150px;
   background: rgba(255, 255, 255, 0.07);
-  pointer-events: none;
 }
 
 .login-brand-side::after {
-  content: "";
-  position: absolute;
   width: 450px;
   height: 450px;
-  border-radius: 50%;
   bottom: -300px;
   left: -250px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  pointer-events: none;
-}
-
-/*  DESCRIPCIÓN SUPERIOR */
-.brand-logo h1 span {
-  color: var(--color-primary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .brand-description {
@@ -72,7 +62,6 @@
 
 .brand-description h2 {
   margin: 0 0 14px;
-  max-width: 100%;
   font-size: 55px;
   line-height: 1.2;
   font-weight: 700;
@@ -89,7 +78,7 @@
   margin: 0;
   font-size: 17px;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.90);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .feature-row {
@@ -102,8 +91,6 @@
   margin: 8px 0;
 }
 
-/* ===== Pulmón ===== */
-
 .lungs-visual {
   position: relative;
   flex-shrink: 0;
@@ -115,20 +102,14 @@
 }
 
 .lungs-visual::before {
-  content: "";
-  position: absolute;
   width: 300px;
   height: 300px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .lungs-visual::after {
-  content: "";
-  position: absolute;
   width: 200px;
   height: 200px;
-  border-radius: 50%;
   border: 1px dashed rgba(255, 255, 255, 0.18);
 }
 
@@ -137,23 +118,14 @@
   z-index: 5;
   font-size: 230px;
   color: #18c3e8;
-  filter:
-    drop-shadow(0 0 14px rgba(24, 195, 232, 0.55))
-    drop-shadow(0 0 30px rgba(24, 195, 232, 0.28));
+  filter: drop-shadow(0 0 14px rgba(24, 195, 232, 0.55)) drop-shadow(0 0 30px rgba(24, 195, 232, 0.28));
   animation: lungsPulse 4s ease-in-out infinite;
 }
 
 @keyframes lungsPulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.035);
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
 }
-
-
-/* FUNCIONALIDADES = */
 
 .system-features {
   flex: 1;
@@ -192,7 +164,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(24, 195, 232, 0.20);
+  background: rgba(24, 195, 232, 0.2);
   color: #18c3e8;
   font-size: 20px;
 }
@@ -205,20 +177,11 @@
 
 .feature-text strong {
   display: block;
-  color: #ffffff;
+  color: #fff;
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 1px;
 }
-
-.feature-arrow {
-  margin-left: auto;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 12px;
-}
-
-
-/* MENSAJE INFERIOR*/
 
 .system-message {
   position: relative;
@@ -237,18 +200,15 @@
   backdrop-filter: blur(6px);
 }
 
-.system-message i:first-child {
+.system-message i {
   color: #18c3e8;
 }
 
 .system-message i:last-child {
   margin-left: auto;
-  color: #18c3e8;
 }
 
-
-/* PANEL DERECHO */
-
+/* Panel derecho */
 .login-form-side {
   position: relative;
   width: 52%;
@@ -257,13 +217,7 @@
   align-items: center;
   justify-content: center;
   padding: 45px;
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      rgba(20, 160, 220, 0.08),
-      transparent 30%
-    ),
-    #f7fafc;
+  background: radial-gradient(circle at 90% 10%, rgba(20, 160, 220, 0.08), transparent 30%), #f7fafc;
 }
 
 .login-form-side::before {
@@ -277,8 +231,6 @@
   border: 70px solid rgba(17, 184, 224, 0.05);
 }
 
-/* TARJETA */
-
 .login-inner-content {
   position: relative;
   z-index: 2;
@@ -288,17 +240,11 @@
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(213, 226, 235, 0.8);
   border-radius: 24px;
-  box-shadow:
-    0 25px 70px rgba(12, 52, 75, 0.10),
-    0 5px 18px rgba(12, 52, 75, 0.04);
-
-  /* Alto fijo: la tarjeta mide lo mismo en Login y en Registro */
+  box-shadow: 0 25px 70px rgba(12, 52, 75, 0.1), 0 5px 18px rgba(12, 52, 75, 0.04);
   min-height: 766px;
   display: flex;
   flex-direction: column;
 }
-
-/* LOGO DERECHO*/
 
 .brand {
   margin-bottom: 22px;
@@ -310,15 +256,19 @@
   gap: 14px;
 }
 
-.brand-logo i {
-  width: 53px;
-  height: 53px;
+.brand-logo i,
+.registro-icono {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 15px;
-  color: #ffffff;
+  color: #fff;
   background: linear-gradient(145deg, #0ca9df, #1178c5);
+}
+
+.brand-logo i {
+  width: 53px;
+  height: 53px;
+  border-radius: 15px;
   font-size: 28px;
   box-shadow: 0 8px 22px rgba(12, 150, 210, 0.2);
 }
@@ -331,6 +281,10 @@
   letter-spacing: -1px;
 }
 
+.brand-logo h1 span {
+  color: var(--color-primary);
+}
+
 .brand-subtitle {
   margin-top: 6px;
   color: var(--color-text-secondary);
@@ -338,8 +292,6 @@
   line-height: 1.5;
   max-width: 420px;
 }
-
-/* TITULO*/
 
 .access-label {
   color: var(--color-primary-dark);
@@ -372,8 +324,7 @@
   margin-bottom: 24px;
 }
 
-/* FORMULARIO */
-
+/* Formulario e inputs */
 .form-group {
   margin-bottom: 16px;
   display: flex;
@@ -387,9 +338,8 @@
   font-weight: 600;
 }
 
-/*  INPUTS */
-
-.input-wrapper {
+.input-wrapper,
+.password-wrapper {
   position: relative;
   display: flex;
   align-items: center;
@@ -411,13 +361,10 @@
   border: 1px solid var(--color-border);
   border-radius: 12px;
   outline: none;
-  background: #ffffff;
+  background: #fff;
   color: var(--color-text);
   font-size: 16px;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .form-group input::placeholder {
@@ -426,7 +373,7 @@
 
 .form-group input:focus {
   border-color: #159bc9;
-  background: #ffffff;
+  background: #fff;
   box-shadow: 0 0 0 5px rgba(21, 155, 201, 0.18);
 }
 
@@ -457,14 +404,6 @@
   font-size: 12px;
 }
 
-/* CONTRASEÑA */
-
-.password-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
 .password-wrapper input {
   padding-right: 53px;
 }
@@ -488,8 +427,6 @@
 .toggle-btn:hover {
   color: #0b8dbb;
 }
-
-/* OPCIONES */
 
 .login-options {
   display: flex;
@@ -525,8 +462,7 @@
   text-decoration: underline;
 }
 
-/* BOTÓN INGRESAR */
-
+/* Botón principal */
 .btn-primary {
   width: 100%;
   height: 56px;
@@ -542,15 +478,7 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 25px rgba(24, 87, 181, 0.25);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
-}
-
-.btn-primary i {
-  font-size: 15px;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .btn-primary:hover {
@@ -559,15 +487,12 @@
   box-shadow: 0 14px 30px rgba(24, 87, 181, 0.25);
 }
 
-.btn-primary:hover i {
-  transform: translateX(4px);
-}
-
 .btn-primary:active {
   transform: translateY(0);
 }
 
-.btn-primary:disabled {
+.btn-primary:disabled,
+.btn-primary:disabled:hover {
   background: var(--color-blue);
   color: #eaeef2;
   opacity: 1;
@@ -576,33 +501,22 @@
   box-shadow: none;
 }
 
-.btn-primary:disabled:hover {
-  transform: none;
-  box-shadow: none;
-}
-
 .btn-spinner {
   width: 18px;
   height: 18px;
   border: 2.5px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #ffffff;
+  border-top-color: #fff;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-/*  PIE DEL LOGIN */
-
 .login-footer {
-  margin-top: auto;           /* siempre pegado al fondo de la tarjeta */
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid #e5edf2;
   display: flex;
@@ -625,146 +539,7 @@
   font-size: 18px;
 }
 
-/* ANIMACIONES*/
-
-@keyframes rotateCircle {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* RESPONSIVE*/
-
-@media (max-width: 1100px) {
-
-  .login-brand-side {
-    width: 45%;
-    padding: 45px 40px;
-  }
-
-  .login-form-side {
-    width: 55%;
-    padding: 30px;
-  }
-
-  .feature-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
-
-  .lungs-visual {
-    width: 160px;
-    height: 160px;
-  }
-
-  .lungs-icon {
-    font-size: 85px;
-  }
-
-  .system-features {
-    width: 100%;
-  }
-
-  .login-inner-content {
-    padding: 40px;
-  }
-}
-
-/* TABLET / MÓVIL */
-
-@media (max-width: 800px) {
-
-  .login-container {
-    display: block;
-    min-height: 100vh;
-  }
-
-  .login-brand-side {
-    display: none;
-  }
-
-  .login-form-side {
-    width: 100%;
-    min-height: 100vh;
-    padding: 25px 18px;
-    background:
-      radial-gradient(
-        circle at 100% 0%,
-        rgba(16, 180, 220, 0.10),
-        transparent 30%
-      ),
-      #f5f9fc;
-  }
-
-  .login-inner-content {
-    max-width: 520px;
-    padding: 38px 30px;
-    border-radius: 22px;
-    min-height: 0;            /* en móvil la tarjeta se ajusta al contenido */
-  }
-}
-
-@media (max-width: 480px) {
-
-  .login-form-side {
-    padding: 15px;
-  }
-
-  .login-inner-content {
-    padding: 30px 22px;
-    border-radius: 18px;
-  }
-
-  .brand-logo h1 {
-    color: #0b2a55;
-    font-size: 30px;
-    font-weight: 750;
-    letter-spacing: -1px;
-  }
-
-  .brand-logo h1 span {
-    color: #087fe8;
-  }
-
-  .brand-logo i {
-    width: 47px;
-    height: 47px;
-    font-size: 24px;
-  }
-
-  .welcome-title {
-  color: var(--color-primary-dark);
-  font-size: 10px;  
-  line-height: 1.2;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-  .welcome-subtitle {
-    font-size: 10px;
-  }
-
-  .login-options {
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .forgot-password {
-    text-align: right;
-  }
-
-  /* En móvil los campos del registro se apilan */
-  .form-row {
-    flex-direction: column;
-    gap: 0;
-  }
-}
-
-/* ===== Toggle Login / Registrar ===== */
+/* Toggle Login / Registrar */
 .auth-toggle {
   display: flex;
   background: var(--color-bg);
@@ -793,7 +568,7 @@
   box-shadow: 0 4px 12px rgba(24, 87, 181, 0.25);
 }
 
-/* ===== Fila de 2 campos lado a lado ===== */
+/* Registro */
 .form-row {
   display: flex;
   gap: 12px;
@@ -801,10 +576,9 @@
 
 .form-row .form-group {
   flex: 1;
-  min-width: 0;               /* evita que un input desborde la columna */
+  min-width: 0;
 }
 
-/* Un poco más compacto en el registro */
 .form-registro .form-group {
   margin-bottom: 10px;
 }
@@ -821,30 +595,46 @@
   margin: 0 0 12px;
 }
 
-/* ===== Mensaje de éxito (tras registrarse) ===== */
-.mensaje-exito {
+.mensaje-exito,
+.mensaje-info {
   display: flex;
-  align-items: center;
   gap: 10px;
+  border-radius: 10px;
+}
+
+.mensaje-exito {
+  align-items: center;
   margin-bottom: 18px;
   padding: 11px 14px;
   background: #e6f7ee;
   color: #1a7f4b;
   border: 1px solid #b6e4cb;
-  border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
 }
-/* ===== Registro: recuadro con borde ===== */
+
+.mensaje-info {
+  align-items: flex-start;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: #e3edfb;
+  color: #1857b7;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mensaje-info i {
+  margin-top: 2px;
+}
+
 .registro-panel {
   padding: 16px 16px 6px;
   margin-bottom: 14px;
   border: 1px solid #d9e6f0;
   border-radius: 16px;
-  background: linear-gradient(180deg, #f6fafd 0%, #ffffff 70%);
+  background: linear-gradient(180deg, #f6fafd 0%, #fff 70%);
 }
 
-/* Encabezado: ícono + textos, alineado a la izquierda */
 .registro-header {
   display: flex;
   align-items: center;
@@ -859,12 +649,7 @@
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   border-radius: 12px;
-  background: linear-gradient(145deg, #0ca9df, #1178c5);
-  color: #ffffff;
   font-size: 19px;
   box-shadow: 0 6px 14px rgba(12, 150, 210, 0.22);
 }
@@ -892,7 +677,6 @@
   line-height: 1.3;
 }
 
-/* Campos un poco más compactos para que quepan dentro del recuadro */
 .form-registro .form-group input {
   height: 52px;
   font-size: 15px;
@@ -915,19 +699,36 @@
 .login-inner-content .form-registro {
   margin-bottom: 14px;
 }
-.mensaje-info {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 14px;
-  background: #e3edfb;
-  color: #1857b7;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.4;
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .login-brand-side { width: 45%; padding: 45px 40px; }
+  .login-form-side { width: 55%; padding: 30px; }
+  .feature-row { align-items: flex-start; gap: 20px; }
+  .lungs-visual { width: 160px; height: 160px; }
+  .lungs-icon { font-size: 85px; }
+  .login-inner-content { padding: 40px; }
 }
 
-.mensaje-info i {
-  margin-top: 2px;
+@media (max-width: 800px) {
+  .login-container { display: block; }
+  .login-brand-side { display: none; }
+  .login-form-side {
+    width: 100%;
+    padding: 25px 18px;
+    background: radial-gradient(circle at 100% 0%, rgba(16, 180, 220, 0.1), transparent 30%), #f5f9fc;
+  }
+  .login-inner-content { max-width: 520px; padding: 38px 30px; border-radius: 22px; min-height: 0; }
+}
+
+@media (max-width: 480px) {
+  .login-form-side { padding: 15px; }
+  .login-inner-content { padding: 30px 22px; border-radius: 18px; }
+  .brand-logo h1 { color: #0b2a55; font-size: 30px; font-weight: 750; }
+  .brand-logo h1 span { color: #087fe8; }
+  .brand-logo i { width: 47px; height: 47px; font-size: 24px; }
+  .welcome-title, .welcome-subtitle { font-size: 10px; }
+  .login-options { align-items: flex-start; gap: 10px; }
+  .forgot-password { text-align: right; }
+  .form-row { flex-direction: column; gap: 0; }
 }

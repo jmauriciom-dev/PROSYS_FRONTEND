@@ -250,16 +250,30 @@
                     [class.enfoque-activo]="modoEnfoqueGrafo()"
                   >
                     <div class="grafo-caja">
-                      <app-grafo-bayesiano
-                        [detalle]="detEstructura"
-                        [nodoSeleccionado]="nodoSeleccionadoId()"
-                        [simulacion]="simulacionParaGrafo()"
-                        [modoEnfoque]="modoEnfoqueGrafo()"
-                        [inspectorAbierto]="inspectorAbierto()"
-                        [navegadorOculto]="navegadorOculto()"
-                        (seleccionarNodo)="seleccionarNodo($event)"
-                        (alternarEnfoque)="alternarModoEnfoqueGrafo()"
-                      />
+                      @defer (when tabActiva() === 'estructura') {
+                        <app-grafo-bayesiano
+                          [detalle]="detEstructura"
+                          [nodoSeleccionado]="nodoSeleccionadoId()"
+                          [simulacion]="simulacionParaGrafo()"
+                          [modoEnfoque]="modoEnfoqueGrafo()"
+                          [inspectorAbierto]="inspectorAbierto()"
+                          [navegadorOculto]="navegadorOculto()"
+                          (seleccionarNodo)="seleccionarNodo($event)"
+                          (alternarEnfoque)="alternarModoEnfoqueGrafo()"
+                        />
+                      } @placeholder {
+                        <div class="defer-placeholder defer-placeholder-grafo" aria-hidden="true">
+                          Preparando visualización de la red bayesiana…
+                        </div>
+                      } @loading (after 100ms; minimum 200ms) {
+                        <div class="defer-placeholder defer-placeholder-grafo" role="status">
+                          Cargando visualización de la red…
+                        </div>
+                      } @error {
+                        <div class="caja-error" role="alert">
+                          <span>No se pudo cargar la visualización de la red bayesiana.</span>
+                        </div>
+                      }
                     </div>
 
                     @if (inspectorAbierto()) {
@@ -283,14 +297,24 @@
             @case ('cpds') {
               @if (detalle(); as detEstructura) {
                 <div id="panel-cpds" role="tabpanel" aria-labelledby="tab-cpds" class="tab-panel">
-                  <app-tabla-cpd
-                    [nodos]="detEstructura.nodos"
-                    [nodoSeleccionado]="nodoSeleccionadoId()"
-                    [cpd]="cpdActual()"
-                    [cargando]="cargandoCpd()"
-                    [error]="errorCpd()"
-                    (cambiarNodo)="seleccionarNodo($event)"
-                  />
+                  @defer (when tabActiva() === 'cpds') {
+                    <app-tabla-cpd
+                      [nodos]="detEstructura.nodos"
+                      [nodoSeleccionado]="nodoSeleccionadoId()"
+                      [cpd]="cpdActual()"
+                      [cargando]="cargandoCpd()"
+                      [error]="errorCpd()"
+                      (cambiarNodo)="seleccionarNodo($event)"
+                    />
+                  } @placeholder {
+                    <div class="defer-placeholder" aria-hidden="true">Preparando tablas de probabilidad…</div>
+                  } @loading (after 100ms; minimum 200ms) {
+                    <div class="defer-placeholder" role="status">Cargando tablas de probabilidad…</div>
+                  } @error {
+                    <div class="caja-error" role="alert">
+                      <span>No se pudo cargar las tablas de probabilidad.</span>
+                    </div>
+                  }
                 </div>
               }
             }
@@ -298,25 +322,35 @@
             @case ('simulador') {
               @if (detalle(); as detEstructura) {
                 <div id="panel-simulador" role="tabpanel" aria-labelledby="tab-simulador" class="tab-panel">
-                  @if (detCat.tipo_categoria === 'clinico') {
-                    <app-simulador-modelo
-                      [detalle]="detEstructura"
-                      [cargando]="simulando()"
-                      [simulacion]="simulacion()"
-                      [error]="errorSimulacion()"
-                      (ejecutar)="ejecutarSimulacion($event)"
-                      (limpiar)="limpiarSimulacion()"
-                      (irAlGrafo)="irAlGrafoDesdeSimulador()"
-                    />
-                  } @else {
-                    <app-simulador-no-clinico
-                      [detalle]="detCat"
-                      [simulando]="simulando()"
-                      [simulacion]="simulacionCatalogo()"
-                      [error]="errorSimulacion()"
-                      (simular)="ejecutarSimulacion($event)"
-                      (verEnGrafo)="irAlGrafoDesdeSimulador()"
-                    />
+                  @defer (when tabActiva() === 'simulador') {
+                    @if (detCat.tipo_categoria === 'clinico') {
+                      <app-simulador-modelo
+                        [detalle]="detEstructura"
+                        [cargando]="simulando()"
+                        [simulacion]="simulacion()"
+                        [error]="errorSimulacion()"
+                        (ejecutar)="ejecutarSimulacion($event)"
+                        (limpiar)="limpiarSimulacion()"
+                        (irAlGrafo)="irAlGrafoDesdeSimulador()"
+                      />
+                    } @else {
+                      <app-simulador-no-clinico
+                        [detalle]="detCat"
+                        [simulando]="simulando()"
+                        [simulacion]="simulacionCatalogo()"
+                        [error]="errorSimulacion()"
+                        (simular)="ejecutarSimulacion($event)"
+                        (verEnGrafo)="irAlGrafoDesdeSimulador()"
+                      />
+                    }
+                  } @placeholder {
+                    <div class="defer-placeholder" aria-hidden="true">Preparando simulador…</div>
+                  } @loading (after 100ms; minimum 200ms) {
+                    <div class="defer-placeholder" role="status">Cargando simulador…</div>
+                  } @error {
+                    <div class="caja-error" role="alert">
+                      <span>No se pudo cargar el simulador.</span>
+                    </div>
                   }
                 </div>
               }
@@ -357,7 +391,7 @@
                       <h3>Estructura conceptual propuesta (sin entrenar)</h3>
                       @if (aristasConceptuales().length > 0) {
                         <ul class="aristas-conceptuales">
-                          @for (arista of aristasConceptuales(); track $index) {
+                          @for (arista of aristasConceptuales(); track arista.origen + '->' + arista.destino) {
                             <li>
                               <code>{{ arista.origen }}</code>
                               <span aria-hidden="true">→</span>
@@ -380,10 +414,20 @@
                     }
                   </section>
                 } @else if (detalle(); as detEstructura) {
-                  <app-ficha-modelo
-                    [detalle]="detEstructura"
-                    [detalleCatalogo]="detCat"
-                  />
+                  @defer (when tabActiva() === 'ficha') {
+                    <app-ficha-modelo
+                      [detalle]="detEstructura"
+                      [detalleCatalogo]="detCat"
+                    />
+                  } @placeholder {
+                    <div class="defer-placeholder" aria-hidden="true">Preparando información técnica…</div>
+                  } @loading (after 100ms; minimum 200ms) {
+                    <div class="defer-placeholder" role="status">Cargando información técnica…</div>
+                  } @error {
+                    <div class="caja-error" role="alert">
+                      <span>No se pudo cargar la información técnica del modelo.</span>
+                    </div>
+                  }
                 }
               </div>
             }

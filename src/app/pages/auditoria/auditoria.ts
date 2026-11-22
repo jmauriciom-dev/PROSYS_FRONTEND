@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService, RegistroAuditoria } from '../../core/admin.service';
 
@@ -8,9 +9,11 @@ import { AdminService, RegistroAuditoria } from '../../core/admin.service';
   imports: [],
   templateUrl: './auditoria.html',
   styleUrl: './auditoria.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Auditoria {
   private admin = inject(AdminService);
+  private destroyRef = inject(DestroyRef);
 
   registros = signal<RegistroAuditoria[]>([]);
   busqueda = signal('');
@@ -29,7 +32,7 @@ export class Auditoria {
   });
 
   constructor() {
-    this.admin.listarAuditoria().subscribe({
+    this.admin.listarAuditoria().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (l) => {
         this.registros.set(l);
         this.cargando.set(false);

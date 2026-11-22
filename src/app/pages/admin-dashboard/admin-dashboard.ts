@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService, RegistroAuditoria, UsuarioAdmin } from '../../core/admin.service';
@@ -9,9 +10,11 @@ import { AdminService, RegistroAuditoria, UsuarioAdmin } from '../../core/admin.
   imports: [RouterLink],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboard {
   private admin = inject(AdminService);
+  private destroyRef = inject(DestroyRef);
 
   usuarios = signal<UsuarioAdmin[]>([]);
   cargando = signal(true);
@@ -58,7 +61,7 @@ export class AdminDashboard {
   );
 
   constructor() {
-    this.admin.listarUsuarios().subscribe({
+    this.admin.listarUsuarios().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (l) => {
         this.usuarios.set(l);
         this.cargando.set(false);
@@ -75,7 +78,7 @@ export class AdminDashboard {
       },
     });
 
-    this.admin.listarAuditoria(5).subscribe({
+    this.admin.listarAuditoria(5).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (l) => this.actividad.set(l),
       error: () => this.errorActividad.set('No se pudo cargar la actividad'),
     });

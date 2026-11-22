@@ -1,6 +1,7 @@
 import { Router } from '@angular/router';
 import { AuthService, Cuenta } from '../../../core/auth.service';
-import { Component, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
@@ -8,11 +9,13 @@ import { HttpErrorResponse } from '@angular/common/http';
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
   private auth = inject(AuthService);
   private router = inject(Router);
   private el = inject(ElementRef);
+  private destroyRef = inject(DestroyRef);
 
   readonly mobileMenuOpen = input<boolean>(false);
   readonly toggleMobileMenu = output<HTMLButtonElement>();
@@ -29,7 +32,7 @@ export class Header {
   passEnviando = signal(false);
 
   constructor() {
-    this.auth.miCuenta().subscribe({
+    this.auth.miCuenta().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (c) => this.cuenta.set(c),
       error: () => this.cuenta.set(null),
     });

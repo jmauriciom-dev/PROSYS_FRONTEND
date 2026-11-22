@@ -1,0 +1,97 @@
+import { Routes } from '@angular/router';
+import { adminGuard } from '../core/admin.guard';
+import { MainLayoutComponent } from './main-layout/main-layout';
+
+export const PROTECTED_ROUTES: Routes = [
+  {
+    path: '',
+    component: MainLayoutComponent,
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('../pages/dashboard/dashboard').then((modulo) => modulo.Dashboard),
+      },
+      {
+        path: 'catalogo-cie10',
+        loadComponent: () =>
+          import('../pages/catalogo-cie10/catalogo-cie10').then(
+            (modulo) => modulo.CatalogoCie10,
+          ),
+      },
+      {
+        path: 'consulta',
+        loadComponent: () =>
+          import('../pages/registro-consulta/registro-consulta').then(
+            (modulo) => modulo.RegistroConsulta,
+          ),
+      },
+      {
+        path: 'pacientes',
+        loadComponent: () =>
+          import('../pages/pacientes/pacientes').then((modulo) => modulo.Pacientes),
+      },
+      {
+        path: 'diagnostico',
+        loadComponent: () =>
+          import('../pages/diagnostico/diagnostico').then(
+            (modulo) => modulo.Diagnostico,
+          ),
+      },
+      {
+        path: 'diagnostico/conclusion',
+        loadComponent: () =>
+          import('../pages/diagnostico-conclusion/diagnostico-conclusion').then(
+            (modulo) => modulo.DiagnosticoConclusion,
+          ),
+      },
+      {
+        path: 'historial',
+        loadComponent: () =>
+          import('../pages/historial/historial').then((modulo) => modulo.Historial),
+      },
+      {
+        path: 'configuracion',
+        loadComponent: () =>
+          import('../pages/configuracion/configuracion').then(
+            (modulo) => modulo.Configuracion,
+          ),
+      },
+      {
+        path: 'epidemiologia',
+        loadComponent: () =>
+          import('../pages/epidemiologia/epidemiologia').then(
+            (modulo) => modulo.Epidemiologia,
+          ),
+      },
+      {
+        path: 'usuarios',
+        loadComponent: () =>
+          import('../pages/usuarios/usuarios').then((modulo) => modulo.Usuarios),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'admin',
+        loadComponent: () =>
+          import('../pages/admin-dashboard/admin-dashboard').then(
+            (modulo) => modulo.AdminDashboard,
+          ),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'auditoria',
+        loadComponent: () =>
+          import('../pages/auditoria/auditoria').then((modulo) => modulo.Auditoria),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'admin/modelos-probabilisticos',
+        loadComponent: () =>
+          import('../pages/admin-modelos/admin-modelos').then(
+            (modulo) => modulo.AdminModelos,
+          ),
+        canActivate: [adminGuard],
+      },
+    ],
+  },
+];

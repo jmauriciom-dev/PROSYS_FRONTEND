@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { routes } from '../../app.routes';
+import { PROTECTED_ROUTES } from '../../layout/protected.routes';
 import { API_CONFIG } from '../../core/config/api';
 import {
   ModeloEpidemiologicoResumen,
@@ -129,12 +130,14 @@ describe('Módulo independiente de Epidemiología SUSALUD (/epidemiologia)', () 
   });
 
   it('01. ruta /epidemiologia existe protegida solo por authGuard y separada de consulta', () => {
-    const layoutRoute = routes.find((r) =>
+    const protectedAreaRoute = routes.find((r) => typeof r.loadChildren === 'function');
+    const layoutRoute = PROTECTED_ROUTES.find((r) =>
       r.children?.some((c) => c.path === 'epidemiologia'),
     );
     const epiRoute = layoutRoute?.children?.find((c) => c.path === 'epidemiologia');
+    expect(protectedAreaRoute?.canActivate?.length).toBeGreaterThan(0);
     expect(epiRoute).toBeDefined();
-    expect(layoutRoute?.canActivate?.length).toBeGreaterThan(0);
+    expect(typeof epiRoute?.loadComponent).toBe('function');
     expect(epiRoute?.canActivate).toBeUndefined();
   });
 

@@ -132,7 +132,7 @@
         <div class="bloque-variables">
           <span class="subtitulo-bloque">Variables utilizadas</span>
           <div class="chips-vars">
-            @for (v of card.variables_utilizadas; track $index) {
+            @for (v of card.variables_utilizadas; track v.split('=')[0]) {
               <code>{{ v }}</code>
             }
           </div>

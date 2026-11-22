@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 type Grupo = 'Infecciosas' | 'Crónicas' | 'Críticas' | 'Otras';
 type EstadoModelo = 'integrado' | 'preparacion';
@@ -42,6 +42,7 @@ function normalizar(valor: string): string {
   selector: 'app-catalogo-cie10',
   templateUrl: './catalogo-cie10.html',
   styleUrl: './catalogo-cie10.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogoCie10 {
   protected readonly grupos: readonly ('Todas' | Grupo)[] = ['Todas', 'Infecciosas', 'Crónicas', 'Críticas', 'Otras'];
