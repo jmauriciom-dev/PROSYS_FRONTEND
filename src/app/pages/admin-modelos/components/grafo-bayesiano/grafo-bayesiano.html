@@ -1,0 +1,118 @@
+<div class="grafo-wrapper">
+  <div class="grafo-toolbar">
+    <div class="toolbar-grupo" role="group" aria-label="Tipo de disposición del grafo">
+      <button
+        type="button"
+        class="tool-btn"
+        [class.activo]="layoutActual() === 'breadthfirst'"
+        (click)="cambiarLayout('breadthfirst')"
+      >
+        Jerárquico
+      </button>
+      <button
+        type="button"
+        class="tool-btn"
+        [class.activo]="layoutActual() === 'cose'"
+        (click)="cambiarLayout('cose')"
+      >
+        Fuerzas
+      </button>
+      <button
+        type="button"
+        class="tool-btn"
+        [class.activo]="layoutActual() === 'circle'"
+        (click)="cambiarLayout('circle')"
+      >
+        Circular
+      </button>
+    </div>
+
+    <div class="toolbar-grupo" role="group" aria-label="Controles de cámara del grafo">
+      <button type="button" class="tool-btn" (click)="zoomIn()" title="Acercar">Zoom +</button>
+      <button type="button" class="tool-btn" (click)="zoomOut()" title="Alejar">Zoom -</button>
+      <button type="button" class="tool-btn" (click)="centrar()">Centrar</button>
+      <button type="button" class="tool-btn" (click)="ajustar()">Ajustar</button>
+      <button type="button" class="tool-btn" (click)="reiniciarVista()">Reiniciar vista</button>
+    </div>
+  </div>
+
+  <div class="grafo-leyenda" aria-label="Leyenda de categorías y evidencias">
+    <span class="leyenda-item"><span class="punto p-obj"></span> [OBJ] Objetivo</span>
+    <span class="leyenda-item"><span class="punto p-dem"></span> [DEM] Demográfica</span>
+    <span class="leyenda-item"><span class="punto p-sin"></span> [SIN] Síntoma</span>
+    <span class="leyenda-item"><span class="punto p-sig"></span> [SIG] Signo vital</span>
+    <span class="leyenda-item"><span class="punto p-ant"></span> [ANT] Antecedente</span>
+    @if (simulacion()) {
+      <span class="leyenda-sep">|</span>
+      <span class="leyenda-item"><span class="borde-sim b-ok"></span> Evidencia usada</span>
+      <span class="leyenda-item"><span class="borde-sim b-desc"></span> Descartada</span>
+      <span class="leyenda-item"><span class="borde-sim b-sin"></span> Sin evidencia</span>
+    }
+  </div>
+
+  <div
+    #cyContainer
+    class="cy-canvas"
+    role="region"
+    [attr.aria-label]="'Grafo bayesiano interactivo de ' + detalle().nombre_legible"
+  ></div>
+
+  <p class="nota-probabilistica">
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    {{ detalle().nota_probabilistica }}
+  </p>
+
+  <div class="accesible-panel">
+    <div class="accesible-header">
+      <h4>Listado textual alternativo (nodos y aristas reales)</h4>
+      <button
+        type="button"
+        class="btn-toggle-lista"
+        (click)="mostrarListaAccesible.set(!mostrarListaAccesible())"
+      >
+        {{ mostrarListaAccesible() ? 'Ocultar lista' : 'Mostrar lista' }}
+      </button>
+    </div>
+
+    @if (mostrarListaAccesible()) {
+      <div class="accesible-grid">
+        <div>
+          <h5>Nodos ({{ detalle().nodos.length }})</h5>
+          <ul class="lista-nodos">
+            @for (nodo of detalle().nodos; track nodo.id) {
+              <li>
+                <button
+                  type="button"
+                  class="nodo-link"
+                  [class.seleccionado]="nodo.id === nodoSeleccionado()"
+                  (click)="elegirDesdeLista(nodo)"
+                >
+                  <strong>{{ nodo.nombre_legible }}</strong>
+                  <code>{{ nodo.id }}</code>
+                  <span class="cat-tag">{{ nodo.etiqueta_categoria }}</span>
+                  @if (simulacion()) {
+                    <span class="sim-tag">{{ etiquetaEstadoSimulacion(nodo.id) }}</span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h5>Aristas dirigidas ({{ detalle().aristas.length }})</h5>
+          <ul class="lista-aristas">
+            @for (arista of detalle().aristas; track arista.id) {
+              <li>
+                <span>{{ arista.origen_legible }}</span>
+                <span aria-hidden="true">→</span>
+                <span>{{ arista.destino_legible }}</span>
+                <code>({{ arista.origen }} → {{ arista.destino }})</code>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+  </div>
+</div>

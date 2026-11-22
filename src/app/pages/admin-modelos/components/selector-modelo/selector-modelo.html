@@ -1,0 +1,47 @@
+<section class="selector-grid" aria-label="Selector de modelos probabilísticos">
+  @for (modelo of modelos(); track modelo.clave) {
+    <button
+      type="button"
+      class="modelo-card"
+      [class.activo]="modelo.clave === modeloSeleccionado()"
+      [attr.aria-pressed]="modelo.clave === modeloSeleccionado()"
+      (click)="elegir(modelo.clave)"
+    >
+      <div class="modelo-top">
+        <span class="modelo-nombre">{{ modelo.nombre }}</span>
+        <span class="badge-version">v{{ modelo.version }}</span>
+      </div>
+
+      <div class="modelo-badges">
+        <span class="badge-estado" [class.experimental]="modelo.estado.toLowerCase().includes('experimental')">
+          {{ modelo.estado }}
+        </span>
+        <span class="badge-check" [class.invalido]="!modelo.validado">
+          @if (modelo.validado) {
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i> check_model() OK
+          } @else {
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Revisar
+          }
+        </span>
+      </div>
+
+      <div class="modelo-meta">
+        <span><strong>{{ modelo.nodos }}</strong> variables</span>
+        <span><strong>{{ modelo.aristas }}</strong> aristas</span>
+        <span>Umbral: <strong>{{ (modelo.umbral * 100) | number: '1.0-0' }}%</strong></span>
+      </div>
+
+      <div class="modelo-footer">
+        <span>Casos prueba: {{ modelo.casos_prueba ?? 'N/D' }}</span>
+        <span>ROC-AUC: {{ modelo.roc_auc !== null ? (modelo.roc_auc | number: '1.3-3') : 'N/D' }}</span>
+      </div>
+
+      @if (modelo.advertencias.length > 0) {
+        <div class="modelo-alerta" title="{{ modelo.advertencias[0] }}">
+          <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+          Advertencia de calibración
+        </div>
+      }
+    </button>
+  }
+</section>

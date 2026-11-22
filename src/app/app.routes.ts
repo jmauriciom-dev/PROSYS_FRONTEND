@@ -118,6 +118,16 @@ export const routes: Routes = [
           adminGuard,
         ],
       },
+      {
+        path: 'admin/modelos-probabilisticos',
+        loadComponent: () =>
+          import('./pages/admin-modelos/admin-modelos').then(
+            (m) => m.AdminModelos,
+          ),
+        canActivate: [
+          adminGuard,
+        ],
+      },
     ],
   },
 

@@ -1,0 +1,181 @@
+<div class="explorador-page">
+  <header class="page-header">
+    <div>
+      <div class="titulo-fila">
+        <h1>Modelos probabilísticos</h1>
+        <span class="badge-admin">Solo administrador</span>
+      </div>
+      <p class="subtitulo">Inspecciona estructura, evidencias y probabilidades</p>
+    </div>
+
+    <div class="header-estado">
+      @if (validacion(); as val) {
+        <span class="badge-validacion" [class.error]="!val.todos_validos">
+          @if (val.todos_validos) {
+            <i class="fa-solid fa-shield-check" aria-hidden="true"></i>
+            Integridad {{ modelosValidosCount() }}/{{ val.modelos.length }} válidos
+          } @else {
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            Validación: {{ modelosValidosCount() }}/{{ val.modelos.length }} válidos
+          }
+        </span>
+      }
+      <button
+        type="button"
+        class="btn-revalidar"
+        [disabled]="cargandoValidacion()"
+        (click)="revalidarTodos()"
+      >
+        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+        {{ cargandoValidacion() ? 'Verificando...' : 'Validar check_model()' }}
+      </button>
+    </div>
+  </header>
+
+  <div class="aviso-solo-lectura" role="note">
+    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+    <span>
+      Explorador administrativo de solo lectura. Las relaciones gráficas y simulaciones son experimentales y no crean consultas clínicas ni registros en Supabase.
+    </span>
+  </div>
+
+  @if (errorGeneral()) {
+    <div class="caja-error" role="alert">
+      <p>{{ errorGeneral() }}</p>
+      <button type="button" class="btn-reintentar" (click)="cargarInicio()">Reintentar</button>
+    </div>
+  }
+
+  @if (cargandoListado()) {
+    <div class="caja-carga">Cargando modelos bayesianos reales desde el servidor...</div>
+  } @else if (modelos().length > 0) {
+    <app-selector-modelo
+      [modelos]="modelos()"
+      [modeloSeleccionado]="modeloActualClave()"
+      (seleccionar)="seleccionarModelo($event)"
+    />
+  }
+
+  @if (cargandoDetalle()) {
+    <div class="caja-carga">Cargando nodos, aristas, métricas y validación estructural...</div>
+  } @else if (detalle(); as mod) {
+    <section class="contenido-modelo">
+      <div class="resumen-barra">
+        <div class="resumen-identidad">
+          <h2>{{ mod.nombre_legible }} <span>v{{ mod.version }}</span></h2>
+          <div class="resumen-pills">
+            <span class="pill-estado">{{ mod.estado }}</span>
+            <span class="pill-dato">Umbral: <strong>{{ mod.metricas.umbral_experimental | number: '1.2-2' }}</strong></span>
+            <span class="pill-dato">
+              ROC-AUC:
+              <strong>{{ mod.metricas.roc_auc !== null ? (mod.metricas.roc_auc | number: '1.3-3') : 'N/D' }}</strong>
+            </span>
+            <span class="pill-dato" [title]="mod.archivo_pkl.sha256">
+              SHA-256: <code>{{ mod.archivo_pkl.sha256 | slice: 0:12 }}...</code>
+            </span>
+          </div>
+        </div>
+
+        <nav class="tabs-nav" aria-label="Vistas del explorador de modelos">
+          <button
+            type="button"
+            class="tab-btn"
+            [class.activo]="tabActivo() === 'estructura'"
+            (click)="cambiarTab('estructura')"
+          >
+            Estructura
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.activo]="tabActivo() === 'cpds'"
+            (click)="cambiarTab('cpds')"
+          >
+            Tablas CPD
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.activo]="tabActivo() === 'simulador'"
+            (click)="cambiarTab('simulador')"
+          >
+            Simulador
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.activo]="tabActivo() === 'ficha'"
+            (click)="cambiarTab('ficha')"
+          >
+            Información técnica
+          </button>
+        </nav>
+      </div>
+
+      @if (mod.advertencias.length > 0) {
+        <div class="caja-advertencia" role="note">
+          @for (adv of mod.advertencias; track adv) {
+            <p>
+              <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              {{ adv }}
+            </p>
+          }
+        </div>
+      }
+
+      @switch (tabActivo()) {
+        @case ('estructura') {
+          <div class="estructura-grid">
+            <div class="grafo-caja">
+              <app-grafo-bayesiano
+                [detalle]="mod"
+                [nodoSeleccionado]="nodoSeleccionadoId()"
+                [simulacion]="simulacionActual()"
+                (seleccionarNodo)="seleccionarNodo($event)"
+              />
+            </div>
+
+            <app-inspector-nodo
+              [nodo]="nodoSeleccionado()"
+              [todosNodos]="mod.nodos"
+              [simulacion]="simulacionActual()"
+              (verCpd)="verCpdDeNodo($event)"
+              (seleccionarRelacionado)="seleccionarNodo($event)"
+            />
+          </div>
+        }
+
+        @case ('cpds') {
+          <div class="tab-caja">
+            <app-tabla-cpd
+              [nodos]="mod.nodos"
+              [nodoSeleccionado]="nodoSeleccionadoId()"
+              [cpd]="cpdActual()"
+              [cargando]="cargandoCpd()"
+              [error]="errorCpd()"
+              (cambiarNodo)="cargarCpdNodo($event)"
+            />
+          </div>
+        }
+
+        @case ('simulador') {
+          <div class="tab-caja">
+            <app-simulador-modelo
+              [detalle]="mod"
+              [simulacion]="simulacionActual()"
+              [cargando]="simulando()"
+              [error]="errorSimulacion()"
+              (ejecutar)="ejecutarSimulacion($event)"
+              (limpiar)="limpiarSimulacion()"
+              (irAlGrafo)="irAlGrafoDesdeSimulador()"
+            />
+          </div>
+        }
+
+        @case ('ficha') {
+          <app-ficha-modelo [detalle]="mod" />
+        }
+      }
+    </section>
+  }
+</div>

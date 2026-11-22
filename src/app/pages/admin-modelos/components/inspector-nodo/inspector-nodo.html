@@ -1,0 +1,96 @@
+<aside class="inspector-card" aria-label="Inspector del nodo seleccionado">
+  @if (nodo(); as actual) {
+    <header class="inspector-header">
+      <div>
+        <span class="badge-categoria">{{ actual.etiqueta_categoria }}</span>
+        <h3>{{ actual.nombre_legible }}</h3>
+        <code class="codigo-tecnico">{{ actual.nombre_tecnico }}</code>
+      </div>
+      <span class="rol-pill" [class.objetivo]="actual.es_objetivo">
+        {{ actual.es_objetivo ? 'Variable objetivo' : 'Variable de evidencia' }}
+      </span>
+    </header>
+
+    @if (estadoSimulacion(); as estadoSim) {
+      <div class="sim-banner" [class]="estadoSim.tipo">
+        {{ estadoSim.texto }}
+      </div>
+    }
+
+    <div class="inspector-metricas">
+      <div class="dato-box">
+        <span class="dato-label">Cardinalidad</span>
+        <strong>{{ actual.cardinalidad }}</strong>
+      </div>
+      <div class="dato-box">
+        <span class="dato-label">Dimensiones CPD</span>
+        <strong>{{ actual.dimensiones_cpd }}</strong>
+      </div>
+    </div>
+
+    <div class="bloque">
+      <h4>Estados aceptados por el modelo</h4>
+      <div class="chips-wrap">
+        @for (estado of actual.estados; track estado) {
+          <span class="estado-chip">{{ estado }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="bloque">
+      <h4>Padres ({{ actual.padres.length }})</h4>
+      @if (actual.padres.length > 0) {
+        <div class="chips-wrap">
+          @for (padreId of actual.padres; track padreId) {
+            <button
+              type="button"
+              class="rel-btn"
+              (click)="seleccionarRelacionado.emit(padreId)"
+            >
+              {{ nombreLegible(padreId) }} ({{ padreId }})
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="vacio-texto">Ninguno (nodo raíz en la red)</p>
+      }
+    </div>
+
+    <div class="bloque">
+      <h4>Hijos ({{ actual.hijos.length }})</h4>
+      @if (actual.hijos.length > 0) {
+        <div class="chips-wrap">
+          @for (hijoId of actual.hijos; track hijoId) {
+            <button
+              type="button"
+              class="rel-btn"
+              (click)="seleccionarRelacionado.emit(hijoId)"
+            >
+              {{ nombreLegible(hijoId) }} ({{ hijoId }})
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="vacio-texto">Ninguno (nodo hoja en la red)</p>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="btn-ver-cpd"
+      (click)="verCpd.emit(actual.id)"
+    >
+      <i class="fa-solid fa-table" aria-hidden="true"></i>
+      Ver tabla CPD
+    </button>
+  } @else {
+    <div class="inspector-vacio">
+      <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
+      <h3>Inspector de nodo</h3>
+      <p>
+        Selecciona cualquier nodo en el grafo o en la lista textual para consultar su categoría,
+        estados aceptados, cardinalidad, padres, hijos y tabla CPD.
+      </p>
+    </div>
+  }
+</aside>
