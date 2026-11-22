@@ -4,7 +4,8 @@
       type="button"
       class="modelo-card"
       [class.activo]="modelo.clave === modeloSeleccionado()"
-      [attr.aria-pressed]="modelo.clave === modeloSeleccionado()"
+      [attr.data-clave]="modelo.clave"
+      [attr.data-categoria]="modelo.tipo_categoria"
       (click)="elegir(modelo.clave)"
     >
       <div class="modelo-top">
@@ -13,33 +14,51 @@
       </div>
 
       <div class="modelo-badges">
-        <span class="badge-estado" [class.experimental]="modelo.estado.toLowerCase().includes('experimental')">
+        <span class="badge-categoria" [attr.data-tipo]="modelo.tipo_categoria">
+          {{ modelo.etiqueta_categoria }}
+        </span>
+        <span class="badge-estado" [class.experimental]="modelo.estado !== 'operativo'">
           {{ modelo.estado }}
         </span>
-        <span class="badge-check" [class.invalido]="!modelo.validado">
-          @if (modelo.validado) {
-            <i class="fa-solid fa-circle-check" aria-hidden="true"></i> check_model() OK
-          } @else {
-            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Revisar
-          }
-        </span>
+        @if (!modelo.tiene_pkl) {
+          <span class="badge-sin-pkl">Sin PKL</span>
+        } @else if (modelo.validado) {
+          <span class="badge-check">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            Validado
+          </span>
+        } @else {
+          <span class="badge-check invalido">Revisar</span>
+        }
       </div>
 
       <div class="modelo-meta">
         <span><strong>{{ modelo.nodos }}</strong> variables</span>
         <span><strong>{{ modelo.aristas }}</strong> aristas</span>
-        <span>Umbral: <strong>{{ (modelo.umbral * 100) | number: '1.0-0' }}%</strong></span>
+        <span>
+          ROC-AUC:
+          <strong>{{ modelo.roc_auc !== null ? (modelo.roc_auc | number: '1.3-3') : 'N/D' }}</strong>
+        </span>
       </div>
 
       <div class="modelo-footer">
-        <span>Casos prueba: {{ modelo.casos_prueba ?? 'N/D' }}</span>
-        <span>ROC-AUC: {{ modelo.roc_auc !== null ? (modelo.roc_auc | number: '1.3-3') : 'N/D' }}</span>
+        <span>
+          PR-AUC:
+          <strong>{{ modelo.pr_auc !== null ? (modelo.pr_auc | number: '1.4-4') : 'N/D' }}</strong>
+        </span>
+        <span>
+          @if (modelo.sha256_pkl) {
+            SHA: <code>{{ modelo.sha256_pkl.slice(0, 10) }}...</code>
+          } @else {
+            Sin archivo PKL
+          }
+        </span>
       </div>
 
       @if (modelo.advertencias.length > 0) {
-        <div class="modelo-alerta" title="{{ modelo.advertencias[0] }}">
-          <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-          Advertencia de calibración
+        <div class="modelo-alerta" role="note">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <span>{{ modelo.advertencias[0] }}</span>
         </div>
       }
     </button>

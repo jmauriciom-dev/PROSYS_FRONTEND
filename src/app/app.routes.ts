@@ -102,6 +102,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/configuracion/configuracion').then((modulo) => modulo.Configuracion),
       },
       {
+        path: 'epidemiologia',
+        loadComponent: () =>
+          import('./pages/epidemiologia/epidemiologia').then(
+            (modulo) => modulo.Epidemiologia,
+          ),
+      },
+      {
         path: 'usuarios',
         component: Usuarios,
         canActivate: [

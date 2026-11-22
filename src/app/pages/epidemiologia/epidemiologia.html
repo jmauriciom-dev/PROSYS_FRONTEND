@@ -1,0 +1,152 @@
+<div class="epi-page">
+  <header class="epi-header">
+    <div>
+      <div class="epi-titulo-fila">
+        <h1>Análisis epidemiológico poblacional</h1>
+        <span class="badge-epi">EPIDEMIOLOGICO_EXPERIMENTAL</span>
+      </div>
+      <p class="epi-subtitulo">
+        Estimación basada en perfiles demográficos y temporales de atenciones SUSALUD TEDEF 2025 (septiembre–diciembre).
+      </p>
+    </div>
+  </header>
+
+  <section class="avisos-permanentes" role="note" aria-label="Advertencias metodológicas obligatorias">
+    <p><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Estos modelos utilizan únicamente edad, sexo y mes de prestación.</p>
+    <p><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Los resultados representan asociaciones epidemiológicas del conjunto SUSALUD analizado.</p>
+    <p><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> No constituyen diagnóstico ni reemplazan la evaluación profesional.</p>
+  </section>
+
+  <section class="epi-form-card" aria-label="Perfil demográfico y temporal">
+    <h2>Parámetros epidemiológicos</h2>
+    <p class="form-nota">No ingrese nombres, DNI ni datos de pacientes. Módulos separados de consulta e historial clínico.</p>
+
+    <form class="epi-form-grid" [formGroup]="formulario" (ngSubmit)="calcularAsociacion()">
+      <div class="campo">
+        <label for="epi-grupo-edad">Grupo de edad</label>
+        <select id="epi-grupo-edad" formControlName="grupo_edad">
+          <option value="">Sin especificar</option>
+          @for (edad of gruposEdad; track edad) {
+            <option [value]="edad">{{ edad }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="epi-sexo">Sexo</label>
+        <select id="epi-sexo" formControlName="sexo">
+          <option value="">Sin especificar</option>
+          @for (op of opcionesSexo; track op.valor) {
+            <option [value]="op.valor">{{ op.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="epi-mes">Mes de prestación</label>
+        <select id="epi-mes" formControlName="mes">
+          <option value="">Sin especificar</option>
+          @for (m of meses; track m.valor) {
+            <option [value]="m.valor">{{ m.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="acciones-form">
+        <button type="submit" class="btn-calcular" [disabled]="calculando()">
+          <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+          {{ calculando() ? 'Calculando...' : 'Calcular asociación epidemiológica' }}
+        </button>
+        <button type="button" class="btn-limpiar" [disabled]="calculando()" (click)="limpiarResultado()">
+          Limpiar
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (error()) {
+    <div class="epi-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargandoModelos() && tarjetas().length === 0) {
+    <div class="epi-carga">Cargando modelos epidemiológicos SUSALUD...</div>
+  }
+
+  <section class="tarjetas-grid" aria-label="Modelos epidemiológicos aprobados">
+    @for (card of tarjetas(); track card.modelo_id) {
+      <article class="epi-card" [attr.data-modelo]="card.modelo_id">
+        <header class="epi-card-top">
+          <div>
+            <span class="tipo-tag">{{ card.tipo_modelo }}</span>
+            <h3>{{ card.nombre }}</h3>
+          </div>
+          <span class="estado-pill">{{ card.estado }}</span>
+        </header>
+
+        <div class="metricas-principales">
+          <div class="kpi-box">
+            <span>Probabilidad estimada</span>
+            @if (card.tieneCalculo && card.probabilidad_porcentaje !== null) {
+              <strong>{{ card.probabilidad_porcentaje | number: '1.3-3' }}%</strong>
+              <small>({{ card.probabilidad | number: '1.6-6' }})</small>
+            } @else {
+              <strong>Pendiente cálculo</strong>
+              <small>Ejecute el perfil superior</small>
+            }
+          </div>
+          <div class="kpi-box">
+            <span>Prevalencia referencia</span>
+            <strong>{{ (card.prevalencia_referencia * 100) | number: '1.3-3' }}%</strong>
+            <small>({{ card.prevalencia_referencia | number: '1.6-6' }})</small>
+          </div>
+          <div class="kpi-box">
+            <span>Ratio / prevalencia</span>
+            @if (card.ratio_sobre_prevalencia !== null) {
+              <strong>{{ card.ratio_sobre_prevalencia | number: '1.2-2' }}x</strong>
+            } @else {
+              <strong>—</strong>
+            }
+          </div>
+        </div>
+
+        @if (card.modelo_id === 'cancer_pulmon') {
+          <div class="umbral-aviso neutro" role="note">
+            Umbral operativo: <strong>PENDIENTE_REVISION</strong> (sin clasificación binaria positiva/negativa).
+          </div>
+        } @else if (card.tieneCalculo && card.etiqueta_umbral) {
+          <div
+            class="umbral-aviso"
+            [class.supera]="card.supera_umbral_experimental === true"
+            role="note"
+          >
+            {{ card.etiqueta_umbral }} (umbral experimental: {{ card.umbral_operativo | number: '1.4-4' }})
+          </div>
+        }
+
+        <dl class="metricas-evaluacion">
+          <div><dt>ROC-AUC</dt><dd>{{ card.roc_auc !== null ? (card.roc_auc | number: '1.4-4') : 'N/D' }}</dd></div>
+          <div><dt>PR-AUC</dt><dd>{{ card.pr_auc !== null ? (card.pr_auc | number: '1.5-5') : 'N/D' }}</dd></div>
+          <div><dt>Brier score</dt><dd>{{ card.brier_score !== null ? (card.brier_score | number: '1.6-6') : 'N/D' }}</dd></div>
+        </dl>
+
+        <div class="bloque-variables">
+          <span class="subtitulo-bloque">Variables utilizadas</span>
+          <div class="chips-vars">
+            @for (v of card.variables_utilizadas; track $index) {
+              <code>{{ v }}</code>
+            }
+          </div>
+        </div>
+
+        <details class="bloque-limitaciones">
+          <summary>Limitaciones ({{ card.limitaciones.length }})</summary>
+          <ul>
+            @for (lim of card.limitaciones; track lim) {
+              <li>{{ lim }}</li>
+            }
+          </ul>
+        </details>
+      </article>
+    }
+  </section>
+</div>

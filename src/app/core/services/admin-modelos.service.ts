@@ -3,12 +3,16 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_CONFIG } from '../config/api';
 import {
+  DetalleCatalogoModeloAdmin,
   DetalleEstructuraModeloAdmin,
   RespuestaSimulacionAdmin,
+  RespuestaSimulacionCatalogoAdmin,
   RespuestaValidacionModelosAdmin,
+  ResumenCatalogoModeloAdmin,
   ResumenModeloAdmin,
   SolicitudSimulacionAdmin,
   TablaCpdAdmin,
+  TipoModeloCatalogoAdmin,
 } from '../models/admin-modelos';
 
 @Injectable({
@@ -45,6 +49,42 @@ export class AdminModelosService {
     const payload: SolicitudSimulacionAdmin = { evidencias };
     return this.http.post<RespuestaSimulacionAdmin>(
       `${this.baseUrl}/${encodeURIComponent(enfermedad)}/simular`,
+      payload,
+    );
+  }
+
+  listarCatalogo(tipo?: TipoModeloCatalogoAdmin): Observable<ResumenCatalogoModeloAdmin[]> {
+    const query = tipo ? `?tipo=${encodeURIComponent(tipo)}` : '';
+    return this.http.get<ResumenCatalogoModeloAdmin[]>(`${this.baseUrl}/catalogo${query}`);
+  }
+
+  obtenerDetalleCatalogo(
+    tipo: TipoModeloCatalogoAdmin,
+    modelo: string,
+  ): Observable<DetalleCatalogoModeloAdmin> {
+    return this.http.get<DetalleCatalogoModeloAdmin>(
+      `${this.baseUrl}/catalogo/${encodeURIComponent(tipo)}/${encodeURIComponent(modelo)}`,
+    );
+  }
+
+  obtenerCpdCatalogo(
+    tipo: TipoModeloCatalogoAdmin,
+    modelo: string,
+    nodo: string,
+  ): Observable<TablaCpdAdmin> {
+    return this.http.get<TablaCpdAdmin>(
+      `${this.baseUrl}/catalogo/${encodeURIComponent(tipo)}/${encodeURIComponent(modelo)}/cpds/${encodeURIComponent(nodo)}`,
+    );
+  }
+
+  simularCatalogo(
+    tipo: TipoModeloCatalogoAdmin,
+    modelo: string,
+    evidencias: Record<string, string>,
+  ): Observable<RespuestaSimulacionCatalogoAdmin> {
+    const payload: SolicitudSimulacionAdmin = { evidencias };
+    return this.http.post<RespuestaSimulacionCatalogoAdmin>(
+      `${this.baseUrl}/catalogo/${encodeURIComponent(tipo)}/${encodeURIComponent(modelo)}/simular`,
       payload,
     );
   }
