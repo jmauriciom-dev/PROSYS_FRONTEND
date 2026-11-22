@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService, EstadoUsuario, UsuarioAdmin } from '../../core/admin.service';
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
 
 type Filtro = EstadoUsuario | 'todos';
 
@@ -10,6 +10,7 @@ type Filtro = EstadoUsuario | 'todos';
   imports: [],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Usuarios {
   private admin = inject(AdminService);

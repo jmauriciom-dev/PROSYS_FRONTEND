@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { PacienteForm } from './paciente-form/paciente-form';
 import {
   ESTADOS, EstadoPaciente, NuevoPaciente, Paciente, PacientesService, TEXTO_ESTADO,
@@ -15,6 +15,7 @@ function normalizar(texto: string): string {
   imports: [PacienteForm],
   templateUrl: './pacientes.html',
   styleUrl: './pacientes.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'clicFuera($event)', '(document:keydown.escape)': 'panelFiltros.set(false)' },
 })
 export class Pacientes {

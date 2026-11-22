@@ -387,7 +387,8 @@
 }
 
 .caja-carga,
-.caja-error {
+.caja-error,
+.defer-placeholder {
   padding: 24px;
   text-align: center;
   background: var(--color-white);
@@ -395,6 +396,18 @@
   border-radius: 10px;
   color: #4f647a;
   font-size: 14px;
+}
+
+.defer-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  background: #f8fbfe;
+}
+
+.defer-placeholder-grafo {
+  min-height: 520px;
 }
 
 .caja-error {

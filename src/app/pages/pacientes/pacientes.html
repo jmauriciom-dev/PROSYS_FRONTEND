@@ -114,7 +114,15 @@
             <td><span class="estado" [attr.data-estado]="p.estado">{{ textoEstado(p.estado) }}</span></td>
             <td class="col-foto">
               @if (p.foto) {
-                <img class="avatar" [src]="p.foto" [alt]="'Foto de ' + p.nombres + ' ' + p.apellidos" />
+                <img
+                  class="avatar"
+                  [src]="p.foto"
+                  [alt]="'Foto de ' + p.nombres + ' ' + p.apellidos"
+                  width="38"
+                  height="38"
+                  loading="lazy"
+                  decoding="async"
+                />
               } @else {
                 <span class="avatar iniciales" aria-hidden="true">{{ iniciales(p) }}</span>
               }

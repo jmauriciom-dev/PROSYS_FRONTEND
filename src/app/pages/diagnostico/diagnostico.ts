@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   inject,
 } from '@angular/core';
@@ -32,6 +33,7 @@ interface EvidenciaVisible {
   imports: [],
   templateUrl: './diagnostico.html',
   styleUrl: './diagnostico.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Diagnostico {
   private readonly router = inject(

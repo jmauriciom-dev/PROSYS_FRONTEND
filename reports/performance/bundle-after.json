@@ -1,0 +1,498 @@
+{
+  "measuredAt": "2026-11-22T21:47:15.921Z",
+  "buildTimeSeconds": 5.476,
+  "initialTotalBytes": 392077,
+  "initialTotalKB": 382.89,
+  "initialCliTotalKB": 390.95,
+  "initialEstimatedTransferKB": 101.71,
+  "budgetWarnings": [
+    "src/app/pages/login/login.css exceeded maximum budget (10.00 kB) by 921 bytes (10.92 kB)",
+    "src/app/pages/diagnostico/diagnostico.css exceeded maximum budget (10.00 kB) by 4.39 kB (14.39 kB)"
+  ],
+  "initialChunks": [
+    {
+      "file": "main-FPBDVPK7.js",
+      "bytes": 211353,
+      "kb": 206.4,
+      "entryPoint": "src/main.ts"
+    },
+    {
+      "file": "chunk-CbaFyf_V.js",
+      "bytes": 1823,
+      "kb": 1.78,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-SWLCJP-A.js",
+      "bytes": 176639,
+      "kb": 172.5,
+      "entryPoint": null
+    },
+    {
+      "file": "main-layout-2N3NRLMQ.css",
+      "bytes": 1122,
+      "kb": 1.1,
+      "entryPoint": null
+    },
+    {
+      "file": "styles-PA6EDLCT.css",
+      "bytes": 1140,
+      "kb": 1.11,
+      "entryPoint": "angular:styles/global:styles"
+    }
+  ],
+  "lazyChunks": [
+    {
+      "file": "chunk-0uPmFONk.js",
+      "bytes": 3120,
+      "kb": 3.05,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-8lvkCd9b.js",
+      "bytes": 974,
+      "kb": 0.95,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-BHIpQnHy.js",
+      "bytes": 13929,
+      "kb": 13.6,
+      "entryPoint": "src/app/pages/admin-modelos/components/simulador-modelo/simulador-modelo.ts"
+    },
+    {
+      "file": "chunk-BMRY16UC.js",
+      "bytes": 5265,
+      "kb": 5.14,
+      "entryPoint": "src/app/pages/configuracion/configuracion.ts"
+    },
+    {
+      "file": "chunk-BZ3KtTZ_.js",
+      "bytes": 31738,
+      "kb": 30.99,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-BaAdfxJl.js",
+      "bytes": 5742,
+      "kb": 5.61,
+      "entryPoint": "src/app/pages/auditoria/auditoria.ts"
+    },
+    {
+      "file": "chunk-BdjNs1jh.js",
+      "bytes": 14760,
+      "kb": 14.41,
+      "entryPoint": "src/app/pages/admin-modelos/components/ficha-modelo/ficha-modelo.ts"
+    },
+    {
+      "file": "chunk-BhfAgnYY.js",
+      "bytes": 688,
+      "kb": 0.67,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-BlVky7re.js",
+      "bytes": 471677,
+      "kb": 460.62,
+      "entryPoint": "src/app/pages/admin-modelos/components/grafo-bayesiano/grafo-bayesiano.ts"
+    },
+    {
+      "file": "chunk-C-FPkEuB.js",
+      "bytes": 841,
+      "kb": 0.82,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-CTux8B0h.js",
+      "bytes": 77747,
+      "kb": 75.92,
+      "entryPoint": "src/app/pages/registro-consulta/registro-consulta.ts"
+    },
+    {
+      "file": "chunk-Cdk1mcMi.js",
+      "bytes": 25800,
+      "kb": 25.2,
+      "entryPoint": "src/app/pages/diagnostico-conclusion/diagnostico-conclusion.ts"
+    },
+    {
+      "file": "chunk-D3ibs9pg.js",
+      "bytes": 11230,
+      "kb": 10.97,
+      "entryPoint": "src/app/pages/admin-modelos/components/tabla-cpd/tabla-cpd.ts"
+    },
+    {
+      "file": "chunk-DH3Mkl56.js",
+      "bytes": 11072,
+      "kb": 10.81,
+      "entryPoint": "src/app/pages/admin-modelos/components/simulador-no-clinico/simulador-no-clinico.ts"
+    },
+    {
+      "file": "chunk-DJlDRIO5.js",
+      "bytes": 1651,
+      "kb": 1.61,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-DM2xRqeo.js",
+      "bytes": 1759,
+      "kb": 1.72,
+      "entryPoint": "src/app/layout/protected.routes.ts"
+    },
+    {
+      "file": "chunk-DfSXrMjI.js",
+      "bytes": 16216,
+      "kb": 15.84,
+      "entryPoint": "src/app/pages/epidemiologia/epidemiologia.ts"
+    },
+    {
+      "file": "chunk-DiIbuTuj.js",
+      "bytes": 28351,
+      "kb": 27.69,
+      "entryPoint": "src/app/pages/historial/historial.ts"
+    },
+    {
+      "file": "chunk-DiLQkgBI.js",
+      "bytes": 22848,
+      "kb": 22.31,
+      "entryPoint": "src/app/pages/catalogo-cie10/catalogo-cie10.ts"
+    },
+    {
+      "file": "chunk-DjHMxbFm.js",
+      "bytes": 70165,
+      "kb": 68.52,
+      "entryPoint": "src/app/pages/admin-modelos/admin-modelos.ts"
+    },
+    {
+      "file": "chunk-DoY7Pfyj.js",
+      "bytes": 30412,
+      "kb": 29.7,
+      "entryPoint": "src/app/pages/pacientes/pacientes.ts"
+    },
+    {
+      "file": "chunk-DwmTPO_A.js",
+      "bytes": 18628,
+      "kb": 18.19,
+      "entryPoint": "src/app/pages/usuarios/usuarios.ts"
+    },
+    {
+      "file": "chunk-LmTvLfTR.js",
+      "bytes": 31566,
+      "kb": 30.83,
+      "entryPoint": "src/app/pages/diagnostico/diagnostico.ts"
+    },
+    {
+      "file": "chunk-joOc-NOW.js",
+      "bytes": 1090,
+      "kb": 1.06,
+      "entryPoint": null
+    },
+    {
+      "file": "chunk-lb2KJqLw.js",
+      "bytes": 19962,
+      "kb": 19.49,
+      "entryPoint": "src/app/pages/dashboard/dashboard.ts"
+    },
+    {
+      "file": "chunk-o3l0P50C.js",
+      "bytes": 16392,
+      "kb": 16.01,
+      "entryPoint": "src/app/pages/admin-dashboard/admin-dashboard.ts"
+    },
+    {
+      "file": "login-TF6PONW4.css",
+      "bytes": 10921,
+      "kb": 10.67,
+      "entryPoint": null
+    },
+    {
+      "file": "header-BSDJJVJV.css",
+      "bytes": 4283,
+      "kb": 4.18,
+      "entryPoint": null
+    },
+    {
+      "file": "simulador-no-clinico-ZHOIYHWW.css",
+      "bytes": 3178,
+      "kb": 3.1,
+      "entryPoint": null
+    },
+    {
+      "file": "inspector-nodo-43EUZZKG.css",
+      "bytes": 3837,
+      "kb": 3.75,
+      "entryPoint": null
+    },
+    {
+      "file": "paciente-form-X3BR5JAX.css",
+      "bytes": 2647,
+      "kb": 2.58,
+      "entryPoint": null
+    },
+    {
+      "file": "signos-vitales-VRLF3HW2.css",
+      "bytes": 1605,
+      "kb": 1.57,
+      "entryPoint": null
+    },
+    {
+      "file": "tabla-cpd-TZGATCMP.css",
+      "bytes": 3489,
+      "kb": 3.41,
+      "entryPoint": null
+    },
+    {
+      "file": "auditoria-FFHW2OCV.css",
+      "bytes": 1882,
+      "kb": 1.84,
+      "entryPoint": null
+    },
+    {
+      "file": "epidemiologia-24E45YKX.css",
+      "bytes": 3880,
+      "kb": 3.79,
+      "entryPoint": null
+    },
+    {
+      "file": "resumen-modelo-LYNZX7D2.css",
+      "bytes": 1645,
+      "kb": 1.61,
+      "entryPoint": null
+    },
+    {
+      "file": "antecedentes-R5PXFD2O.css",
+      "bytes": 990,
+      "kb": 0.97,
+      "entryPoint": null
+    },
+    {
+      "file": "admin-modelos-IX7K3HSO.css",
+      "bytes": 7479,
+      "kb": 7.3,
+      "entryPoint": null
+    },
+    {
+      "file": "catalogo-cie10-24NNZZJV.css",
+      "bytes": 7860,
+      "kb": 7.68,
+      "entryPoint": null
+    },
+    {
+      "file": "diagnostico-OCFKUY6F.css",
+      "bytes": 14393,
+      "kb": 14.06,
+      "entryPoint": null
+    },
+    {
+      "file": "registro-consulta-2ZDFN4AU.css",
+      "bytes": 7115,
+      "kb": 6.95,
+      "entryPoint": null
+    },
+    {
+      "file": "historial-ZXSU2WW7.css",
+      "bytes": 5949,
+      "kb": 5.81,
+      "entryPoint": null
+    },
+    {
+      "file": "usuarios-DIGUSWEF.css",
+      "bytes": 5281,
+      "kb": 5.16,
+      "entryPoint": null
+    },
+    {
+      "file": "pacientes-RIGVKZ7P.css",
+      "bytes": 5680,
+      "kb": 5.55,
+      "entryPoint": null
+    },
+    {
+      "file": "configuracion-RJNXQUMW.css",
+      "bytes": 843,
+      "kb": 0.82,
+      "entryPoint": null
+    },
+    {
+      "file": "ficha-modelo-B4QQHCYR.css",
+      "bytes": 2246,
+      "kb": 2.19,
+      "entryPoint": null
+    },
+    {
+      "file": "diagnostico-conclusion-JUFXJWEN.css",
+      "bytes": 9163,
+      "kb": 8.95,
+      "entryPoint": null
+    },
+    {
+      "file": "admin-dashboard-Q6KWHQK5.css",
+      "bytes": 5271,
+      "kb": 5.15,
+      "entryPoint": null
+    },
+    {
+      "file": "selector-modelo-Q4FACED2.css",
+      "bytes": 4173,
+      "kb": 4.08,
+      "entryPoint": null
+    },
+    {
+      "file": "sidebar-HDG473DA.css",
+      "bytes": 4910,
+      "kb": 4.79,
+      "entryPoint": null
+    },
+    {
+      "file": "dashboard-UUYGWSJU.css",
+      "bytes": 7672,
+      "kb": 7.49,
+      "entryPoint": null
+    },
+    {
+      "file": "grafo-bayesiano-BDOHBWLO.css",
+      "bytes": 4662,
+      "kb": 4.55,
+      "entryPoint": null
+    },
+    {
+      "file": "simulador-modelo-4ILQWLXG.css",
+      "bytes": 4247,
+      "kb": 4.15,
+      "entryPoint": null
+    },
+    {
+      "file": "tab-comun-HX54B747.css",
+      "bytes": 7343,
+      "kb": 7.17,
+      "entryPoint": null
+    }
+  ],
+  "cytoscapeChunks": [
+    {
+      "chunk": "chunk-BlVky7re.js",
+      "input": "node_modules/cytoscape/dist/cytoscape.esm.mjs",
+      "bytes": 582303
+    }
+  ],
+  "auditFlags": {
+    "cytoscape_in_initial_bytes": 0,
+    "admin_modelos_in_initial_bytes": 0,
+    "epidemiologia_in_initial_bytes": 0,
+    "catalogo_cie10_page_in_initial_bytes": 0,
+    "enfermedades_catalogo_in_initial_bytes": 0,
+    "diagnostico_in_initial_bytes": 0,
+    "registro_consulta_in_initial_bytes": 0,
+    "pacientes_in_initial_bytes": 0,
+    "historial_in_initial_bytes": 0,
+    "usuarios_in_initial_bytes": 0,
+    "auditoria_in_initial_bytes": 0,
+    "admin_dashboard_in_initial_bytes": 0,
+    "dashboard_in_initial_bytes": 0,
+    "main_layout_in_initial_bytes": 1121,
+    "login_in_initial_bytes": 36681,
+    "fontawesome_in_initial_bytes": 0,
+    "angular_forms_in_initial_bytes": 71263
+  },
+  "topInitialModules": [
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs",
+      "bytes": 139978
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/router/fesm2022/_router-chunk.mjs",
+      "bytes": 84372
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/forms/fesm2022/forms.mjs",
+      "bytes": 71263
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "src/app/pages/login/login.ts",
+      "bytes": 36681
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/@angular/core/fesm2022/_pending_tasks-chunk.mjs",
+      "bytes": 34938
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/common/fesm2022/_module-chunk.mjs",
+      "bytes": 25458
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/@angular/core/fesm2022/core.mjs",
+      "bytes": 17453
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/platform-browser/fesm2022/_dom_renderer-chunk.mjs",
+      "bytes": 10939
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/common/fesm2022/_common_module-chunk.mjs",
+      "bytes": 10420
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/router/fesm2022/_router_module-chunk.mjs",
+      "bytes": 10149
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/@angular/core/fesm2022/_effect-chunk.mjs",
+      "bytes": 5592
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/common/fesm2022/_location-chunk.mjs",
+      "bytes": 5065
+    },
+    {
+      "chunk": "main-FPBDVPK7.js",
+      "input": "node_modules/@angular/platform-browser/fesm2022/_browser-chunk.mjs",
+      "bytes": 3817
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/rxjs/dist/esm/internal/Subject.js",
+      "bytes": 2535
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/tslib/tslib.es6.mjs",
+      "bytes": 2465
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/rxjs/dist/esm/internal/Subscriber.js",
+      "bytes": 2034
+    },
+    {
+      "chunk": "chunk-CbaFyf_V.js",
+      "input": "node_modules/@angular/common/fesm2022/_platform_location-chunk.mjs",
+      "bytes": 1897
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/@angular/core/fesm2022/_resource-chunk.mjs",
+      "bytes": 1857
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/rxjs/dist/esm/internal/Subscription.js",
+      "bytes": 1675
+    },
+    {
+      "chunk": "chunk-SWLCJP-A.js",
+      "input": "node_modules/rxjs/dist/esm/internal/observable/innerFrom.js",
+      "bytes": 1348
+    }
+  ]
+}

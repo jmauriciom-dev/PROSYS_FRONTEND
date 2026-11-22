@@ -126,7 +126,7 @@
               <h4>Evidencias descartadas ({{ sim.evidencias_descartadas.length }})</h4>
               @if (sim.evidencias_descartadas.length > 0) {
                 <ul class="lista-descartadas">
-                  @for (desc of sim.evidencias_descartadas; track $index) {
+                  @for (desc of sim.evidencias_descartadas; track (desc.variable ?? '') + ':' + (desc.motivo ?? '')) {
                     <li>
                       <code>{{ desc.variable ?? 'Variable' }}</code>
                       — {{ desc.motivo ?? 'Descartada por validación del modelo' }}

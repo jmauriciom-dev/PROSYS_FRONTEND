@@ -224,6 +224,10 @@ export class PacientesService {
 
 
   cargarPacientes(): void {
+    if (this.cargando()) {
+      return;
+    }
+
     this.cargando.set(true);
     this.error.set('');
 
