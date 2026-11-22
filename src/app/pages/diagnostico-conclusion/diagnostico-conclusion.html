@@ -244,9 +244,7 @@
             <label>
               <input
                 type="checkbox"
-                formControlName="
-                  insuficienciaRespiratoria
-                "
+                formControlName="insuficienciaRespiratoria"
               />
 
               Insuficiencia respiratoria
@@ -424,6 +422,24 @@
         </div>
       </div>
 
+      @if (errorGuardado()) {
+        <p
+          class="mensaje mensaje-error"
+          role="alert"
+        >
+          {{ errorGuardado() }}
+        </p>
+      }
+
+      @if (mensajeGuardado()) {
+        <p
+          class="mensaje"
+          role="status"
+        >
+          {{ mensajeGuardado() }}
+        </p>
+      }
+
       @if (mensaje()) {
         <p
           class="mensaje"
@@ -437,6 +453,7 @@
         <button
           type="button"
           class="btn-secundario"
+          [disabled]="guardando()"
           (click)="volverResultado()"
         >
           Volver al resultado
@@ -445,8 +462,9 @@
         <button
           type="submit"
           class="btn-principal"
+          [disabled]="guardando()"
         >
-          Preparar consulta para guardar
+          {{ guardando() ? 'Guardando consulta...' : 'Guardar consulta y conclusión' }}
         </button>
       </div>
     </form>

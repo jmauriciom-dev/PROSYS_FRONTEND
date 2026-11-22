@@ -43,43 +43,32 @@
 
             <!-- Acciones principales -->
             <div class="acciones-cabecera">
-              <div class="acciones-cabecera">
-  <button
-    type="button"
-    class="btn-secundario"
-    (click)="volverConsulta()"
-  >
-    <span aria-hidden="true">
-      ←
-    </span>
+              <button
+                type="button"
+                class="btn-secundario"
+                (click)="volverConsulta()"
+              >
+                <span aria-hidden="true">←</span>
+                Volver a consulta
+              </button>
 
-    Volver a consulta
-  </button>
+              <button
+                type="button"
+                class="btn-secundario"
+                (click)="nuevaEvaluacion()"
+              >
+                <span aria-hidden="true">+</span>
+                Nueva evaluación
+              </button>
 
-  <button
-    type="button"
-    class="btn-secundario"
-    (click)="nuevaEvaluacion()"
-  >
-    <span aria-hidden="true">
-      +
-    </span>
-
-    Nueva evaluación
-  </button>
-
-  <button
-    type="button"
-    class="btn-continuar"
-    (click)="continuarConclusion()"
-  >
-    Continuar con conclusión clínica
-
-    <span aria-hidden="true">
-      →
-    </span>
-  </button>
-</div>
+              <button
+                type="button"
+                class="btn-continuar"
+                (click)="continuarConclusion()"
+              >
+                Continuar con conclusión clínica
+                <span aria-hidden="true">→</span>
+              </button>
             </div>
           </header>
 
@@ -629,6 +618,18 @@
                 </div>
               </dl>
 
+              @if (detalle.advertencia_calibracion) {
+                <p class="aviso-calibracion" role="note">
+                  <strong>Calibración limitada:</strong>
+                  {{ detalle.advertencia_calibracion }}
+                </p>
+              } @else if (detalle.enfermedad === 'asma' && detalle.umbral_experimental === 0.05) {
+                <p class="aviso-calibracion" role="note">
+                  <strong>Calibración limitada:</strong>
+                  Umbral experimental del 5 % con F1 de referencia 0.00 en la cohorte de prueba.
+                </p>
+              }
+
               <div class="acordeones-contenedor">
                 <details class="evidencias">
                   <summary>
@@ -770,6 +771,14 @@
           y no representan por sí solas un
           diagnóstico médico confirmado.
         </span>
+
+        @if (evaluacion.respuesta.advertencias_tecnicas?.length) {
+          <ul class="lista-advertencias-tecnicas">
+            @for (adv of evaluacion.respuesta.advertencias_tecnicas; track adv) {
+              <li>{{ adv }}</li>
+            }
+          </ul>
+        }
       </div>
     </section>
   } @else {

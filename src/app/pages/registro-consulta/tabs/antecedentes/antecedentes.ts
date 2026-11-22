@@ -90,7 +90,7 @@ antecedentesRespiratorios = [
   agregarCronica() {
     this.cronicas.push(this.fb.group({
       nombre: ['', Validators.required],
-      anio: [null, [Validators.min(1900), Validators.max(2100)]],
+      anio: this.fb.control<number | null>(null, [Validators.min(1900), Validators.max(2100)]),
     }));
   }
 

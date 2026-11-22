@@ -50,16 +50,17 @@ import {
   DiagnosticoConclusion,
 } from './pages/diagnostico-conclusion/diagnostico-conclusion';
 
+import {
+  Historial,
+} from './pages/historial/historial';
+
 export const routes: Routes = [
   // Pantalla de inicio de sesión sin menú.
   {
     path: '',
     component: Login,
   },
-{
-  path: 'diagnostico/conclusion',
-  component: DiagnosticoConclusion,
-},
+
   // Área interna protegida del sistema.
   {
     path: '',
@@ -83,6 +84,14 @@ export const routes: Routes = [
       {
         path: 'diagnostico',
         component: Diagnostico,
+      },
+      {
+        path: 'diagnostico/conclusion',
+        component: DiagnosticoConclusion,
+      },
+      {
+        path: 'historial',
+        component: Historial,
       },
       {
         path: 'configuracion',

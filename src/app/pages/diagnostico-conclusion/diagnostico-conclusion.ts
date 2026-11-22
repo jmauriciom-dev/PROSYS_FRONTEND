@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -15,6 +16,16 @@ import {
   Router,
 } from '@angular/router';
 
+import type {
+  ConsultaCompletaRequest,
+  NivelConcordancia,
+  NivelPrioridad,
+} from '../../core/models/consulta';
+
+import {
+  ConsultaService,
+} from '../../core/services/consulta.service';
+
 import {
   ResultadoDiagnosticoService,
 } from '../../core/services/resultado-diagnostico.service';
@@ -23,19 +34,7 @@ import {
   calcularEdad,
 } from '../pacientes/pacientes.service';
 
-
-export type NivelPrioridad =
-  | 'baja'
-  | 'moderada'
-  | 'alta'
-  | 'inmediata';
-
-
-export type NivelConcordancia =
-  | 'coincide'
-  | 'parcial'
-  | 'no_coincide'
-  | 'insuficiente';
+export type { NivelConcordancia, NivelPrioridad } from '../../core/models/consulta';
 
 
 @Component({
@@ -61,6 +60,10 @@ export class DiagnosticoConclusion {
     ResultadoDiagnosticoService,
   );
 
+  private readonly consultaService = inject(
+    ConsultaService,
+  );
+
 
   readonly evaluacion = (
     this.resultadoService.resultado
@@ -69,6 +72,12 @@ export class DiagnosticoConclusion {
   readonly intentoGuardar = signal(false);
 
   readonly mensaje = signal('');
+
+  readonly guardando = signal(false);
+
+  readonly errorGuardado = signal('');
+
+  readonly mensajeGuardado = signal('');
 
 
   readonly enfermedadesDisponibles = [
@@ -311,106 +320,148 @@ export class DiagnosticoConclusion {
       '/diagnostico',
     ]);
   }
-continuarConclusion(): void {
-  void this.router.navigate([
-    '/diagnostico/conclusion',
-  ]);
-}
-guardarConclusion(): void {
-  this.intentoGuardar.set(true);
-  this.mensaje.set('');
 
-  if (this.form.invalid) {
-    this.form.markAllAsTouched();
+  guardarConclusion(): void {
+    if (this.guardando()) {
+      return;
+    }
 
-    this.mensaje.set(
-      'Completa los campos obligatorios '
-      + 'antes de continuar.',
-    );
+    this.intentoGuardar.set(true);
+    this.mensaje.set('');
+    this.errorGuardado.set('');
+    this.mensajeGuardado.set('');
 
-    return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+
+      this.mensaje.set(
+        'Completa los campos obligatorios '
+        + 'antes de continuar.',
+      );
+
+      return;
+    }
+
+    const evaluacion = this.evaluacion();
+
+    if (!evaluacion) {
+      this.errorGuardado.set(
+        'No existe una evaluación '
+        + 'probabilística disponible.',
+      );
+
+      return;
+    }
+
+    const valores = this.form.getRawValue();
+    const diagnosticosSecundarios: string[] = [];
+
+    if (valores.insuficienciaRespiratoria) {
+      diagnosticosSecundarios.push('insuficiencia_respiratoria');
+    }
+    if (valores.neumonia) {
+      diagnosticosSecundarios.push('neumonia');
+    }
+    if (valores.epoc) {
+      diagnosticosSecundarios.push('epoc');
+    }
+    if (valores.asma) {
+      diagnosticosSecundarios.push('asma');
+    }
+
+    const { datosConsulta } = evaluacion;
+    const sv = datosConsulta.signosVitales;
+
+    if (
+      sv.sistolica === null
+      || sv.diastolica === null
+      || sv.glucosa === null
+      || sv.temperatura === null
+    ) {
+      this.errorGuardado.set(
+        'Faltan signos vitales obligatorios en la consulta. '
+        + 'Vuelve a Registro de consulta para completarlos.',
+      );
+      return;
+    }
+
+    const solicitud: ConsultaCompletaRequest = {
+      id_paciente: evaluacion.paciente.id,
+      fecha_evaluacion: evaluacion.fechaEvaluacion,
+      datos_consulta: {
+        signos_vitales: {
+          presion_sistolica: Number(sv.sistolica),
+          presion_diastolica: Number(sv.diastolica),
+          glucosa: Number(sv.glucosa),
+          temperatura: Number(sv.temperatura),
+          saturacion_o2: sv.saturacion !== null ? Number(sv.saturacion) : null,
+          frecuencia_cardiaca: sv.frecuencia !== null ? Number(sv.frecuencia) : null,
+          frecuencia_respiratoria:
+            sv.frecuenciaRespiratoria !== null ? Number(sv.frecuenciaRespiratoria) : null,
+        },
+        antecedentes: {
+          respiratorios: {
+            neumonia: datosConsulta.antecedentes.respiratorios.neumonia,
+            insuficiencia_respiratoria:
+              datosConsulta.antecedentes.respiratorios.insuficienciaRespiratoria,
+            epoc: datosConsulta.antecedentes.respiratorios.epoc,
+            asma: datosConsulta.antecedentes.respiratorios.asma,
+          },
+          alergias: datosConsulta.antecedentes.alergias,
+          cronicas: datosConsulta.antecedentes.cronicas,
+          medicacion: datosConsulta.antecedentes.medicacion,
+        },
+        sintomas: datosConsulta.sintomas.sintomas.map((s) => ({
+          id: s.id,
+          nombre: s.nombre,
+          categoria: s.categoria,
+          presente: s.presente,
+          intensidad: s.intensidad,
+          duracion_dias: s.duracionDias,
+        })),
+        enfermedades: datosConsulta.enfermedades.enfermedades.map((e) => ({
+          id: e.id,
+          codigo: e.codigo,
+          nombre: e.nombre,
+          categoria: e.categoria,
+          seleccionada: e.seleccionada,
+        })),
+      },
+      evidencias_modelo: evaluacion.evidenciasEnviadas,
+      resultado_probabilistico: evaluacion.respuesta,
+      conclusion_profesional: {
+        diagnostico_principal: valores.diagnosticoPrincipal,
+        diagnosticos_secundarios: diagnosticosSecundarios,
+        concordancia: valores.concordancia as NivelConcordancia,
+        prioridad: valores.prioridad as NivelPrioridad,
+        observaciones: valores.observaciones.trim(),
+        recomendaciones: valores.recomendaciones.trim(),
+      },
+    };
+
+    this.guardando.set(true);
+
+    this.consultaService.guardarConsultaCompleta(solicitud).subscribe({
+      next: (respuesta) => {
+        this.guardando.set(false);
+        this.mensajeGuardado.set(
+          `${respuesta.mensaje} (Consulta #${respuesta.id_consulta}).`,
+        );
+        this.resultadoService.limpiar();
+        void this.router.navigate(['/historial'], {
+          queryParams: { nueva: respuesta.id_consulta },
+        });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.guardando.set(false);
+        const detalle =
+          err.status === 0
+            ? 'No fue posible comunicarse con el servidor de ProSys.'
+            : typeof err.error?.detail === 'string'
+              ? err.error.detail
+              : `No fue posible guardar la consulta (error ${err.status}).`;
+        this.errorGuardado.set(detalle);
+      },
+    });
   }
-
-  const evaluacion = this.evaluacion();
-
-  if (!evaluacion) {
-    this.mensaje.set(
-      'No existe una evaluación '
-      + 'probabilística disponible.',
-    );
-
-    return;
-  }
-
-  const valores = (
-    this.form.getRawValue()
-  );
-
-  const diagnosticosSecundarios: string[] = [];
-
-  if (valores.insuficienciaRespiratoria) {
-    diagnosticosSecundarios.push(
-      'insuficiencia_respiratoria',
-    );
-  }
-
-  if (valores.neumonia) {
-    diagnosticosSecundarios.push(
-      'neumonia',
-    );
-  }
-
-  if (valores.epoc) {
-    diagnosticosSecundarios.push(
-      'epoc',
-    );
-  }
-
-  if (valores.asma) {
-    diagnosticosSecundarios.push(
-      'asma',
-    );
-  }
-
-  const consultaCompleta = {
-    paciente: evaluacion.paciente,
-
-    fechaEvaluacion:
-      evaluacion.fechaEvaluacion,
-
-    resultadoProbabilistico:
-      evaluacion.respuesta,
-
-    conclusionProfesional: {
-      diagnosticoPrincipal:
-        valores.diagnosticoPrincipal,
-
-      diagnosticosSecundarios,
-
-      concordancia:
-        valores.concordancia,
-
-      prioridad:
-        valores.prioridad,
-
-      observaciones:
-        valores.observaciones.trim(),
-
-      recomendaciones:
-        valores.recomendaciones.trim(),
-    },
-  };
-
-  console.log(
-    'Consulta completa:',
-    consultaCompleta,
-  );
-
-  this.mensaje.set(
-    'Conclusión preparada correctamente. '
-    + 'El siguiente paso será guardarla '
-    + 'en Supabase.',
-  );
-}
-
 }

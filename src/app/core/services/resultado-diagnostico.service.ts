@@ -1,58 +1,62 @@
-import {
-  Injectable,
-  signal,
-} from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
-import type {
-  RespuestaInferencia,
-} from '../models/diagnostico';
+import type { ResultadoDiagnosticoGuardado } from '../models/consulta';
 
-import type {
-  Paciente,
-} from '../../pages/pacientes/pacientes.service';
+export type { ResultadoDiagnosticoGuardado } from '../models/consulta';
 
+const CLAVE_RESULTADO = 'prosys_resultado_diagnostico';
 
-export interface ResultadoDiagnosticoGuardado {
-  paciente: Paciente;
-  respuesta: RespuestaInferencia;
-  fechaEvaluacion: string;
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === 'object' && valor !== null;
 }
 
+function esResultadoValido(valor: unknown): valor is ResultadoDiagnosticoGuardado {
+  if (!esObjeto(valor)) {
+    return false;
+  }
 
-const CLAVE_RESULTADO = (
-  'prosys_resultado_diagnostico'
-);
+  const paciente = valor['paciente'];
+  const datosConsulta = valor['datosConsulta'];
+  const evidenciasEnviadas = valor['evidenciasEnviadas'];
+  const respuesta = valor['respuesta'];
+  const fechaEvaluacion = valor['fechaEvaluacion'];
 
+  if (
+    !esObjeto(paciente)
+    || typeof paciente['id'] !== 'number'
+    || !esObjeto(datosConsulta)
+    || !esObjeto(datosConsulta['signosVitales'])
+    || !esObjeto(datosConsulta['antecedentes'])
+    || !esObjeto(datosConsulta['sintomas'])
+    || !esObjeto(datosConsulta['enfermedades'])
+    || !esObjeto(evidenciasEnviadas)
+    || !esObjeto(respuesta)
+    || !Array.isArray(respuesta['ranking_probabilistico'])
+    || !esObjeto(respuesta['resultados'])
+    || typeof fechaEvaluacion !== 'string'
+  ) {
+    return false;
+  }
+
+  return true;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class ResultadoDiagnosticoService {
-  private readonly resultadoSignal = signal<
-    ResultadoDiagnosticoGuardado | null
-  >(
+  private readonly resultadoSignal = signal<ResultadoDiagnosticoGuardado | null>(
     this.leerDesdeSessionStorage(),
   );
 
-  readonly resultado = (
-    this.resultadoSignal.asReadonly()
-  );
+  readonly resultado = this.resultadoSignal.asReadonly();
 
-
-  guardar(
-    resultado: ResultadoDiagnosticoGuardado,
-  ): void {
-    this.resultadoSignal.set(
-      resultado,
-    );
+  guardar(resultado: ResultadoDiagnosticoGuardado): void {
+    this.resultadoSignal.set(resultado);
 
     try {
-      sessionStorage.setItem(
-        CLAVE_RESULTADO,
-        JSON.stringify(resultado),
-      );
-    }
-    catch {
+      sessionStorage.setItem(CLAVE_RESULTADO, JSON.stringify(resultado));
+    } catch {
       /*
        * Si el navegador bloquea sessionStorage,
        * el resultado permanece en la señal
@@ -61,47 +65,38 @@ export class ResultadoDiagnosticoService {
     }
   }
 
-
-  obtener():
-    ResultadoDiagnosticoGuardado | null {
+  obtener(): ResultadoDiagnosticoGuardado | null {
     return this.resultadoSignal();
   }
-
 
   limpiar(): void {
     this.resultadoSignal.set(null);
 
     try {
-      sessionStorage.removeItem(
-        CLAVE_RESULTADO,
-      );
-    }
-    catch {
+      sessionStorage.removeItem(CLAVE_RESULTADO);
+    } catch {
       /*
        * No se requiere otra acción.
        */
     }
   }
 
-
-  private leerDesdeSessionStorage():
-    ResultadoDiagnosticoGuardado | null {
+  private leerDesdeSessionStorage(): ResultadoDiagnosticoGuardado | null {
     try {
-      const contenido = (
-        sessionStorage.getItem(
-          CLAVE_RESULTADO,
-        )
-      );
+      const contenido = sessionStorage.getItem(CLAVE_RESULTADO);
 
       if (!contenido) {
         return null;
       }
 
-      return JSON.parse(
-        contenido,
-      ) as ResultadoDiagnosticoGuardado;
-    }
-    catch {
+      const parsed: unknown = JSON.parse(contenido);
+      if (!esResultadoValido(parsed)) {
+        sessionStorage.removeItem(CLAVE_RESULTADO);
+        return null;
+      }
+
+      return parsed;
+    } catch {
       return null;
     }
   }
