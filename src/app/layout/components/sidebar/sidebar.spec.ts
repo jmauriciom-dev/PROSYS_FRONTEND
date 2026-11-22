@@ -67,6 +67,7 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
           { path: 'admin/modelos-probabilisticos', component: DummyPage },
           { path: 'epidemiologia', component: DummyPage },
           { path: 'dashboard', component: DummyPage },
+          { path: 'catalogo-cie10', component: DummyPage },
           { path: 'pacientes', component: DummyPage },
           { path: 'consulta', component: DummyPage },
           { path: 'diagnostico', component: DummyPage },
@@ -248,12 +249,13 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       ]);
 
       expect(hrefs).not.toContain('/pacientes');
+      expect(hrefs).not.toContain('/catalogo-cie10');
       expect(hrefs).not.toContain('/consulta');
       expect(hrefs).not.toContain('/diagnostico');
       expect(hrefs).not.toContain('/historial');
     });
 
-    it('Especialista conserva flujo clínico sin opciones administrativas y muestra tooltips contraído', async () => {
+    it('Especialista conserva flujo clínico + Catálogo CIE-10 sin opciones administrativas y muestra tooltips contraído', async () => {
       const { fixture, router } = await crearLayout(ESPECIALISTA_CUENTA, 1280);
       fixture.componentInstance.collapseSidebar();
       fixture.detectChanges();
@@ -264,6 +266,7 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       );
       expect(hrefs).toEqual([
         '/dashboard',
+        '/catalogo-cie10',
         '/pacientes',
         '/consulta',
         '/diagnostico',
@@ -280,6 +283,7 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       );
       expect(tooltips).toEqual([
         'Dashboard',
+        'Catálogo CIE-10',
         'Pacientes',
         'Registro de consulta',
         'Diagnóstico',
@@ -287,6 +291,11 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
         'Análisis epidemiológico',
         'Configuración',
       ]);
+
+      await router.navigateByUrl('/catalogo-cie10');
+      fixture.detectChanges();
+      const linkCatalogo = el.querySelector('a[href="/catalogo-cie10"]')!;
+      expect(linkCatalogo.getAttribute('aria-current')).toBe('page');
 
       await router.navigateByUrl('/diagnostico');
       fixture.detectChanges();
@@ -388,10 +397,13 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(fixture.componentInstance.mobileMenuOpen()).toBe(false);
       expect(document.body.classList.contains('sidebar-scroll-locked')).toBe(false);
 
-      // Abrir y cerrar al navegar
+      // Abrir y cerrar al navegar (incluyendo Catálogo CIE-10)
       btnHamburguesa.click();
       fixture.detectChanges();
-      await router.navigateByUrl('/consulta');
+      const linkMobileCatalogo = el.querySelector('a[href="/catalogo-cie10"]') as HTMLAnchorElement;
+      expect(linkMobileCatalogo).not.toBeNull();
+      linkMobileCatalogo.click();
+      await fixture.whenStable();
       fixture.detectChanges();
       expect(fixture.componentInstance.mobileMenuOpen()).toBe(false);
       expect(document.body.classList.contains('sidebar-scroll-locked')).toBe(false);

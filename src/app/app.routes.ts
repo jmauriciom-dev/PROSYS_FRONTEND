@@ -74,6 +74,10 @@ export const routes: Routes = [
         component: Dashboard,
       },
       {
+        path: 'catalogo-cie10',
+        loadComponent: () => import('./pages/catalogo-cie10/catalogo-cie10').then((modulo) => modulo.CatalogoCie10),
+      },
+      {
         path: 'consulta',
         component: RegistroConsulta,
       },

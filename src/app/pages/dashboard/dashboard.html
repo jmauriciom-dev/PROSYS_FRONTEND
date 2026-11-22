@@ -1,54 +1,66 @@
-<section class="dashboard" aria-labelledby="dashboard-title">
+<main class="dashboard" aria-labelledby="dashboard-title">
   <header class="welcome">
     <div class="welcome-copy">
-      <p class="panel-name">Panel del especialista</p>
+      <span class="eyebrow"><span class="status-dot"></span> Espacio clínico · Especialista</span>
       <h1 id="dashboard-title">{{ saludo() }}</h1>
-      <time class="today" [attr.datetime]="hoy.toISOString()">
-        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-        {{ fecha }}
-      </time>
+      <p>Tu actividad clínica, tus pacientes y los próximos pasos en un solo lugar.</p>
+      <div class="welcome-actions">
+        <a class="button button-primary" routerLink="/consulta"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva consulta</a>
+        <a class="button button-ghost" routerLink="/historial">Ver historial <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
     </div>
-    <img class="lungs" src="prosys-dashboard/pulmones.png" alt="" width="240" height="240">
+    <div class="hero-visual" aria-hidden="true">
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+      <img class="lungs" src="prosys-dashboard/pulmones.png" alt="" width="240" height="240">
+    </div>
+    <time class="today" [attr.datetime]="fechaHoy"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ fecha }}</time>
   </header>
 
-  <section class="overview" aria-label="Información clínica">
-    <div class="cards">
-      <details class="card card-blue">
-        <summary>
-          <span class="card-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
-          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
-          <strong>Datos clínicos</strong>
-          <span class="card-description">Síntomas y antecedentes registrados durante la consulta.</span>
-        </summary>
-        <p class="card-detail">Incluye el motivo de consulta, los síntomas descritos y los antecedentes consignados por el especialista.</p>
-      </details>
-      <details class="card card-teal">
-        <summary>
-          <span class="card-icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
-          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
-          <strong>Signos vitales</strong>
-          <span class="card-description">Mediciones registradas durante la consulta.</span>
-        </summary>
-        <p class="card-detail">Puedes revisar valores como la frecuencia respiratoria y la saturación de oxígeno en el registro de la consulta.</p>
-      </details>
-      <details class="card card-indigo">
-        <summary>
-          <span class="card-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span>
-          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
-          <strong>Probabilidades estimadas</strong>
-          <span class="card-description">Estimaciones según los datos disponibles.</span>
-        </summary>
-        <p class="card-detail">El resultado presenta una estimación por cada afección analizada para que el especialista la revise junto con los datos del paciente.</p>
-      </details>
-      <details class="card card-slate">
-        <summary>
-          <span class="card-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
-          <i class="fa-solid fa-chevron-down card-chevron" aria-hidden="true"></i>
-          <strong>Evidencia del resultado</strong>
-          <span class="card-description">Datos considerados en el cálculo.</span>
-        </summary>
-        <p class="card-detail">El detalle del resultado muestra las evidencias utilizadas y, cuando corresponde, las descartadas.</p>
-      </details>
+  <section class="section" aria-labelledby="activity-title">
+    <div class="section-heading">
+      <div><span class="section-kicker">RESUMEN</span><h2 id="activity-title">Actividad clínica</h2></div>
+      <button class="refresh" type="button" (click)="actualizar()" [disabled]="cargandoConsultas() || cargandoPacientes()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Actualizar</button>
+    </div>
+    <div class="metrics">
+      <article class="metric metric-blue"><span class="metric-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="metric-label">Pacientes en la lista</span><strong class="metric-value">{{ cargandoPacientes() || errorPacientes() ? '—' : pacientes().length }}</strong><span class="metric-note">Registros cargados de tu cuenta</span></article>
+      <article class="metric metric-teal"><span class="metric-icon"><i class="fa-solid fa-file-medical" aria-hidden="true"></i></span><span class="metric-label">Consultas registradas</span><strong class="metric-value">{{ totalConsultas() ?? '—' }}</strong><span class="metric-note">En tu historial clínico</span></article>
+      <article class="metric metric-purple"><span class="metric-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span><span class="metric-label">Consultas de hoy</span><strong class="metric-value">{{ consultasHoy() ?? '—' }}</strong><span class="metric-note">Según la fecha de la consulta</span></article>
+    </div>
+    @if (errorConsultas() || errorPacientes()) { <p class="data-alert" role="alert">{{ errorConsultas() || errorPacientes() }} Intenta actualizar el panel.</p> }
+  </section>
+
+  <div class="workspace-grid">
+    <section class="section" aria-labelledby="recent-title">
+      <div class="section-heading"><div><span class="section-kicker">SEGUIMIENTO</span><h2 id="recent-title">Consultas recientes</h2></div><a class="text-link" routerLink="/historial">Ver todas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+      <div class="surface recent-surface">
+        @if (cargandoConsultas()) { <p class="empty-state">Cargando actividad reciente…</p> }
+        @else if (errorConsultas()) { <p class="empty-state">La actividad no está disponible por ahora.</p> }
+        @else if (recientes().length === 0) { <div class="empty-state"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><strong>Aún no hay consultas</strong><span>Registra una consulta para empezar a construir el historial.</span><a routerLink="/consulta">Iniciar consulta</a></div> }
+        @else {
+          <ol class="consultation-list">
+            @for (consulta of recientes(); track consulta.id_consulta) {
+              <li><span class="consultation-mark"><i class="fa-solid fa-stethoscope" aria-hidden="true"></i></span><div class="consultation-main"><strong>{{ consulta.paciente_nombre }}</strong><span>{{ nombreDiagnostico(consulta.diagnostico_principal) }}</span></div><div class="consultation-meta"><time [attr.datetime]="consulta.fecha_hora">{{ fechaConsulta(consulta.fecha_hora) }}</time><span>Consulta #{{ consulta.id_consulta }}</span></div></li>
+            }
+          </ol>
+        }
+      </div>
+    </section>
+    <section class="section" aria-labelledby="shortcuts-title">
+      <div class="section-heading"><div><span class="section-kicker">ACCESOS RÁPIDOS</span><h2 id="shortcuts-title">Continúa tu trabajo</h2></div></div>
+      <div class="shortcut-list">
+        <a class="shortcut" routerLink="/pacientes"><span class="shortcut-icon blue"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></span><span><strong>Pacientes</strong><small>Consulta y gestiona tus registros</small></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <a class="shortcut" routerLink="/diagnostico"><span class="shortcut-icon teal"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><span><strong>Resultados clínicos</strong><small>Revisa las estimaciones disponibles</small></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <a class="shortcut" routerLink="/historial"><span class="shortcut-icon violet"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span><span><strong>Historial</strong><small>Vuelve a las consultas guardadas</small></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </section>
+  </div>
+
+  <section class="section guide" aria-labelledby="guide-title">
+    <div class="section-heading"><div><span class="section-kicker">GUÍA RÁPIDA</span><h2 id="guide-title">Del registro a la decisión</h2></div></div>
+    <div class="guide-grid">
+      <details class="guide-card"><summary><span class="step">01</span><span><strong>Registra la evidencia</strong><small>Signos vitales, síntomas y antecedentes</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><p>Completa los datos de la consulta y revisa lo registrado antes de guardar.</p></details>
+      <details class="guide-card"><summary><span class="step">02</span><span><strong>Revisa las estimaciones</strong><small>Probabilidades y evidencia utilizada</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><p>El sistema presenta estimaciones basadas en los datos disponibles para apoyar la evaluación clínica.</p></details>
+      <details class="guide-card"><summary><span class="step">03</span><span><strong>Registra tu conclusión</strong><small>La decisión permanece en tus manos</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><p>El especialista consigna su conclusión y recomendaciones. La consulta queda disponible en el historial.</p></details>
     </div>
   </section>
-</section>
+</main>

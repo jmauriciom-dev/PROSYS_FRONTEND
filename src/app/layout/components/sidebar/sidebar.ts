@@ -81,6 +81,12 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     titulo: 'PRINCIPAL',
     opciones: [
       { id: 'esp-dashboard', etiqueta: 'Dashboard', ruta: '/dashboard', icono: 'fa-solid fa-house' },
+      {
+        id: 'catalogo-cie10',
+        etiqueta: 'Catálogo CIE-10',
+        ruta: '/catalogo-cie10',
+        icono: 'fa-solid fa-book-medical',
+      },
     ],
   },
   {
