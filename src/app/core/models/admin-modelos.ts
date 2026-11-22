@@ -183,3 +183,99 @@ export interface RespuestaValidacionModelosAdmin {
   todos_validos: boolean;
   modelos: ItemValidacionModeloAdmin[];
 }
+
+export type TipoModeloCatalogoAdmin =
+  | 'clinico'
+  | 'epidemiologico'
+  | 'experimental'
+  | 'bloqueado'
+  | 'conceptual';
+
+export interface ResumenCatalogoModeloAdmin {
+  tipo_categoria: TipoModeloCatalogoAdmin;
+  etiqueta_categoria: string;
+  clave: string;
+  nombre: string;
+  nombre_modelo: string;
+  version: string;
+  estado: string;
+  objetivo: string;
+  nodos: number;
+  aristas: number;
+  roc_auc: number | null;
+  pr_auc: number | null;
+  umbral: number | null;
+  validado: boolean;
+  tiene_pkl: boolean;
+  permite_cpd: boolean;
+  permite_simulacion: boolean;
+  solo_administrador: boolean;
+  sha256_pkl: string | null;
+  advertencias: string[];
+}
+
+export interface DisenoConceptualAdmin {
+  motivo_bloqueo: string;
+  pacientes_reales: number;
+  regla_cie10: string;
+  sin_pkl: boolean;
+  sin_cpd: boolean;
+  sin_simulador: boolean;
+  datos_sinteticos_generados: boolean;
+  variables_propuestas: Record<string, unknown>[];
+  variables_clinicas_requeridas: string[];
+  estructura_conceptual: Record<string, unknown>;
+  contrato_simulacion_propuesto: Record<string, unknown>;
+  manifest: Record<string, unknown>;
+}
+
+export interface DetalleCatalogoModeloAdmin {
+  tipo_categoria: TipoModeloCatalogoAdmin;
+  clave: string;
+  nombre_legible: string;
+  nombre_modelo: string;
+  version: string;
+  estado: string;
+  tipo_modelo: string;
+  estructura: string;
+  estimador?: string | null;
+  estrategia_desbalance?: string | null;
+  semilla_utilizada?: number | null;
+  fecha_entrenamiento?: string | null;
+  objetivo: string;
+  objetivo_legible: string;
+  tiene_pkl: boolean;
+  permite_cpd: boolean;
+  permite_simulacion: boolean;
+  validado: boolean;
+  numero_nodos: number;
+  numero_aristas: number;
+  numero_cpds: number;
+  archivo_pkl: ArchivoPklInfo | null;
+  nodos: NodoModeloAdmin[];
+  aristas: AristaModeloAdmin[];
+  variables_evidencia: string[];
+  advertencias: string[];
+  limitaciones: string[];
+  detalle_clinico?: DetalleEstructuraModeloAdmin | null;
+  metricas_epidemiologicas?: Record<string, unknown> | null;
+  diseno_conceptual?: DisenoConceptualAdmin | null;
+  nota_probabilistica: string;
+}
+
+export interface RespuestaSimulacionCatalogoAdmin {
+  tipo_categoria: TipoModeloCatalogoAdmin;
+  modelo_id: string;
+  nombre_legible: string;
+  nombre_modelo: string;
+  objetivo: string;
+  probabilidad_presencia: number;
+  probabilidad_ausencia: number;
+  probabilidad_porcentaje: number;
+  prevalencia_referencia?: number | null;
+  ratio_sobre_prevalencia?: number | null;
+  evidencias_utilizadas: Record<string, string>;
+  evidencias_descartadas: Record<string, unknown>;
+  avisos_simulacion: string[];
+  duracion_ms: number;
+}

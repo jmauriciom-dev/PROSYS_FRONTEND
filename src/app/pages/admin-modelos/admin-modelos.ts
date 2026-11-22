@@ -1,4 +1,4 @@
-import { DecimalPipe, SlicePipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,13 +9,20 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
+  DetalleCatalogoModeloAdmin,
   DetalleEstructuraModeloAdmin,
+  MetricasModeloAdmin,
+  NodoModeloAdmin,
   RespuestaSimulacionAdmin,
+  RespuestaSimulacionCatalogoAdmin,
   RespuestaValidacionModelosAdmin,
-  ResumenModeloAdmin,
-  TabExploradorModelos,
+  ResumenCatalogoModeloAdmin,
   TablaCpdAdmin,
+  TabExploradorModelos,
+  TipoModeloCatalogoAdmin,
 } from '../../core/models/admin-modelos';
 import { AdminModelosService } from '../../core/services/admin-modelos.service';
 import { FichaModeloComponent } from './components/ficha-modelo/ficha-modelo';
@@ -23,19 +30,97 @@ import { GrafoBayesianoComponent } from './components/grafo-bayesiano/grafo-baye
 import { InspectorNodoComponent } from './components/inspector-nodo/inspector-nodo';
 import { SelectorModeloComponent } from './components/selector-modelo/selector-modelo';
 import { SimuladorModeloComponent } from './components/simulador-modelo/simulador-modelo';
+import { SimuladorNoClinicoComponent } from './components/simulador-no-clinico/simulador-no-clinico';
 import { TablaCpdComponent } from './components/tabla-cpd/tabla-cpd';
+
+export type FiltroCategoriaCatalogo = 'todos' | TipoModeloCatalogoAdmin;
+
+function leerNumero(obj: Record<string, unknown> | null | undefined, clave: string): number | null {
+  if (!obj) return null;
+  const val = obj[clave];
+  return typeof val === 'number' && Number.isFinite(val) ? val : null;
+}
+
+function adaptarDetalleCatalogo(det: DetalleCatalogoModeloAdmin): DetalleEstructuraModeloAdmin | null {
+  if (det.tipo_categoria === 'conceptual') {
+    return null;
+  }
+  if (det.tipo_categoria === 'clinico' && det.detalle_clinico) {
+    return det.detalle_clinico;
+  }
+
+  const m = det.metricas_epidemiologicas ?? {};
+  const metricas: MetricasModeloAdmin = {
+    roc_auc: leerNumero(m, 'roc_auc'),
+    brier_score: leerNumero(m, 'brier_score'),
+    log_loss: leerNumero(m, 'log_loss'),
+    accuracy: null,
+    sensibilidad_recall: null,
+    especificidad: null,
+    precision: null,
+    f1_score: null,
+    indice_youden: null,
+    umbral_evaluacion: leerNumero(m, 'umbral_operativo'),
+    umbral_experimental: leerNumero(m, 'umbral_operativo') ?? 0,
+    criterio_seleccion_umbral: String(m['estado_umbral'] ?? 'EVALUACION_EPIDEMIOLOGICA'),
+    casos_entrenamiento: null,
+    casos_prueba: leerNumero(m, 'n_registros_test') ?? leerNumero(m, 'n_pacientes_test'),
+    pacientes_entrenamiento: null,
+    pacientes_prueba: leerNumero(m, 'n_pacientes_test'),
+    positivos_entrenamiento: null,
+    positivos_prueba: leerNumero(m, 'positivos_test'),
+    matriz_confusion: null,
+  };
+
+  return {
+    clave: det.clave,
+    nombre_legible: det.nombre_legible,
+    nombre_modelo: det.nombre_modelo,
+    enfermedad: det.clave,
+    version: det.version,
+    estado: det.estado,
+    tipo_modelo: det.tipo_modelo,
+    estructura: det.estructura,
+    estimador: det.estimador ?? 'DiscreteBayesianNetwork',
+    prior: det.estrategia_desbalance ?? null,
+    equivalent_sample_size: null,
+    semilla_utilizada: det.semilla_utilizada ?? null,
+    proporcion_prueba: null,
+    fecha_entrenamiento: det.fecha_entrenamiento ?? null,
+    objetivo: det.objetivo,
+    objetivo_legible: det.objetivo_legible,
+    numero_nodos: det.numero_nodos,
+    numero_aristas: det.numero_aristas,
+    numero_cpds: det.numero_cpds,
+    validado: det.validado,
+    archivo_pkl: det.archivo_pkl ?? {
+      nombre_archivo: '',
+      ruta_relativa: '',
+      sha256: '',
+      tamano_bytes: 0,
+      fecha_modificacion_iso: '',
+    },
+    metricas,
+    nodos: det.nodos,
+    aristas: det.aristas,
+    variables_evidencia: det.variables_evidencia,
+    advertencias: det.advertencias,
+    limitaciones: det.limitaciones,
+    nota_probabilistica: det.nota_probabilistica,
+  };
+}
 
 @Component({
   selector: 'app-admin-modelos',
   standalone: true,
   imports: [
     DecimalPipe,
-    SlicePipe,
     SelectorModeloComponent,
     GrafoBayesianoComponent,
     InspectorNodoComponent,
     TablaCpdComponent,
     SimuladorModeloComponent,
+    SimuladorNoClinicoComponent,
     FichaModeloComponent,
   ],
   templateUrl: './admin-modelos.html',
@@ -46,228 +131,324 @@ export class AdminModelos implements OnInit {
   private readonly adminModelosService = inject(AdminModelosService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly modelos = signal<ResumenModeloAdmin[]>([]);
+  readonly categoriasFiltro: readonly { valor: FiltroCategoriaCatalogo; etiqueta: string }[] = [
+    { valor: 'todos', etiqueta: 'Todos' },
+    { valor: 'clinico', etiqueta: 'Clínicos' },
+    { valor: 'epidemiologico', etiqueta: 'Epidemiológicos' },
+    { valor: 'experimental', etiqueta: 'Experimentales' },
+    { valor: 'bloqueado', etiqueta: 'Bloqueados' },
+    { valor: 'conceptual', etiqueta: 'Conceptuales' },
+  ];
+
+  readonly modelos = signal<ResumenCatalogoModeloAdmin[]>([]);
+  readonly filtroCategoria = signal<FiltroCategoriaCatalogo>('todos');
   readonly validacion = signal<RespuestaValidacionModelosAdmin | null>(null);
   readonly modeloActualClave = signal<string | null>(null);
-  readonly detalle = signal<DetalleEstructuraModeloAdmin | null>(null);
+  readonly detalleCatalogo = signal<DetalleCatalogoModeloAdmin | null>(null);
+  readonly tabActiva = signal<TabExploradorModelos>('estructura');
+
   readonly nodoSeleccionadoId = signal<string | null>(null);
   readonly cpdActual = signal<TablaCpdAdmin | null>(null);
-  readonly simulacionActual = signal<RespuestaSimulacionAdmin | null>(null);
-  readonly tabActivo = signal<TabExploradorModelos>('estructura');
+  readonly simulacion = signal<RespuestaSimulacionAdmin | null>(null);
+  readonly simulacionCatalogo = signal<RespuestaSimulacionCatalogoAdmin | null>(null);
 
-  readonly cargandoListado = signal<boolean>(true);
+  readonly cargandoInicial = signal<boolean>(true);
   readonly cargandoDetalle = signal<boolean>(false);
   readonly cargandoCpd = signal<boolean>(false);
   readonly simulando = signal<boolean>(false);
-  readonly cargandoValidacion = signal<boolean>(false);
-
-  readonly errorGeneral = signal<string | null>(null);
+  readonly error = signal<string | null>(null);
   readonly errorCpd = signal<string | null>(null);
   readonly errorSimulacion = signal<string | null>(null);
 
-  readonly nodoSeleccionado = computed(() => {
+  readonly conteosPorCategoria = computed<Record<FiltroCategoriaCatalogo, number>>(() => {
+    const lista = this.modelos();
+    return {
+      todos: lista.length,
+      clinico: lista.filter((m) => m.tipo_categoria === 'clinico').length,
+      epidemiologico: lista.filter((m) => m.tipo_categoria === 'epidemiologico').length,
+      experimental: lista.filter((m) => m.tipo_categoria === 'experimental').length,
+      bloqueado: lista.filter((m) => m.tipo_categoria === 'bloqueado').length,
+      conceptual: lista.filter((m) => m.tipo_categoria === 'conceptual').length,
+    };
+  });
+
+  readonly modelosFiltrados = computed<ResumenCatalogoModeloAdmin[]>(() => {
+    const filtro = this.filtroCategoria();
+    const lista = this.modelos();
+    return filtro === 'todos' ? lista : lista.filter((m) => m.tipo_categoria === filtro);
+  });
+
+  readonly detalle = computed<DetalleEstructuraModeloAdmin | null>(() => {
+    const det = this.detalleCatalogo();
+    return det ? adaptarDetalleCatalogo(det) : null;
+  });
+
+  readonly nodoSeleccionado = computed<NodoModeloAdmin | null>(() => {
     const det = this.detalle();
     const id = this.nodoSeleccionadoId();
     if (!det || !id) return null;
     return det.nodos.find((n) => n.id === id) ?? null;
   });
 
-  readonly modelosValidosCount = computed(() => {
-    const val = this.validacion();
-    if (!val) return 0;
-    return val.modelos.filter(
-      (m) => m.archivos_presentes && m.pkl_cargado && m.check_model && m.cpds_coinciden_con_nodos,
-    ).length;
+  readonly simulacionParaGrafo = computed<RespuestaSimulacionAdmin | null>(() => {
+    const det = this.detalleCatalogo();
+    if (!det) return null;
+    if (det.tipo_categoria === 'clinico') {
+      return this.simulacion();
+    }
+    const simCat = this.simulacionCatalogo();
+    if (!simCat) return null;
+    const metricasUmbral = leerNumero(det.metricas_epidemiologicas, 'umbral_operativo') ?? 0;
+    return {
+      enfermedad: simCat.modelo_id,
+      nombre_legible: simCat.nombre_legible,
+      nombre_modelo: simCat.nombre_modelo,
+      objetivo: simCat.objetivo,
+      probabilidad_presencia: simCat.probabilidad_presencia,
+      probabilidad_ausencia: simCat.probabilidad_ausencia,
+      probabilidad_porcentaje: simCat.probabilidad_porcentaje,
+      umbral_experimental: metricasUmbral,
+      senal_probabilistica_positiva: false,
+      evidencias_utilizadas: simCat.evidencias_utilizadas,
+      evidencias_descartadas: Object.entries(simCat.evidencias_descartadas).map(
+        ([variable, motivo]) => ({ variable, motivo: String(motivo) }),
+      ),
+      advertencias: det.advertencias,
+      version: det.version,
+      duracion_ms: simCat.duracion_ms,
+      avisos_simulacion: simCat.avisos_simulacion,
+    };
+  });
+
+  readonly metricasNoClinicas = computed(() => {
+    const det = this.detalleCatalogo();
+    if (!det || det.tipo_categoria === 'clinico' || !det.metricas_epidemiologicas) {
+      return null;
+    }
+    const m = det.metricas_epidemiologicas;
+    return {
+      roc_auc: leerNumero(m, 'roc_auc'),
+      pr_auc: leerNumero(m, 'pr_auc'),
+      brier_score: leerNumero(m, 'brier_score'),
+      log_loss: leerNumero(m, 'log_loss'),
+      ece: leerNumero(m, 'ece'),
+      prevalencia_base: leerNumero(m, 'prevalencia_base'),
+      ratio_pr_sobre_prevalencia: leerNumero(m, 'ratio_pr_sobre_prevalencia'),
+      n_pacientes_test: leerNumero(m, 'n_pacientes_test'),
+      positivos_test: leerNumero(m, 'positivos_test'),
+      umbral_operativo: leerNumero(m, 'umbral_operativo'),
+      estado_umbral: typeof m['estado_umbral'] === 'string' ? m['estado_umbral'] : 'N/D',
+    };
+  });
+
+  readonly aristasConceptuales = computed(() => {
+    const det = this.detalleCatalogo();
+    const raw = det?.diseno_conceptual?.estructura_conceptual?.['aristas_propuestas'];
+    if (!Array.isArray(raw)) return [] as { origen: string; destino: string }[];
+    return raw
+      .filter((e): e is Record<string, unknown> => typeof e === 'object' && e !== null)
+      .map((e) => ({
+        origen: String(e['origen'] ?? ''),
+        destino: String(e['destino'] ?? ''),
+      }));
   });
 
   ngOnInit(): void {
-    this.cargarInicio();
+    this.cargarDatosIniciales();
   }
 
-  cargarInicio(): void {
-    this.cargandoListado.set(true);
-    this.errorGeneral.set(null);
+  cargarDatosIniciales(): void {
+    this.cargandoInicial.set(true);
+    this.error.set(null);
 
-    this.adminModelosService
-      .listarModelos()
+    forkJoin({
+      catalogo: this.adminModelosService.listarCatalogo(),
+      validacion: this.adminModelosService.obtenerValidacion().pipe(catchError(() => of(null))),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (lista) => {
-          this.modelos.set(lista);
-          this.cargandoListado.set(false);
-          if (lista.length > 0) {
-            const clave = this.modeloActualClave() ?? lista[0].clave;
-            this.seleccionarModelo(clave);
+        next: ({ catalogo, validacion }) => {
+          this.modelos.set(catalogo);
+          this.validacion.set(validacion);
+          this.cargandoInicial.set(false);
+
+          if (catalogo.length > 0) {
+            const inicial = catalogo.find((m) => m.clave === 'neumonia') ?? catalogo[0];
+            this.cargarDetalleModelo(inicial.tipo_categoria, inicial.clave);
           }
         },
         error: (err) => {
-          this.cargandoListado.set(false);
-          this.errorGeneral.set(
-            this.extraerMensajeError(
-              err,
-              'No fue posible obtener el catálogo de modelos probabilísticos.',
-            ),
+          this.cargandoInicial.set(false);
+          this.error.set(
+            err?.error?.detail ?? 'No fue posible cargar el catálogo de modelos probabilísticos.',
           );
         },
       });
-
-    this.revalidarTodos();
   }
 
-  revalidarTodos(): void {
-    this.cargandoValidacion.set(true);
-    this.adminModelosService
-      .obtenerValidacion()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.validacion.set(res);
-          this.cargandoValidacion.set(false);
-        },
-        error: () => {
-          this.cargandoValidacion.set(false);
-        },
-      });
+  cambiarFiltroCategoria(filtro: FiltroCategoriaCatalogo): void {
+    this.filtroCategoria.set(filtro);
+    const filtrados = this.modelosFiltrados();
+    const actual = this.modeloActualClave();
+    if (filtrados.length > 0 && !filtrados.some((m) => m.clave === actual)) {
+      const primero = filtrados[0];
+      this.cargarDetalleModelo(primero.tipo_categoria, primero.clave);
+    }
   }
 
   seleccionarModelo(clave: string): void {
+    if (this.modeloActualClave() === clave && this.detalleCatalogo()) return;
+    const item = this.modelos().find((m) => m.clave === clave);
+    const tipo: TipoModeloCatalogoAdmin = item?.tipo_categoria ?? 'clinico';
+    this.cargarDetalleModelo(tipo, clave);
+  }
+
+  private cargarDetalleModelo(tipo: TipoModeloCatalogoAdmin, clave: string): void {
     this.modeloActualClave.set(clave);
-    this.simulacionActual.set(null);
+    this.cargandoDetalle.set(true);
+    this.error.set(null);
     this.cpdActual.set(null);
+    this.simulacion.set(null);
+    this.simulacionCatalogo.set(null);
     this.errorCpd.set(null);
     this.errorSimulacion.set(null);
-    this.errorGeneral.set(null);
-    this.cargandoDetalle.set(true);
 
     this.adminModelosService
-      .obtenerDetalleModelo(clave)
+      .obtenerDetalleCatalogo(tipo, clave)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (det) => {
-          this.detalle.set(det);
-          const nodoInicial = det.objetivo || det.nodos[0]?.id || null;
-          this.nodoSeleccionadoId.set(nodoInicial);
+          this.detalleCatalogo.set(det);
+          this.nodoSeleccionadoId.set(det.objetivo || det.nodos[0]?.id || null);
           this.cargandoDetalle.set(false);
 
-          if (this.tabActivo() === 'cpds' && nodoInicial) {
-            this.cargarCpdNodo(nodoInicial);
+          if (det.tipo_categoria === 'conceptual') {
+            this.tabActiva.set('ficha');
+            return;
+          }
+          if (!det.permite_simulacion && this.tabActiva() === 'simulador') {
+            this.tabActiva.set('estructura');
+          }
+          if (this.tabActiva() === 'cpds' && det.permite_cpd) {
+            this.cargarCpdActual();
           }
         },
         error: (err) => {
           this.cargandoDetalle.set(false);
-          this.detalle.set(null);
-          this.errorGeneral.set(
-            this.extraerMensajeError(
-              err,
-              `No fue posible cargar la estructura del modelo '${clave}'.`,
-            ),
-          );
+          this.error.set(err?.error?.detail ?? `No fue posible cargar el modelo ${clave}.`);
         },
       });
   }
 
   cambiarTab(tab: TabExploradorModelos): void {
-    this.tabActivo.set(tab);
+    const det = this.detalleCatalogo();
+    if (det && !det.permite_simulacion && tab === 'simulador') {
+      return;
+    }
+    if (det && !det.permite_cpd && tab === 'cpds') {
+      return;
+    }
+    this.tabActiva.set(tab);
     if (tab === 'cpds') {
-      const det = this.detalle();
-      const nodoId = this.nodoSeleccionadoId() ?? det?.objetivo ?? det?.nodos[0]?.id ?? null;
-      if (det && nodoId) {
-        this.nodoSeleccionadoId.set(nodoId);
-        const actual = this.cpdActual();
-        if (!actual || actual.enfermedad !== det.clave || actual.variable !== nodoId) {
-          this.cargarCpdNodo(nodoId);
-        }
-      }
+      this.cargarCpdActual();
     }
   }
 
   seleccionarNodo(nodoId: string): void {
     this.nodoSeleccionadoId.set(nodoId);
-    if (this.tabActivo() === 'cpds') {
-      this.cargarCpdNodo(nodoId);
+    if (this.tabActiva() === 'cpds') {
+      this.cargarCpdActual();
     }
   }
 
-  verCpdDeNodo(nodoId: string): void {
+  abrirCpdDesdeInspector(nodoId: string): void {
+    const det = this.detalleCatalogo();
+    if (!det || !det.permite_cpd) return;
     this.nodoSeleccionadoId.set(nodoId);
-    this.tabActivo.set('cpds');
-    this.cargarCpdNodo(nodoId);
+    this.tabActiva.set('cpds');
+    this.cargarCpdActual();
   }
 
-  cargarCpdNodo(nodoId: string): void {
-    const clave = this.detalle()?.clave ?? this.modeloActualClave();
-    if (!clave || !nodoId) return;
+  private cargarCpdActual(): void {
+    const det = this.detalleCatalogo();
+    const nodo = this.nodoSeleccionadoId();
+    if (!det || !det.permite_cpd || !nodo) return;
 
-    this.nodoSeleccionadoId.set(nodoId);
     this.cargandoCpd.set(true);
     this.errorCpd.set(null);
 
     this.adminModelosService
-      .obtenerCpdNodo(clave, nodoId)
+      .obtenerCpdCatalogo(det.tipo_categoria, det.clave, nodo)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (tabla) => {
-          this.cpdActual.set(tabla);
+        next: (cpd) => {
+          this.cpdActual.set(cpd);
           this.cargandoCpd.set(false);
         },
         error: (err) => {
-          this.cpdActual.set(null);
           this.cargandoCpd.set(false);
-          this.errorCpd.set(
-            this.extraerMensajeError(
-              err,
-              `No fue posible obtener la tabla CPD de '${nodoId}'.`,
-            ),
-          );
+          this.errorCpd.set(err?.error?.detail ?? `No fue posible consultar la CPD de ${nodo}.`);
         },
       });
   }
 
   ejecutarSimulacion(evidencias: Record<string, string>): void {
-    const clave = this.detalle()?.clave ?? this.modeloActualClave();
-    if (!clave) return;
+    const det = this.detalleCatalogo();
+    if (!det || !det.permite_simulacion) return;
 
     this.simulando.set(true);
     this.errorSimulacion.set(null);
 
+    if (det.tipo_categoria === 'clinico') {
+      this.adminModelosService
+        .simularModelo(det.clave, evidencias)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (res) => {
+            this.simulacion.set(res);
+            this.simulando.set(false);
+          },
+          error: (err) => {
+            this.simulando.set(false);
+            this.errorSimulacion.set(err?.error?.detail ?? 'Error al ejecutar simulación clínica.');
+          },
+        });
+      return;
+    }
+
     this.adminModelosService
-      .simularModelo(clave, evidencias)
+      .simularCatalogo(det.tipo_categoria, det.clave, evidencias)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.simulacionActual.set(res);
+          this.simulacionCatalogo.set(res);
           this.simulando.set(false);
         },
         error: (err) => {
           this.simulando.set(false);
           this.errorSimulacion.set(
-            this.extraerMensajeError(
-              err,
-              'No fue posible ejecutar la simulación administrativa.',
-            ),
+            err?.error?.detail ?? 'Error al ejecutar simulación administrativa experimental.',
           );
         },
       });
   }
 
   limpiarSimulacion(): void {
-    this.simulacionActual.set(null);
+    this.simulacion.set(null);
+    this.simulacionCatalogo.set(null);
     this.errorSimulacion.set(null);
   }
 
   irAlGrafoDesdeSimulador(): void {
-    this.tabActivo.set('estructura');
+    this.tabActiva.set('estructura');
   }
 
-  private extraerMensajeError(err: unknown, respaldo: string): string {
-    if (
-      typeof err === 'object' &&
-      err !== null &&
-      'error' in err &&
-      typeof (err as { error?: { detail?: unknown } }).error?.detail === 'string'
-    ) {
-      return (err as { error: { detail: string } }).error.detail;
-    }
-    return respaldo;
+  revalidarModelos(): void {
+    this.adminModelosService
+      .obtenerValidacion()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (val) => this.validacion.set(val),
+      });
   }
 }

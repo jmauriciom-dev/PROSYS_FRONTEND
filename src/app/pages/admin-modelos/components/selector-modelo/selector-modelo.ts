@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ResumenModeloAdmin } from '../../../../core/models/admin-modelos';
+import { ResumenCatalogoModeloAdmin } from '../../../../core/models/admin-modelos';
 
 @Component({
   selector: 'app-selector-modelo',
@@ -11,7 +11,7 @@ import { ResumenModeloAdmin } from '../../../../core/models/admin-modelos';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectorModeloComponent {
-  readonly modelos = input.required<ResumenModeloAdmin[]>();
+  readonly modelos = input.required<ResumenCatalogoModeloAdmin[]>();
   readonly modeloSeleccionado = input<string | null>(null);
   readonly seleccionar = output<string>();
 

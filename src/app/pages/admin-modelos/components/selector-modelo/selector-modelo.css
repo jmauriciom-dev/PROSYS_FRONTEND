@@ -134,3 +134,47 @@
     grid-template-columns: 1fr;
   }
 }
+
+.badge-categoria,
+.badge-sin-pkl {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 2px 8px;
+  text-transform: uppercase;
+}
+
+.badge-categoria[data-tipo='clinico'] {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.badge-categoria[data-tipo='epidemiologico'] {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.badge-categoria[data-tipo='experimental'] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-categoria[data-tipo='bloqueado'] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-categoria[data-tipo='conceptual'] {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.badge-sin-pkl {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.modelo-footer code {
+  font-size: 11px;
+  color: var(--color-primary);
+}
