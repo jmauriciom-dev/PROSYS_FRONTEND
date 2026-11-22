@@ -4,27 +4,37 @@
   gap: 14px;
 }
 
-.avisos-admin {
+.aviso-contexto-sim {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
-  padding: 10px 12px;
-  background: #fff9ec;
+  padding: 12px 14px;
+  background: #fffbeb;
   border: 1px solid #f7dc9b;
-  border-radius: 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #784b00;
 }
 
-.aviso-chip {
-  font-size: 12px;
-  font-weight: 600;
-  color: #825600;
-  background: #ffffff;
-  border: 1px solid #f1d48a;
-  border-radius: 999px;
-  padding: 3px 10px;
-  display: inline-flex;
+.aviso-linea {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.ver-limitaciones summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.ver-limitaciones ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text);
 }
 
 .simulador-layout {

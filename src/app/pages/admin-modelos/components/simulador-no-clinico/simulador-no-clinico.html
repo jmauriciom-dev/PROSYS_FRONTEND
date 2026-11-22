@@ -1,11 +1,23 @@
 <div class="sim-nc-layout">
   <section class="sim-nc-panel">
     <header class="sim-nc-head">
-      <span class="badge-admin-exp">Solo administrador · Modelo {{ detalle().tipo_categoria }}</span>
-      <h3>Simulador administrativo experimental</h3>
+      <div class="aviso-contexto-nc" role="note">
+        <p class="aviso-nc-texto">
+          <strong>Simulación administrativa:</strong>
+          no crea consulta, no modifica historial, no modifica el archivo PKL y no constituye diagnóstico.
+        </p>
+        <details class="ver-limitaciones-nc">
+          <summary>Ver limitaciones</summary>
+          <ul>
+            @for (lim of detalle().limitaciones; track lim) {
+              <li>{{ lim }}</li>
+            }
+          </ul>
+        </details>
+      </div>
+      <h3>Simulación administrativa</h3>
       <p>
         Ejecuta inferencia bayesiana directa en memoria para <strong>{{ detalle().nombre_legible }}</strong>.
-        No constituye diagnóstico, no genera señal clínica y no se guarda en historial.
       </p>
     </header>
 

@@ -1,323 +1,337 @@
 <div class="explorador-page">
   <header class="explorador-header">
     <div>
-      <h1>Explorador de modelos probabilísticos</h1>
-      <p>
-        Inspección técnica administrativa de redes bayesianas clínicas, epidemiológicas SUSALUD,
-        modelos experimentales, modelos bloqueados y diseños conceptuales.
-      </p>
+      <h1>Modelos probabilísticos</h1>
+      <p>Consulta la estructura, variables, métricas y limitaciones de los modelos configurados en ProSys.</p>
     </div>
 
     <div class="header-acciones">
-      @if (validacion(); as val) {
-        <span class="pill-validacion" [class.ok]="val.todos_validos" [class.alerta]="!val.todos_validos">
-          {{
-            val.todos_validos
-              ? 'PKLs clínicos validados (' + val.modelos.length + '/4)'
-              : 'Validación clínica con alertas'
-          }}
-        </span>
-      }
-      <button type="button" class="btn-revalidar" (click)="revalidarModelos()">
-        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
-        Revalidar PKL clínicos
+      <span class="pill-solo-admin">Solo administrador</span>
+      <button
+        type="button"
+        class="btn-revalidar"
+        [disabled]="comprobandoModelos()"
+        title="Verifica que los archivos puedan cargarse y que sus estructuras probabilísticas sean consistentes."
+        aria-label="Comprobar modelos"
+        (click)="revalidarModelos()"
+      >
+        <i class="fa-solid fa-stethoscope" aria-hidden="true"></i>
+        {{ comprobandoModelos() ? 'Comprobando…' : 'Comprobar modelos' }}
       </button>
     </div>
   </header>
 
   <div class="aviso-solo-lectura" role="note">
-    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-    <span>
-      Módulo exclusivo de administrador en modo lectura e inspección técnica. Ninguna consulta o simulación
-      modifica modelos PKL ni escribe en el historial clínico de Supabase.
-    </span>
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    <span>Vista de solo lectura. Las acciones de esta página no modifican modelos ni crean consultas clínicas.</span>
   </div>
 
+  @if (validacion(); as val) {
+    <div class="estado-validacion-banner" [class.ok]="val.todos_validos" [class.alerta]="!val.todos_validos" role="status">
+      <i [class]="val.todos_validos ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'" aria-hidden="true"></i>
+      <span>
+        {{
+          val.todos_validos
+            ? val.modelos.length + ' modelos clínicos disponibles (estructura válida en PKL).'
+            : 'Se detectaron observaciones al comprobar los modelos clínicos.'
+        }}
+      </span>
+    </div>
+  }
+
+  @if (errorValidacion()) {
+    <div class="aviso-contextual bloqueo" role="alert">{{ errorValidacion() }}</div>
+  }
+
+  <div class="visually-hidden" aria-live="polite">{{ anuncioEstado() }}</div>
+
   @if (cargandoInicial()) {
-    <div class="caja-carga">Cargando catálogo completo de modelos probabilísticos...</div>
+    <div class="caja-carga" role="status">Cargando catálogo de modelos probabilísticos…</div>
   } @else if (error() && modelos().length === 0) {
     <div class="caja-error" role="alert">
       <span>{{ error() }}</span>
       <button type="button" class="btn-reintentar" (click)="cargarDatosIniciales()">Reintentar</button>
     </div>
+  } @else if (modelos().length === 0) {
+    <div class="caja-carga" role="status">No hay modelos registrados en el catálogo.</div>
   } @else {
-    <nav class="filtros-catalogo" aria-label="Filtrar modelos por categoría">
-      @for (cat of categoriasFiltro; track cat.valor) {
-        <button
-          type="button"
-          class="filtro-btn"
-          [class.activo]="filtroCategoria() === cat.valor"
-          [attr.data-filtro]="cat.valor"
-          (click)="cambiarFiltroCategoria(cat.valor)"
-        >
-          <span>{{ cat.etiqueta }}</span>
-          <span class="filtro-count">{{ conteosPorCategoria()[cat.valor] }}</span>
-        </button>
-      }
-    </nav>
-
-    <app-selector-modelo
-      [modelos]="modelosFiltrados()"
-      [modeloSeleccionado]="modeloActualClave()"
-      (seleccionar)="seleccionarModelo($event)"
-    />
-
-    @if (cargandoDetalle()) {
-      <div class="caja-carga">Cargando estructura e información del modelo seleccionado...</div>
-    } @else if (error()) {
-      <div class="caja-error" role="alert">
-        <span>{{ error() }}</span>
-        <button type="button" class="btn-reintentar" (click)="cargarDatosIniciales()">Reintentar</button>
+    <div class="explorador-workspace">
+      <div class="columna-navegador">
+        <app-selector-modelo
+          [modelos]="modelosFiltrados()"
+          [modeloSeleccionado]="modeloActualClave()"
+          [filtroCategoria]="filtroCategoria()"
+          [busqueda]="busquedaModelo()"
+          [conteosPorCategoria]="conteosPorCategoria()"
+          (seleccionar)="seleccionarModelo($event)"
+          (cambiarFiltro)="cambiarFiltroCategoria($event)"
+          (cambiarBusqueda)="actualizarBusqueda($event)"
+        />
       </div>
-    } @else if (detalleCatalogo(); as detCat) {
-      @if (detCat.tipo_categoria === 'conceptual') {
-        <section class="panel-conceptual" aria-label="Diseño conceptual bloqueado sin PKL">
-          <header class="conceptual-header">
-            <div>
-              <div class="conceptual-badges">
-                <span class="badge-conceptual">CONCEPTUAL</span>
-                <span class="pill-estado">{{ detCat.estado }}</span>
+
+      <section class="columna-detalle" aria-label="Detalle del modelo seleccionado">
+        @if (cargandoDetalle()) {
+          <div class="caja-carga" role="status">Cargando estructura del modelo…</div>
+        } @else if (errorDetalle()) {
+          <div class="caja-error" role="alert">
+            <span>{{ errorDetalle() }}</span>
+            <button type="button" class="btn-reintentar" (click)="reintentarDetalle()">Reintentar</button>
+          </div>
+        } @else if (detalleCatalogo(); as detCat) {
+          <header class="modelo-cabecera">
+            <div class="modelo-titular">
+              <h2>{{ detCat.nombre_legible }}</h2>
+              <div class="modelo-submeta">
+                <code>{{ detCat.objetivo }}</code>
+                <span>· Versión {{ detCat.version }}</span>
+                <button
+                  type="button"
+                  class="btn-copiar-id"
+                  (click)="copiarIdentificadorModelo(detCat.objetivo)"
+                >
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                  Copiar identificador
+                </button>
+                @if (identificadorCopiadoMsg()) {
+                  <span class="msg-id-copiado" role="status">{{ identificadorCopiadoMsg() }}</span>
+                }
               </div>
-              <h2>
-                {{ detCat.nombre_legible }}
-                <span>({{ detCat.nombre_modelo }})</span>
-              </h2>
             </div>
 
-            <div class="conceptual-flags">
-              <span class="flag-chip">{{ detCat.diseno_conceptual?.pacientes_reales ?? 2 }} pacientes reales</span>
-              <span class="flag-chip">Sin archivo PKL</span>
-              <span class="flag-chip">Sin tablas CPD</span>
-              <span class="flag-chip">Sin simulador</span>
-              <span class="flag-chip">Datos sintéticos generados: No</span>
+            <div class="modelo-insignias">
+              <span class="badge-cabecera tipo" [attr.data-tipo]="detCat.tipo_categoria">
+                {{ tipoCabeceraLegible() }}
+              </span>
+              <span
+                class="badge-cabecera estructura"
+                [class.valida]="detCat.tiene_pkl && detCat.validado"
+              >
+                {{ estadoEstructuraCabecera() }}
+              </span>
             </div>
           </header>
 
-          <div class="conceptual-grid">
-            <article class="conceptual-card">
-              <h3>Motivo del bloqueo metodológico</h3>
-              <p>{{ detCat.diseno_conceptual?.motivo_bloqueo }}</p>
-              <p class="regla-cie">
-                <strong>Regla CIE-10:</strong> <code>{{ detCat.diseno_conceptual?.regla_cie10 }}</code>
-              </p>
-            </article>
-
-            <article class="conceptual-card">
-              <h3>Variables clínicas requeridas ({{ detCat.diseno_conceptual?.variables_clinicas_requeridas?.length ?? 0 }})</h3>
-              <div class="vars-requeridas">
-                @for (v of detCat.diseno_conceptual?.variables_clinicas_requeridas ?? []; track v) {
-                  <code>{{ v }}</code>
-                }
-              </div>
-              @if ((detCat.diseno_conceptual?.variables_propuestas?.length ?? 0) > 0) {
-                <ul class="lista-propuestas">
-                  @for (vp of detCat.diseno_conceptual?.variables_propuestas ?? []; track $index) {
-                    <li>
-                      <code>{{ vp['nombre'] }}</code>: {{ vp['descripcion'] }}
-                    </li>
-                  }
-                </ul>
-              }
-            </article>
-          </div>
-
-          <article class="conceptual-card">
-            <h3>Estructura conceptual propuesta (sin entrenar)</h3>
-            @if (aristasConceptuales().length > 0) {
-              <ul class="aristas-conceptuales">
-                @for (arista of aristasConceptuales(); track $index) {
-                  <li>
-                    <code>{{ arista.origen }}</code>
-                    <span aria-hidden="true">→</span>
-                    <code>{{ arista.destino }}</code>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p>Diseño conceptual pendiente de entrenamiento cuando exista cohorte clínica suficiente.</p>
-            }
-          </article>
-
-          @if (detCat.limitaciones.length > 0) {
-            <article class="conceptual-card">
-              <h3>Limitaciones registradas</h3>
-              <ul class="lista-limitaciones-conc">
-                @for (lim of detCat.limitaciones; track lim) {
-                  <li>{{ lim }}</li>
-                }
-              </ul>
-            </article>
-          }
-        </section>
-      } @else if (detalle(); as detEstructura) {
-        <section class="contenido-modelo">
-          <div class="resumen-barra">
-            <div class="resumen-identidad">
-              <h2>
-                {{ detCat.nombre_legible }}
-                <span>({{ detCat.nombre_modelo }})</span>
-              </h2>
-              <div class="resumen-pills">
-                <span class="pill-estado">{{ detCat.estado }}</span>
-                <span class="pill-dato">Categoría: {{ detCat.tipo_categoria }}</span>
-                <span class="pill-dato">{{ detCat.numero_nodos }} nodos</span>
-                <span class="pill-dato">{{ detCat.numero_aristas }} aristas</span>
-                <span class="pill-dato">{{ detCat.numero_cpds }} CPDs</span>
-                @if (detCat.archivo_pkl?.sha256) {
-                  <span class="pill-dato">SHA-256: <code>{{ detCat.archivo_pkl!.sha256.slice(0, 12) }}...</code></span>
-                }
-              </div>
+          @if (avisoModeloActual(); as aviso) {
+            <div class="aviso-contextual" [class]="aviso.tono" role="note">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              <span>{{ aviso.texto }}</span>
             </div>
+          }
 
-            <div class="tabs-nav" role="tablist" aria-label="Vistas del explorador de modelo">
+          <div class="tabs-nav" role="tablist" aria-label="Vistas del modelo">
+            <button
+              id="tab-resumen"
+              type="button"
+              role="tab"
+              class="tab-btn"
+              [class.activo]="tabActiva() === 'resumen'"
+              [attr.aria-selected]="tabActiva() === 'resumen'"
+              aria-controls="panel-resumen"
+              (click)="cambiarTab('resumen')"
+            >
+              Resumen
+            </button>
+
+            @if (detCat.tipo_categoria !== 'conceptual') {
               <button
+                id="tab-estructura"
                 type="button"
                 role="tab"
                 class="tab-btn"
                 [class.activo]="tabActiva() === 'estructura'"
+                [attr.aria-selected]="tabActiva() === 'estructura'"
+                aria-controls="panel-estructura"
                 (click)="cambiarTab('estructura')"
               >
-                Estructura y grafo
+                Estructura
               </button>
-              <button
-                type="button"
-                role="tab"
-                class="tab-btn"
-                [class.activo]="tabActiva() === 'cpds'"
-                (click)="cambiarTab('cpds')"
-              >
-                Tablas CPD
-              </button>
+
+              @if (detCat.permite_cpd) {
+                <button
+                  id="tab-cpds"
+                  type="button"
+                  role="tab"
+                  class="tab-btn"
+                  [class.activo]="tabActiva() === 'cpds'"
+                  [attr.aria-selected]="tabActiva() === 'cpds'"
+                  aria-controls="panel-cpds"
+                  (click)="cambiarTab('cpds')"
+                >
+                  Tablas de probabilidad
+                </button>
+              }
+
               @if (detCat.permite_simulacion) {
                 <button
+                  id="tab-simulador"
                   type="button"
                   role="tab"
                   class="tab-btn"
                   [class.activo]="tabActiva() === 'simulador'"
+                  [attr.aria-selected]="tabActiva() === 'simulador'"
+                  aria-controls="panel-simulador"
                   (click)="cambiarTab('simulador')"
                 >
-                  Simulador
+                  Simulación
                 </button>
               }
-              <button
-                type="button"
-                role="tab"
-                class="tab-btn"
-                [class.activo]="tabActiva() === 'ficha'"
-                (click)="cambiarTab('ficha')"
-              >
-                Ficha técnica
-              </button>
-            </div>
+            }
+
+            <button
+              id="tab-ficha"
+              type="button"
+              role="tab"
+              class="tab-btn"
+              [class.activo]="tabActiva() === 'ficha'"
+              [attr.aria-selected]="tabActiva() === 'ficha'"
+              aria-controls="panel-ficha"
+              (click)="cambiarTab('ficha')"
+            >
+              Información técnica
+            </button>
           </div>
 
-          @if (detCat.tipo_categoria === 'bloqueado') {
-            <div class="aviso-bloqueado" role="note">
-              <i class="fa-solid fa-ban" aria-hidden="true"></i>
-              <span>
-                <strong>Modelo bloqueado metodológicamente:</strong>
-                se permite únicamente la inspección técnica del PKL, grafo, tablas CPD y métricas por administrador.
-                El simulador está deshabilitado.
-              </span>
-            </div>
-          }
-
-          @if (detCat.advertencias.length > 0) {
-            <div class="caja-advertencia" role="note">
-              @for (adv of detCat.advertencias; track adv) {
-                <p><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ adv }}</p>
-              }
-            </div>
-          }
-
           @switch (tabActiva()) {
-            @case ('estructura') {
-              <div class="estructura-grid">
-                <div class="grafo-caja">
-                  <app-grafo-bayesiano
-                    [detalle]="detEstructura"
-                    [nodoSeleccionado]="nodoSeleccionadoId()"
-                    [simulacion]="simulacionParaGrafo()"
-                    (seleccionarNodo)="seleccionarNodo($event)"
-                  />
-                </div>
-                <app-inspector-nodo
-                  [nodo]="nodoSeleccionado()"
-                  [todosNodos]="detEstructura.nodos"
-                  [simulacion]="simulacionParaGrafo()"
-                  (verCpd)="abrirCpdDesdeInspector($event)"
-                  (seleccionarRelacionado)="seleccionarNodo($event)"
-                />
+            @case ('resumen') {
+              <div id="panel-resumen" role="tabpanel" aria-labelledby="tab-resumen" class="tab-panel">
+                <app-resumen-modelo [detalle]="detCat" />
               </div>
+            }
+
+            @case ('estructura') {
+              @if (detalle(); as detEstructura) {
+                <div id="panel-estructura" role="tabpanel" aria-labelledby="tab-estructura" class="tab-panel">
+                  <div class="estructura-grid">
+                    <div class="grafo-caja">
+                      <app-grafo-bayesiano
+                        [detalle]="detEstructura"
+                        [nodoSeleccionado]="nodoSeleccionadoId()"
+                        [simulacion]="simulacionParaGrafo()"
+                        (seleccionarNodo)="seleccionarNodo($event)"
+                      />
+                    </div>
+                    <app-inspector-nodo
+                      [nodo]="nodoSeleccionado()"
+                      [todosNodos]="detEstructura.nodos"
+                      [simulacion]="simulacionParaGrafo()"
+                      (verCpd)="abrirCpdDesdeInspector($event)"
+                      (seleccionarRelacionado)="seleccionarNodo($event)"
+                    />
+                  </div>
+                </div>
+              }
             }
 
             @case ('cpds') {
-              <div class="tab-caja">
-                <app-tabla-cpd
-                  [nodos]="detEstructura.nodos"
-                  [nodoSeleccionado]="nodoSeleccionadoId()"
-                  [cpd]="cpdActual()"
-                  [cargando]="cargandoCpd()"
-                  [error]="errorCpd()"
-                  (cambiarNodo)="seleccionarNodo($event)"
-                />
-              </div>
+              @if (detalle(); as detEstructura) {
+                <div id="panel-cpds" role="tabpanel" aria-labelledby="tab-cpds" class="tab-panel">
+                  <app-tabla-cpd
+                    [nodos]="detEstructura.nodos"
+                    [nodoSeleccionado]="nodoSeleccionadoId()"
+                    [cpd]="cpdActual()"
+                    [cargando]="cargandoCpd()"
+                    [error]="errorCpd()"
+                    (cambiarNodo)="seleccionarNodo($event)"
+                  />
+                </div>
+              }
             }
 
             @case ('simulador') {
-              <div class="tab-caja">
-                @if (detCat.tipo_categoria === 'clinico') {
-                  <app-simulador-modelo
+              @if (detalle(); as detEstructura) {
+                <div id="panel-simulador" role="tabpanel" aria-labelledby="tab-simulador" class="tab-panel">
+                  @if (detCat.tipo_categoria === 'clinico') {
+                    <app-simulador-modelo
+                      [detalle]="detEstructura"
+                      [cargando]="simulando()"
+                      [simulacion]="simulacion()"
+                      [error]="errorSimulacion()"
+                      (ejecutar)="ejecutarSimulacion($event)"
+                      (limpiar)="limpiarSimulacion()"
+                      (irAlGrafo)="irAlGrafoDesdeSimulador()"
+                    />
+                  } @else {
+                    <app-simulador-no-clinico
+                      [detalle]="detCat"
+                      [simulando]="simulando()"
+                      [simulacion]="simulacionCatalogo()"
+                      [error]="errorSimulacion()"
+                      (simular)="ejecutarSimulacion($event)"
+                      (verEnGrafo)="irAlGrafoDesdeSimulador()"
+                    />
+                  }
+                </div>
+              }
+            }
+
+            @case ('ficha') {
+              <div id="panel-ficha" role="tabpanel" aria-labelledby="tab-ficha" class="tab-panel">
+                @if (detCat.tipo_categoria === 'conceptual') {
+                  <section class="panel-conceptual" aria-label="Especificación conceptual sin PKL">
+                    <div class="conceptual-flags">
+                      <span class="flag-chip">{{ detCat.diseno_conceptual?.pacientes_reales ?? 2 }} pacientes reales</span>
+                      <span class="flag-chip">Sin archivo PKL</span>
+                      <span class="flag-chip">Sin tablas CPD</span>
+                      <span class="flag-chip">Sin simulador</span>
+                      <span class="flag-chip">Datos sintéticos generados: No</span>
+                    </div>
+
+                    <div class="conceptual-grid">
+                      <article class="conceptual-card">
+                        <h3>Motivo del bloqueo metodológico</h3>
+                        <p>{{ detCat.diseno_conceptual?.motivo_bloqueo }}</p>
+                        <p>
+                          <strong>Regla CIE-10:</strong> <code>{{ detCat.diseno_conceptual?.regla_cie10 }}</code>
+                        </p>
+                      </article>
+
+                      <article class="conceptual-card">
+                        <h3>Variables clínicas requeridas ({{ detCat.diseno_conceptual?.variables_clinicas_requeridas?.length ?? 0 }})</h3>
+                        <div class="vars-requeridas">
+                          @for (v of detCat.diseno_conceptual?.variables_clinicas_requeridas ?? []; track v) {
+                            <code>{{ v }}</code>
+                          }
+                        </div>
+                      </article>
+                    </div>
+
+                    <article class="conceptual-card">
+                      <h3>Estructura conceptual propuesta (sin entrenar)</h3>
+                      @if (aristasConceptuales().length > 0) {
+                        <ul class="aristas-conceptuales">
+                          @for (arista of aristasConceptuales(); track $index) {
+                            <li>
+                              <code>{{ arista.origen }}</code>
+                              <span aria-hidden="true">→</span>
+                              <code>{{ arista.destino }}</code>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </article>
+
+                    @if (detCat.limitaciones.length > 0) {
+                      <article class="conceptual-card">
+                        <h3>Limitaciones registradas</h3>
+                        <ul class="lista-limitaciones-conc">
+                          @for (lim of detCat.limitaciones; track lim) {
+                            <li>{{ lim }}</li>
+                          }
+                        </ul>
+                      </article>
+                    }
+                  </section>
+                } @else if (detalle(); as detEstructura) {
+                  <app-ficha-modelo
                     [detalle]="detEstructura"
-                    [cargando]="simulando()"
-                    [simulacion]="simulacion()"
-                    [error]="errorSimulacion()"
-                    (ejecutar)="ejecutarSimulacion($event)"
-                    (limpiar)="limpiarSimulacion()"
-                    (irAlGrafo)="irAlGrafoDesdeSimulador()"
-                  />
-                } @else {
-                  <app-simulador-no-clinico
-                    [detalle]="detCat"
-                    [simulando]="simulando()"
-                    [simulacion]="simulacionCatalogo()"
-                    [error]="errorSimulacion()"
-                    (simular)="ejecutarSimulacion($event)"
-                    (verEnGrafo)="irAlGrafoDesdeSimulador()"
+                    [detalleCatalogo]="detCat"
                   />
                 }
               </div>
             }
-
-            @case ('ficha') {
-              @if (metricasNoClinicas(); as mNc) {
-                <section class="metricas-epi-admin" aria-label="Métricas epidemiológicas o experimentales">
-                  <h3>Métricas de evaluación en partición test ({{ detCat.tipo_categoria }})</h3>
-                  <dl class="kpis-no-clinicos">
-                    <div><dt>ROC-AUC</dt><dd>{{ mNc.roc_auc !== null ? (mNc.roc_auc | number: '1.4-4') : 'N/D' }}</dd></div>
-                    <div><dt>PR-AUC</dt><dd>{{ mNc.pr_auc !== null ? (mNc.pr_auc | number: '1.5-5') : 'N/D' }}</dd></div>
-                    <div><dt>Brier score</dt><dd>{{ mNc.brier_score !== null ? (mNc.brier_score | number: '1.6-6') : 'N/D' }}</dd></div>
-                    <div><dt>Log-Loss</dt><dd>{{ mNc.log_loss !== null ? (mNc.log_loss | number: '1.4-4') : 'N/D' }}</dd></div>
-                    <div><dt>ECE</dt><dd>{{ mNc.ece !== null ? (mNc.ece | number: '1.6-6') : 'N/D' }}</dd></div>
-                    <div><dt>Prevalencia base</dt><dd>{{ mNc.prevalencia_base !== null ? ((mNc.prevalencia_base * 100) | number: '1.4-4') + '%' : 'N/D' }}</dd></div>
-                    <div><dt>Ratio PR / prev.</dt><dd>{{ mNc.ratio_pr_sobre_prevalencia !== null ? (mNc.ratio_pr_sobre_prevalencia | number: '1.2-2') + 'x' : 'N/D' }}</dd></div>
-                    <div><dt>Estado umbral</dt><dd>{{ mNc.estado_umbral }}</dd></div>
-                  </dl>
-                  @if (detCat.archivo_pkl?.sha256) {
-                    <p class="sha-completo">
-                      <strong>SHA-256 completo del PKL:</strong> <code>{{ detCat.archivo_pkl!.sha256 }}</code>
-                    </p>
-                  }
-                </section>
-              }
-
-              <div class="tab-caja">
-                <app-ficha-modelo [detalle]="detEstructura" />
-              </div>
-            }
           }
-        </section>
-      }
-    }
+        }
+      </section>
+    </div>
   }
 </div>

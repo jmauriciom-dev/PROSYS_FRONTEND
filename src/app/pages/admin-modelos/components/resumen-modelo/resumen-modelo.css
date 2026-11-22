@@ -1,0 +1,126 @@
+.resumen-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.indicadores-rapidos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.indicador-item {
+  background: #f8fbfe;
+  border: 1px solid #dde8f3;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ind-label {
+  font-size: 12px;
+  color: #4f647a;
+}
+
+.ind-valor {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.etiquetas-contexto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.etiqueta-fuente {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #edf5ff;
+  border: 1px solid #c9dff9;
+  color: #134284;
+}
+
+.etiqueta-fuente.bloqueo {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.ficha-preguntas {
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  overflow: hidden;
+}
+
+.pregunta-fila {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #edf3f8;
+}
+
+.pregunta-fila:last-child {
+  border-bottom: none;
+}
+
+.pregunta-fila dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.pregunta-fila dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.ayuda-metricas {
+  border: 1px solid #dde8f3;
+  border-radius: 10px;
+  background: #f8fbfe;
+  padding: 12px 16px;
+}
+
+.ayuda-metricas summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.ayuda-contenido {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ayuda-contenido p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+@media (max-width: 900px) {
+  .indicadores-rapidos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pregunta-fila {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

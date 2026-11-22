@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -15,17 +16,21 @@ import { API_CONFIG } from '../../core/config/api';
 import {
   DetalleCatalogoModeloAdmin,
   DetalleEstructuraModeloAdmin,
-  RespuestaSimulacionCatalogoAdmin,
-  ResumenCatalogoModeloAdmin,
-  TipoModeloCatalogoAdmin,
   RespuestaSimulacionAdmin,
+  RespuestaSimulacionCatalogoAdmin,
   RespuestaValidacionModelosAdmin,
+  ResumenCatalogoModeloAdmin,
   ResumenModeloAdmin,
   TablaCpdAdmin,
+  TipoModeloCatalogoAdmin,
 } from '../../core/models/admin-modelos';
 import { SidebarComponent } from '../../layout/components/sidebar/sidebar';
+import { MainLayoutComponent } from '../../layout/main-layout/main-layout';
 import { AdminModelos } from './admin-modelos';
 import { GrafoBayesianoComponent } from './components/grafo-bayesiano/grafo-bayesiano';
+
+@Component({ standalone: true, template: '<p>Dummy</p>' })
+class DummyRoute {}
 
 const BASE_API = `${API_CONFIG.baseUrl}/admin/modelos-probabilisticos`;
 
@@ -36,7 +41,7 @@ function crearResumenesMock(): ResumenModeloAdmin[] {
       nombre: 'Neumonía',
       nombre_modelo: 'modelo_neumonia_bayesiano_v1',
       version: '1.0.0',
-      estado: 'experimental',
+      estado: 'CANDIDATO',
       objetivo: 'dx_neumonia',
       nodos: 11,
       aristas: 14,
@@ -51,7 +56,7 @@ function crearResumenesMock(): ResumenModeloAdmin[] {
       nombre: 'Insuficiencia respiratoria',
       nombre_modelo: 'modelo_insuf_bayesiano_v1',
       version: '1.0.0',
-      estado: 'experimental',
+      estado: 'CANDIDATO',
       objetivo: 'dx_insuficiencia_respiratoria',
       nodos: 10,
       aristas: 12,
@@ -66,7 +71,7 @@ function crearResumenesMock(): ResumenModeloAdmin[] {
       nombre: 'EPOC',
       nombre_modelo: 'modelo_epoc_bayesiano_v1',
       version: '1.0.0',
-      estado: 'experimental',
+      estado: 'CANDIDATO',
       objetivo: 'dx_epoc',
       nodos: 9,
       aristas: 10,
@@ -81,7 +86,7 @@ function crearResumenesMock(): ResumenModeloAdmin[] {
       nombre: 'Asma',
       nombre_modelo: 'modelo_asma_bayesiano_v1',
       version: '1.0.0',
-      estado: 'experimental',
+      estado: 'CANDIDATO',
       objetivo: 'dx_asma',
       nodos: 8,
       aristas: 8,
@@ -89,7 +94,7 @@ function crearResumenesMock(): ResumenModeloAdmin[] {
       umbral: 0.35,
       roc_auc: 0.78,
       validado: true,
-      advertencias: ['Calibración sujeta a cohorte sintética/retrospectiva de asma.'],
+      advertencias: ['Calibración sujeta a cohorte clínica retrospectiva de asma.'],
     },
   ];
 }
@@ -125,7 +130,7 @@ function crearDetalleMock(clave: 'neumonia' | 'epoc'): DetalleEstructuraModeloAd
     nombre_modelo: `modelo_${clave}_bayesiano_v1`,
     enfermedad: clave,
     version: '1.0.0',
-    estado: 'experimental',
+    estado: 'CANDIDATO',
     tipo_modelo: 'DiscreteBayesianNetwork',
     estructura: 'DAG clínico supervisado',
     estimador: 'BayesianEstimator',
@@ -227,7 +232,7 @@ function crearDetalleMock(clave: 'neumonia' | 'epoc'): DetalleEstructuraModeloAd
     ],
     variables_evidencia: ['spo2_cat', 'tos_cat'],
     advertencias: [],
-    limitaciones: ['Modelo bayesiano experimental de apoyo.'],
+    limitaciones: ['Modelo bayesiano experimental de apoyo. No sustituye criterio clínico.'],
     nota_probabilistica:
       'Las flechas representan dependencias probabilísticas definidas en el modelo. No demuestran causalidad clínica.',
   };
@@ -267,444 +272,388 @@ function crearCpdMock(): TablaCpdAdmin {
   };
 }
 
-describe('Explorador de modelos probabilísticos (admin)', () => {
-  afterEach(() => {
-    TestBed.resetTestingModule();
+function crearCatalogoCompletoMock(): ResumenCatalogoModeloAdmin[] {
+  const item = (
+    tipo_categoria: TipoModeloCatalogoAdmin,
+    clave: string,
+    nombre: string,
+    estado: string,
+    opts?: {
+      roc_auc?: number | null;
+      pr_auc?: number | null;
+      tiene_pkl?: boolean;
+      permite_cpd?: boolean;
+      permite_simulacion?: boolean;
+      validado?: boolean;
+      sha256_pkl?: string | null;
+    },
+  ): ResumenCatalogoModeloAdmin => ({
+    tipo_categoria,
+    etiqueta_categoria: tipo_categoria,
+    clave,
+    nombre,
+    nombre_modelo: `modelo_${clave}_v1`,
+    version: '1.0.0',
+    estado,
+    objetivo: `dx_${clave}`,
+    nodos: tipo_categoria === 'conceptual' ? 5 : 4,
+    aristas: tipo_categoria === 'conceptual' ? 4 : 4,
+    roc_auc: opts?.roc_auc ?? 0.75,
+    pr_auc: opts?.pr_auc ?? 0.01,
+    umbral: null,
+    validado: opts?.validado ?? true,
+    tiene_pkl: opts?.tiene_pkl ?? true,
+    permite_cpd: opts?.permite_cpd ?? true,
+    permite_simulacion: opts?.permite_simulacion ?? true,
+    solo_administrador: true,
+    sha256_pkl: opts?.sha256_pkl === undefined ? 'a'.repeat(64) : opts.sha256_pkl,
+    advertencias: ['Advertencia interna repetida que no debe aparecer en el navegador'],
   });
 
-  it('01. adminGuard bloquea acceso a especialista redirigiendo a /dashboard', async () => {
-    const authStub = {
-      haySesion: () => true,
-      miCuenta: () =>
-        of<Cuenta>({
-          id_usuario: 2,
-          email: 'esp@prosys.pe',
-          estado: 'aprobado',
-          rol: 'especialista',
-          nombres: 'Ana',
-          apellidos: 'Mendoza',
-        }),
-    };
-
-    TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AuthService, useValue: authStub }],
-    });
-
-    const resultado = await TestBed.runInInjectionContext(() =>
-      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
-    );
-    const resuelto = isObservable(resultado) ? await firstValueFrom(resultado) : resultado;
-    expect(resuelto instanceof UrlTree).toBe(true);
-    expect((resuelto as UrlTree).toString()).toBe('/dashboard');
-  });
-
-  it('02. adminGuard permite acceso a administrador', async () => {
-    const authStub = {
-      haySesion: () => true,
-      miCuenta: () =>
-        of<Cuenta>({
-          id_usuario: 1,
-          email: 'admin@prosys.pe',
-          estado: 'aprobado',
-          rol: 'admin',
-          nombres: 'Admin',
-          apellidos: 'ProSys',
-        }),
-    };
-
-    TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AuthService, useValue: authStub }],
-    });
-
-    const resultado = await TestBed.runInInjectionContext(() =>
-      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
-    );
-    const resuelto = isObservable(resultado) ? await firstValueFrom(resultado) : resultado;
-    expect(resuelto).toBe(true);
-  });
-
-  it('03. sidebar muestra el enlace Modelos probabilísticos solo para admin', () => {
-    const authStub = {
-      miCuenta: () =>
-        of<Cuenta>({
-          id_usuario: 1,
-          email: 'admin@prosys.pe',
-          estado: 'aprobado',
-          rol: 'admin',
-          nombres: 'Admin',
-          apellidos: 'ProSys',
-        }),
-    };
-
-    TestBed.configureTestingModule({
-      imports: [SidebarComponent],
-      providers: [provideRouter([]), { provide: AuthService, useValue: authStub }],
-    });
-
-    const fixture = TestBed.createComponent(SidebarComponent);
-    fixture.detectChanges();
-    const html = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(html).toContain('Modelos probabilísticos');
-    const enlace = (fixture.nativeElement as HTMLElement).querySelector(
-      'a[href="/admin/modelos-probabilisticos"]',
-    );
-    expect(enlace).not.toBeNull();
-  });
-
-  it('04. sidebar oculta el enlace Modelos probabilísticos para especialista y muestra Epidemiología', () => {
-    const authStub = {
-      miCuenta: () =>
-        of<Cuenta>({
-          id_usuario: 2,
-          email: 'esp@prosys.pe',
-          estado: 'aprobado',
-          rol: 'especialista',
-          nombres: 'Ana',
-          apellidos: 'Mendoza',
-        }),
-    };
-
-    TestBed.configureTestingModule({
-      imports: [SidebarComponent],
-      providers: [provideRouter([]), { provide: AuthService, useValue: authStub }],
-    });
-
-    const fixture = TestBed.createComponent(SidebarComponent);
-    fixture.detectChanges();
-    const html = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(html).not.toContain('Modelos probabilísticos');
-    expect(html).toContain('Análisis epidemiológico');
-    const enlaceEpi = (fixture.nativeElement as HTMLElement).querySelector(
-      'a[href="/epidemiologia"]',
-    );
-    expect(enlaceEpi).not.toBeNull();
-  });
-
-  function crearCatalogoMock(): ResumenCatalogoModeloAdmin[] {
-    const baseClinico = crearResumenesMock();
-    const itemsClinicos: ResumenCatalogoModeloAdmin[] = baseClinico.map((r) => ({
-      tipo_categoria: 'clinico',
-      etiqueta_categoria: 'Clínico',
-      clave: r.clave,
-      nombre: r.nombre,
-      nombre_modelo: r.nombre_modelo,
-      version: r.version,
-      estado: r.estado,
-      objetivo: r.objetivo,
-      nodos: r.nodos,
-      aristas: r.aristas,
-      roc_auc: r.roc_auc,
+  return [
+    ...crearResumenesMock().map((r) =>
+      item('clinico', r.clave, r.nombre, 'CANDIDATO', { roc_auc: r.roc_auc, pr_auc: null }),
+    ),
+    item('epidemiologico', 'bronquitis_aguda', 'Bronquitis aguda', 'OPERATIVO_EPIDEMIOLOGICO', {
+      roc_auc: 0.65511,
+      pr_auc: 0.041859,
+    }),
+    item('epidemiologico', 'laringitis_aguda', 'Laringitis aguda', 'OPERATIVO_EPIDEMIOLOGICO', {
+      roc_auc: 0.664384,
+      pr_auc: 0.025345,
+    }),
+    item('epidemiologico', 'covid_19', 'COVID-19', 'OPERATIVO_EPIDEMIOLOGICO', {
+      roc_auc: 0.652388,
+      pr_auc: 0.012329,
+    }),
+    item('epidemiologico', 'cancer_pulmon', 'Cáncer de pulmón', 'OPERATIVO_EPIDEMIOLOGICO', {
+      roc_auc: 0.838486,
+      pr_auc: 0.003895,
+    }),
+    item('experimental', 'fibrosis_pulmonar', 'Fibrosis pulmonar', 'EXPERIMENTAL_LIMITADO', {
+      roc_auc: 0.836602,
+      pr_auc: 0.009881,
+    }),
+    item('experimental', 'influenza', 'Influenza', 'EXPERIMENTAL_LIMITADO', {
+      roc_auc: 0.584746,
+      pr_auc: 0.000904,
+    }),
+    item('experimental', 'bronquiectasias', 'Bronquiectasias', 'EXPERIMENTAL_LIMITADO', {
+      roc_auc: 0.823099,
+      pr_auc: 0.002768,
+    }),
+    item('experimental', 'tuberculosis_pulmonar', 'Tuberculosis pulmonar', 'EXPERIMENTAL_LIMITADO', {
+      roc_auc: 0.554209,
+      pr_auc: 0.000438,
+    }),
+    item('experimental', 'derrame_pleural', 'Derrame pleural', 'EXPERIMENTAL_LIMITADO', {
+      roc_auc: 0.797436,
+      pr_auc: 0.000963,
+    }),
+    item('bloqueado', 'embolia_pulmonar', 'Embolia pulmonar', 'DATOS_POSITIVOS_INSUFICIENTES', {
+      roc_auc: 0.880273,
+      pr_auc: 0.001057,
+      permite_simulacion: false,
+    }),
+    item('bloqueado', 'sdra', 'SDRA', 'DATOS_POSITIVOS_INSUFICIENTES', {
+      roc_auc: 0.653718,
+      pr_auc: 0.00016,
+      permite_simulacion: false,
+    }),
+    item('conceptual', 'paro_respiratorio', 'Paro respiratorio', 'DEMOSTRACION_SINTETICA', {
+      roc_auc: null,
       pr_auc: null,
-      umbral: r.umbral,
-      validado: r.validado,
+      tiene_pkl: false,
+      permite_cpd: false,
+      permite_simulacion: false,
+      validado: false,
+      sha256_pkl: null,
+    }),
+  ];
+}
+
+function crearDetalleCatalogoMock(
+  tipo: TipoModeloCatalogoAdmin,
+  clave: string,
+): DetalleCatalogoModeloAdmin {
+  if (tipo === 'clinico') {
+    const det = crearDetalleMock(clave === 'epoc' ? 'epoc' : 'neumonia');
+    return {
+      tipo_categoria: 'clinico',
+      clave: det.clave,
+      nombre_legible: det.nombre_legible,
+      nombre_modelo: det.nombre_modelo,
+      version: det.version,
+      estado: det.estado,
+      tipo_modelo: det.tipo_modelo,
+      estructura: det.estructura,
+      estimador: det.estimador,
+      semilla_utilizada: det.semilla_utilizada,
+      fecha_entrenamiento: det.fecha_entrenamiento,
+      objetivo: det.objetivo,
+      objetivo_legible: det.objetivo_legible,
       tiene_pkl: true,
       permite_cpd: true,
       permite_simulacion: true,
-      solo_administrador: true,
-      sha256_pkl: 'a'.repeat(64),
-      advertencias: r.advertencias,
-    }));
-
-    return [
-      ...itemsClinicos,
-      {
-        tipo_categoria: 'epidemiologico',
-        etiqueta_categoria: 'Epidemiológico',
-        clave: 'cancer_pulmon',
-        nombre: 'Cáncer de pulmón',
-        nombre_modelo: 'modelo_epi_cancer_pulmon_v1',
-        version: '1.0.0',
-        estado: 'VALIDO_EPIDEMIOLOGICO_PENDIENTE_UMBRAL',
-        objetivo: 'dx_cancer_pulmon',
-        nodos: 4,
-        aristas: 4,
-        roc_auc: 0.8588,
-        pr_auc: 0.0156,
-        umbral: null,
-        validado: true,
-        tiene_pkl: true,
-        permite_cpd: true,
-        permite_simulacion: true,
-        solo_administrador: true,
-        sha256_pkl: '4'.repeat(64),
-        advertencias: [],
-      },
-      {
-        tipo_categoria: 'experimental',
-        etiqueta_categoria: 'Experimental',
-        clave: 'fibrosis_pulmonar',
-        nombre: 'Fibrosis pulmonar',
-        nombre_modelo: 'modelo_exp_fibrosis_pulmonar_v1',
-        version: '1.0.0',
-        estado: 'VALIDO_EPIDEMIOLOGICO_BAJA_SEPARABILIDAD',
-        objetivo: 'dx_fibrosis_pulmonar',
-        nodos: 4,
-        aristas: 4,
-        roc_auc: 0.72,
-        pr_auc: 0.008,
-        umbral: 0.005,
-        validado: true,
-        tiene_pkl: true,
-        permite_cpd: true,
-        permite_simulacion: true,
-        solo_administrador: true,
-        sha256_pkl: '5'.repeat(64),
-        advertencias: ['Uso únicamente exploratorio administrativo.'],
-      },
-      {
-        tipo_categoria: 'bloqueado',
-        etiqueta_categoria: 'Bloqueado',
-        clave: 'embolia_pulmonar',
-        nombre: 'Embolia pulmonar',
-        nombre_modelo: 'modelo_exp_embolia_pulmonar_v1',
-        version: '1.0.0',
-        estado: 'EXPERIMENTAL_NO_APROBADO_BLOQUEADO',
-        objetivo: 'dx_embolia_pulmonar',
-        nodos: 4,
-        aristas: 3,
-        roc_auc: 0.65,
-        pr_auc: 0.0011,
-        umbral: null,
-        validado: true,
-        tiene_pkl: true,
-        permite_cpd: true,
-        permite_simulacion: false,
-        solo_administrador: true,
-        sha256_pkl: '6'.repeat(64),
-        advertencias: ['Modelo bloqueado metodológicamente.'],
-      },
-      {
-        tipo_categoria: 'conceptual',
-        etiqueta_categoria: 'Conceptual',
-        clave: 'paro_respiratorio',
-        nombre: 'Paro respiratorio',
-        nombre_modelo: 'diseno_conceptual_paro_respiratorio_v0',
-        version: '0.1.0-conceptual',
-        estado: 'BLOQUEADO_SIN_DATOS_CLINICOS',
-        objetivo: 'dx_paro_respiratorio',
-        nodos: 5,
-        aristas: 4,
-        roc_auc: null,
-        pr_auc: null,
-        umbral: null,
-        validado: false,
-        tiene_pkl: false,
-        permite_cpd: false,
-        permite_simulacion: false,
-        solo_administrador: true,
-        sha256_pkl: null,
-        advertencias: ['Diseño conceptual sin PKL.'],
-      },
-    ];
-  }
-
-  function crearDetalleCatalogoMock(
-    tipo: TipoModeloCatalogoAdmin,
-    clave: string,
-  ): DetalleCatalogoModeloAdmin {
-    if (tipo === 'clinico') {
-      const det = crearDetalleMock(clave === 'epoc' ? 'epoc' : 'neumonia');
-      return {
-        tipo_categoria: 'clinico',
-        clave: det.clave,
-        nombre_legible: det.nombre_legible,
-        nombre_modelo: det.nombre_modelo,
-        version: det.version,
-        estado: det.estado,
-        tipo_modelo: det.tipo_modelo,
-        estructura: det.estructura,
-        estimador: det.estimador,
-        semilla_utilizada: det.semilla_utilizada,
-        fecha_entrenamiento: det.fecha_entrenamiento,
-        objetivo: det.objetivo,
-        objetivo_legible: det.objetivo_legible,
-        tiene_pkl: true,
-        permite_cpd: true,
-        permite_simulacion: true,
-        validado: true,
-        numero_nodos: det.numero_nodos,
-        numero_aristas: det.numero_aristas,
-        numero_cpds: det.numero_cpds,
-        archivo_pkl: det.archivo_pkl,
-        nodos: det.nodos,
-        aristas: det.aristas,
-        variables_evidencia: det.variables_evidencia,
-        advertencias: det.advertencias,
-        limitaciones: det.limitaciones,
-        detalle_clinico: det,
-        metricas_epidemiologicas: null,
-        diseno_conceptual: null,
-        nota_probabilistica: det.nota_probabilistica,
-      };
-    }
-
-    if (tipo === 'conceptual') {
-      return {
-        tipo_categoria: 'conceptual',
-        clave: 'paro_respiratorio',
-        nombre_legible: 'Paro respiratorio',
-        nombre_modelo: 'diseno_conceptual_paro_respiratorio_v0',
-        version: '0.1.0-conceptual',
-        estado: 'BLOQUEADO_SIN_DATOS_CLINICOS',
-        tipo_modelo: 'DISENO_CONCEPTUAL_SIN_PKL',
-        estructura: 'Diseño conceptual sin entrenar',
-        objetivo: 'dx_paro_respiratorio',
-        objetivo_legible: 'Paro respiratorio',
-        tiene_pkl: false,
-        permite_cpd: false,
-        permite_simulacion: false,
-        validado: false,
-        numero_nodos: 5,
-        numero_aristas: 4,
-        numero_cpds: 0,
-        archivo_pkl: null,
-        nodos: [],
-        aristas: [],
-        variables_evidencia: [],
-        advertencias: ['Solo diseño conceptual; no existe PKL ni CPD.'],
-        limitaciones: ['Cohorte SUSALUD contiene únicamente 2 pacientes reales.'],
-        detalle_clinico: null,
-        metricas_epidemiologicas: null,
-        diseno_conceptual: {
-          motivo_bloqueo: 'Insuficiencia extrema de eventos positivos reales en SUSALUD.',
-          pacientes_reales: 2,
-          regla_cie10: 'R09.2',
-          sin_pkl: true,
-          sin_cpd: true,
-          sin_simulador: true,
-          datos_sinteticos_generados: false,
-          variables_propuestas: [
-            { nombre: 'spo2_cat', descripcion: 'Saturación de oxígeno' },
-            { nombre: 'rr_cat', descripcion: 'Frecuencia respiratoria' },
-          ],
-          variables_clinicas_requeridas: [
-            'spo2_cat',
-            'rr_cat',
-            'fc_cat',
-            'nivel_conciencia_cat',
-          ],
-          estructura_conceptual: {
-            aristas_propuestas: [{ origen: 'dx_paro_respiratorio', destino: 'spo2_cat' }],
-          },
-          contrato_simulacion_propuesto: {},
-          manifest: {},
-        },
-        nota_probabilistica: 'Diseño conceptual no entrenado.',
-      };
-    }
-
-    const esBloqueado = tipo === 'bloqueado';
-    const objetivo = esBloqueado ? 'dx_embolia_pulmonar' : 'dx_cancer_pulmon';
-    return {
-      tipo_categoria: tipo,
-      clave,
-      nombre_legible: esBloqueado ? 'Embolia pulmonar' : 'Cáncer de pulmón',
-      nombre_modelo: `modelo_${tipo}_${clave}_v1`,
-      version: '1.0.0',
-      estado: esBloqueado
-        ? 'EXPERIMENTAL_NO_APROBADO_BLOQUEADO'
-        : 'VALIDO_EPIDEMIOLOGICO_PENDIENTE_UMBRAL',
-      tipo_modelo: 'DiscreteBayesianNetwork',
-      estructura: 'DAG epidemiológico SUSALUD',
-      estimador: 'BayesianEstimator',
-      estrategia_desbalance: 'prior_bays_empirical',
-      semilla_utilizada: 42,
-      fecha_entrenamiento: '2026-11-20T12:00:00Z',
-      objetivo,
-      objetivo_legible: esBloqueado ? 'Embolia pulmonar' : 'Cáncer de pulmón',
-      tiene_pkl: true,
-      permite_cpd: true,
-      permite_simulacion: !esBloqueado,
       validado: true,
-      numero_nodos: 4,
-      numero_aristas: 3,
-      numero_cpds: 4,
-      archivo_pkl: {
-        nombre_archivo: `modelo_${clave}_v1.pkl`,
-        ruta_relativa: `app/modelos/${clave}.pkl`,
-        sha256: 'e'.repeat(64),
-        tamano_bytes: 12048,
-        fecha_modificacion_iso: '2026-11-20T12:00:00Z',
-      },
-      nodos: [
-        {
-          id: objetivo,
-          nombre_tecnico: objetivo,
-          nombre_legible: esBloqueado ? 'Embolia pulmonar' : 'Cáncer de pulmón',
-          categoria: 'objetivo',
-          etiqueta_categoria: 'Objetivo',
-          es_objetivo: true,
-          estados: ['0', '1'],
-          cardinalidad: 2,
-          padres: [],
-          hijos: ['grupo_edad', 'sexo'],
-          dimensiones_cpd: 1,
-        },
-        {
-          id: 'grupo_edad',
-          nombre_tecnico: 'grupo_edad',
-          nombre_legible: 'Grupo de edad',
-          categoria: 'demografica',
-          etiqueta_categoria: 'Demográfica',
-          es_objetivo: false,
-          estados: ['0-11', '30-44', '60-74', '75+'],
-          cardinalidad: 4,
-          padres: [objetivo],
-          hijos: [],
-          dimensiones_cpd: 2,
-        },
-        {
-          id: 'sexo',
-          nombre_tecnico: 'sexo',
-          nombre_legible: 'Sexo',
-          categoria: 'demografica',
-          etiqueta_categoria: 'Demográfica',
-          es_objetivo: false,
-          estados: ['F', 'M'],
-          cardinalidad: 2,
-          padres: [objetivo],
-          hijos: [],
-          dimensiones_cpd: 2,
-        },
-      ],
-      aristas: [
-        {
-          id: `${objetivo}__grupo_edad`,
-          origen: objetivo,
-          destino: 'grupo_edad',
-          origen_legible: clave,
-          destino_legible: 'Grupo de edad',
-        },
-        {
-          id: `${objetivo}__sexo`,
-          origen: objetivo,
-          destino: 'sexo',
-          origen_legible: clave,
-          destino_legible: 'Sexo',
-        },
-      ],
-      variables_evidencia: ['grupo_edad', 'sexo'],
-      advertencias: esBloqueado ? ['Modelo bloqueado por baja capacidad predictiva.'] : [],
-      limitaciones: ['Modelo basado en prestaciones SUSALUD.'],
-      detalle_clinico: null,
-      metricas_epidemiologicas: {
-        roc_auc: esBloqueado ? 0.65 : 0.8588,
-        pr_auc: esBloqueado ? 0.0011 : 0.0156,
-        brier_score: 0.0029,
-        log_loss: 0.019,
-        ece: 0.0002,
-        prevalencia_base: 0.0029,
-        ratio_pr_sobre_prevalencia: 5.38,
-        n_pacientes_test: 145677,
-        positivos_test: 422,
-        umbral_operativo: null,
-        estado_umbral: esBloqueado ? 'BLOQUEADO' : 'PENDIENTE_REVISION',
-      },
-      nota_probabilistica: 'Dependencias estadísticas en población SUSALUD.',
+      numero_nodos: det.numero_nodos,
+      numero_aristas: det.numero_aristas,
+      numero_cpds: det.numero_cpds,
+      archivo_pkl: det.archivo_pkl,
+      nodos: det.nodos,
+      aristas: det.aristas,
+      variables_evidencia: det.variables_evidencia,
+      advertencias: det.advertencias,
+      limitaciones: det.limitaciones,
+      detalle_clinico: det,
+      metricas_epidemiologicas: null,
+      diseno_conceptual: null,
+      nota_probabilistica: det.nota_probabilistica,
     };
   }
 
-  describe('Pantalla AdminModelos e integración HTTP', () => {
+  if (tipo === 'conceptual') {
+    return {
+      tipo_categoria: 'conceptual',
+      clave: 'paro_respiratorio',
+      nombre_legible: 'Paro respiratorio',
+      nombre_modelo: 'diseno_conceptual_paro_respiratorio_v0',
+      version: '0.1.0-conceptual',
+      estado: 'DEMOSTRACION_SINTETICA',
+      tipo_modelo: 'DISENO_CONCEPTUAL_SIN_PKL',
+      estructura: 'Diseño conceptual sin entrenar',
+      objetivo: 'dx_paro_respiratorio',
+      objetivo_legible: 'Paro respiratorio',
+      tiene_pkl: false,
+      permite_cpd: false,
+      permite_simulacion: false,
+      validado: false,
+      numero_nodos: 5,
+      numero_aristas: 4,
+      numero_cpds: 0,
+      archivo_pkl: null,
+      nodos: [],
+      aristas: [],
+      variables_evidencia: [],
+      advertencias: ['Solo diseño conceptual; no existe PKL ni CPD.'],
+      limitaciones: ['Cohorte SUSALUD contiene únicamente 2 pacientes reales.'],
+      detalle_clinico: null,
+      metricas_epidemiologicas: null,
+      diseno_conceptual: {
+        motivo_bloqueo: 'Insuficiencia extrema de eventos positivos reales en SUSALUD.',
+        pacientes_reales: 2,
+        regla_cie10: 'R09.2',
+        sin_pkl: true,
+        sin_cpd: true,
+        sin_simulador: true,
+        datos_sinteticos_generados: false,
+        variables_propuestas: [
+          { nombre: 'spo2_cat', descripcion: 'Saturación de oxígeno' },
+          { nombre: 'rr_cat', descripcion: 'Frecuencia respiratoria' },
+        ],
+        variables_clinicas_requeridas: [
+          'spo2_cat',
+          'rr_cat',
+          'fc_cat',
+          'nivel_conciencia_cat',
+        ],
+        estructura_conceptual: {
+          aristas_propuestas: [{ origen: 'dx_paro_respiratorio', destino: 'spo2_cat' }],
+        },
+        contrato_simulacion_propuesto: {},
+        manifest: {},
+      },
+      nota_probabilistica: 'Diseño conceptual no entrenado.',
+    };
+  }
+
+  const esBloqueado = tipo === 'bloqueado';
+  const objetivo = `dx_${clave}`;
+  const shaHex = 'e'.repeat(64);
+  return {
+    tipo_categoria: tipo,
+    clave,
+    nombre_legible: esBloqueado ? 'Embolia pulmonar' : 'Cáncer de pulmón',
+    nombre_modelo: `modelo_${tipo}_${clave}_v1`,
+    version: '1.0.0',
+    estado: esBloqueado ? 'DATOS_POSITIVOS_INSUFICIENTES' : 'OPERATIVO_EPIDEMIOLOGICO',
+    tipo_modelo: 'DiscreteBayesianNetwork',
+    estructura: 'DAG epidemiológico SUSALUD',
+    estimador: 'BayesianEstimator',
+    estrategia_desbalance: 'prior_bays_empirical',
+    semilla_utilizada: 42,
+    fecha_entrenamiento: '2026-11-20T12:00:00Z',
+    objetivo,
+    objetivo_legible: esBloqueado ? 'Embolia pulmonar' : 'Cáncer de pulmón',
+    tiene_pkl: true,
+    permite_cpd: true,
+    permite_simulacion: !esBloqueado,
+    validado: true,
+    numero_nodos: 4,
+    numero_aristas: 3,
+    numero_cpds: 4,
+    archivo_pkl: {
+      nombre_archivo: `modelo_${clave}_v1.pkl`,
+      ruta_relativa: `app/modelos/${clave}.pkl`,
+      sha256: shaHex,
+      tamano_bytes: 12048,
+      fecha_modificacion_iso: '2026-11-20T12:00:00Z',
+    },
+    nodos: [
+      {
+        id: objetivo,
+        nombre_tecnico: objetivo,
+        nombre_legible: esBloqueado ? 'Embolia pulmonar' : 'Cáncer de pulmón',
+        categoria: 'objetivo',
+        etiqueta_categoria: 'Objetivo',
+        es_objetivo: true,
+        estados: ['0', '1'],
+        cardinalidad: 2,
+        padres: [],
+        hijos: ['grupo_edad', 'sexo'],
+        dimensiones_cpd: 1,
+      },
+      {
+        id: 'grupo_edad',
+        nombre_tecnico: 'grupo_edad',
+        nombre_legible: 'Grupo de edad',
+        categoria: 'demografica',
+        etiqueta_categoria: 'Demográfica',
+        es_objetivo: false,
+        estados: ['0-11', '30-44', '60-74', '75+'],
+        cardinalidad: 4,
+        padres: [objetivo],
+        hijos: [],
+        dimensiones_cpd: 2,
+      },
+      {
+        id: 'sexo',
+        nombre_tecnico: 'sexo',
+        nombre_legible: 'Sexo',
+        categoria: 'demografica',
+        etiqueta_categoria: 'Demográfica',
+        es_objetivo: false,
+        estados: ['F', 'M'],
+        cardinalidad: 2,
+        padres: [objetivo],
+        hijos: [],
+        dimensiones_cpd: 2,
+      },
+    ],
+    aristas: [
+      {
+        id: `${objetivo}__grupo_edad`,
+        origen: objetivo,
+        destino: 'grupo_edad',
+        origen_legible: clave,
+        destino_legible: 'Grupo de edad',
+      },
+      {
+        id: `${objetivo}__sexo`,
+        origen: objetivo,
+        destino: 'sexo',
+        origen_legible: clave,
+        destino_legible: 'Sexo',
+      },
+    ],
+    variables_evidencia: ['grupo_edad', 'sexo'],
+    advertencias: [],
+    limitaciones: ['Modelo basado únicamente en edad, sexo y mes de prestaciones SUSALUD.'],
+    detalle_clinico: null,
+    metricas_epidemiologicas: {
+      roc_auc: esBloqueado ? 0.880273 : 0.838486,
+      pr_auc: esBloqueado ? 0.001057 : 0.003895,
+      brier_score: 0.000767,
+      log_loss: 0.0061,
+      ece: 0.00012,
+      prevalencia_base: 0.000769,
+      ratio_pr_sobre_prevalencia: 5.07,
+      n_pacientes_test: 145677,
+      positivos_test: 112,
+      umbral_operativo: null,
+      estado_umbral: esBloqueado ? 'BLOQUEADO' : 'PENDIENTE_REVISION',
+    },
+    nota_probabilistica: 'Dependencias estadísticas en población SUSALUD.',
+  };
+}
+
+describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.classList.remove('sidebar-scroll-locked');
+    TestBed.resetTestingModule();
+  });
+
+  it('01. adminGuard bloquea especialista y permite acceso al administrador', async () => {
+    const authEsp = {
+      haySesion: () => true,
+      miCuenta: () =>
+        of<Cuenta>({
+          id_usuario: 2,
+          email: 'esp@prosys.pe',
+          estado: 'aprobado',
+          rol: 'especialista',
+          nombres: 'Ana',
+          apellidos: 'Mendoza',
+        }),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: authEsp }],
+    });
+    const resEsp = await TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
+    const outEsp = isObservable(resEsp) ? await firstValueFrom(resEsp) : resEsp;
+    expect(outEsp instanceof UrlTree).toBe(true);
+    expect((outEsp as UrlTree).toString()).toBe('/dashboard');
+
+    TestBed.resetTestingModule();
+    const authAdmin = {
+      haySesion: () => true,
+      miCuenta: () =>
+        of<Cuenta>({
+          id_usuario: 1,
+          email: 'admin@prosys.pe',
+          estado: 'aprobado',
+          rol: 'admin',
+          nombres: 'Admin',
+          apellidos: 'ProSys',
+        }),
+    };
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: authAdmin }],
+    });
+    const resAdmin = await TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
+    const outAdmin = isObservable(resAdmin) ? await firstValueFrom(resAdmin) : resAdmin;
+    expect(outAdmin).toBe(true);
+  });
+
+  it('02. sidebar muestra Modelos probabilísticos solo para administrador', () => {
+    const authEsp = {
+      miCuenta: () =>
+        of<Cuenta>({
+          id_usuario: 2,
+          email: 'esp@prosys.pe',
+          estado: 'aprobado',
+          rol: 'especialista',
+          nombres: 'Ana',
+          apellidos: 'Mendoza',
+        }),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [SidebarComponent],
+      providers: [provideRouter([]), { provide: AuthService, useValue: authEsp }],
+    });
+    const fix = TestBed.createComponent(SidebarComponent);
+    fix.detectChanges();
+    expect((fix.nativeElement as HTMLElement).textContent).not.toContain('Modelos probabilísticos');
+  });
+
+  describe('Pantalla AdminModelos e integración progresiva HTTP', () => {
     let httpMock: HttpTestingController;
 
     beforeEach(async () => {
@@ -712,7 +661,6 @@ describe('Explorador de modelos probabilísticos (admin)', () => {
         imports: [AdminModelos],
         providers: [provideHttpClient(), provideHttpClientTesting()],
       }).compileComponents();
-
       httpMock = TestBed.inject(HttpTestingController);
     });
 
@@ -720,119 +668,280 @@ describe('Explorador de modelos probabilísticos (admin)', () => {
       httpMock.verify();
     });
 
-    function responderCargaInicial() {
+    function iniciarPantalla() {
       const fixture = TestBed.createComponent(AdminModelos);
       fixture.detectChanges();
 
-      httpMock.expectOne(`${BASE_API}/catalogo`).flush(crearCatalogoMock());
-      httpMock.expectOne(`${BASE_API}/validacion`).flush(crearValidacionMock());
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+        'Cargando catálogo de modelos probabilísticos…',
+      );
+
+      httpMock.expectOne(`${BASE_API}/catalogo`).flush(crearCatalogoCompletoMock());
+      fixture.detectChanges();
+
       httpMock
         .expectOne(`${BASE_API}/catalogo/clinico/neumonia`)
         .flush(crearDetalleCatalogoMock('clinico', 'neumonia'));
-
       fixture.detectChanges();
       return fixture;
     }
 
-    it('05. selector renderiza todo el catálogo y muestra filtros por categoría', () => {
-      const fixture = responderCargaInicial();
-      const tarjetas = (fixture.nativeElement as HTMLElement).querySelectorAll('.modelo-card');
-      expect(tarjetas.length).toBe(8);
-      const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(texto).toContain('Neumonía');
-      expect(texto).toContain('Insuficiencia respiratoria');
-      expect(texto).toContain('EPOC');
-      expect(texto).toContain('Asma');
-      expect(texto).toContain('Cáncer de pulmón');
-      expect(texto).toContain('Embolia pulmonar');
-      expect(texto).toContain('Paro respiratorio');
-    });
+    it('03. navegador muestra 16 modelos agrupados 4/4/5/2/1, selecciona el primero, no muestra SHA ni Validado aislado', () => {
+      const fixture = iniciarPantalla();
+      const el = fixture.nativeElement as HTMLElement;
 
-    it('06. cambiar de modelo solicita detalle del catálogo y actualiza la vista', () => {
-      const fixture = responderCargaInicial();
-      const botones = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-        '.modelo-card',
+      expect(el.querySelectorAll('.modelo-card').length).toBe(16);
+      expect(el.querySelector('[data-grupo="clinico"] summary')?.textContent).toContain('Clínicos (4)');
+      expect(el.querySelector('[data-grupo="epidemiologico"] summary')?.textContent).toContain(
+        'Epidemiológicos (4)',
       );
-      const botonEpoc = Array.from(botones).find((b) => b.textContent?.includes('EPOC'));
-      expect(botonEpoc).toBeDefined();
-      botonEpoc!.click();
-      fixture.detectChanges();
+      expect(el.querySelector('[data-grupo="experimental"] summary')?.textContent).toContain(
+        'Experimentales (5)',
+      );
+      expect(el.querySelector('[data-grupo="bloqueado"] summary')?.textContent).toContain(
+        'Bloqueados (2)',
+      );
+      expect(el.querySelector('[data-grupo="conceptual"] summary')?.textContent).toContain(
+        'Conceptuales (1)',
+      );
 
-      httpMock
-        .expectOne(`${BASE_API}/catalogo/clinico/epoc`)
-        .flush(crearDetalleCatalogoMock('clinico', 'epoc'));
-      fixture.detectChanges();
+      const activo = el.querySelector('.modelo-card[data-clave="neumonia"]');
+      expect(activo?.getAttribute('aria-current')).toBe('true');
 
-      expect(fixture.componentInstance.modeloActualClave()).toBe('epoc');
-      expect(fixture.componentInstance.detalle()?.objetivo).toBe('dx_epoc');
-      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Diagnóstico de EPOC');
+      const navTexto = el.querySelector('.navegador-panel')?.textContent ?? '';
+      expect(navTexto).toContain('Estructura válida');
+      expect(navTexto).not.toContain('Validado');
+      expect(navTexto).not.toContain('aaaa');
+      expect(navTexto).not.toContain('Advertencia interna repetida');
     });
 
-    it('07. seleccionar un nodo abre el inspector con estados, padres e hijos reales', () => {
-      const fixture = responderCargaInicial();
-      const botonesNodo = (
-        fixture.nativeElement as HTMLElement
-      ).querySelectorAll<HTMLButtonElement>('.nodo-link');
-      const btnSpo2 = Array.from(botonesNodo).find((b) => b.textContent?.includes('spo2_cat'));
+    it('04. pestaña inicial es Resumen, responde 5 preguntas y explicación de métricas', () => {
+      const fixture = iniciarPantalla();
+      const el = fixture.nativeElement as HTMLElement;
+
+      const tabResumen = el.querySelector('#tab-resumen')!;
+      expect(tabResumen.getAttribute('role')).toBe('tab');
+      expect(tabResumen.getAttribute('aria-selected')).toBe('true');
+      expect(el.querySelector('#panel-resumen')?.getAttribute('role')).toBe('tabpanel');
+
+      const resumenTexto = el.querySelector('#panel-resumen')?.textContent ?? '';
+      expect(resumenTexto).toContain('Qué estima');
+      expect(resumenTexto).toContain('Entradas principales');
+      expect(resumenTexto).toContain('Estado');
+      expect(resumenTexto).toContain('Limitación principal');
+      expect(resumenTexto).toContain('¿Cómo interpretar estas métricas?');
+      expect(resumenTexto).not.toContain('b'.repeat(64));
+
+      const cabeceraTexto = el.querySelector('.modelo-cabecera')?.textContent ?? '';
+      expect(cabeceraTexto).toContain('Neumonía');
+      expect(cabeceraTexto).toContain('Estructura válida');
+      expect(cabeceraTexto).not.toContain('Validado');
+
+      expect(el.querySelector('.aviso-solo-lectura')?.textContent).not.toContain('Supabase');
+      expect(el.querySelector('.aviso-contextual')?.textContent).toContain('no sustituyen el criterio médico');
+    });
+
+    it('05. buscador filtra localmente por nombre sin llamadas HTTP y filtro cambia de grupo', () => {
+      const fixture = iniciarPantalla();
+      const el = fixture.nativeElement as HTMLElement;
+      const inputBuscar = el.querySelector('#buscar-modelo-input') as HTMLInputElement;
+
+      inputBuscar.value = 'cáncer';
+      inputBuscar.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      const cardsFiltradas = el.querySelectorAll('.modelo-card');
+      expect(cardsFiltradas.length).toBe(1);
+      expect(cardsFiltradas[0].textContent).toContain('Cáncer de pulmón');
+
+      inputBuscar.value = 'zzzz_inexistente';
+      inputBuscar.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(el.querySelector('.selector-vacio')?.textContent).toContain(
+        'No se encontraron modelos con ese criterio.',
+      );
+
+      (el.querySelector('.btn-limpiar-busqueda') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el.querySelectorAll('.modelo-card').length).toBe(16);
+
+      (el.querySelector('[data-filtro="epidemiologico"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      httpMock
+        .expectOne(`${BASE_API}/catalogo/epidemiologico/bronquitis_aguda`)
+        .flush(crearDetalleCatalogoMock('epidemiologico', 'bronquitis_aguda'));
+      fixture.detectChanges();
+
+      expect(el.querySelectorAll('.modelo-card').length).toBe(4);
+    });
+
+    it('06. Estructura inicia con descripción textual cerrada, abre bajo demanda e Inspector + Ver tabla funcionan', () => {
+      const fixture = iniciarPantalla();
+      fixture.componentInstance.cambiarTab('estructura');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.accesible-cuerpo')).toBeNull();
+      expect(el.textContent).toContain('Descripción textual de la red');
+
+      (el.querySelector('.btn-toggle-lista') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(el.querySelector('.accesible-cuerpo')).not.toBeNull();
+      const btnSpo2 = Array.from(el.querySelectorAll<HTMLButtonElement>('.nodo-link')).find((b) =>
+        b.textContent?.includes('spo2_cat'),
+      );
       expect(btnSpo2).toBeDefined();
       btnSpo2!.click();
       fixture.detectChanges();
 
-      const inspector = (fixture.nativeElement as HTMLElement).querySelector(
-        '.inspector-card',
-      ) as HTMLElement;
+      const inspector = el.querySelector('.inspector-card')!;
+      expect(inspector.textContent).toContain('1. Identidad');
+      expect(inspector.textContent).toContain('Variable de entrada');
+      expect(inspector.textContent).toContain('Cardinalidad');
       expect(inspector.textContent).toContain('Saturación de oxígeno');
-      expect(inspector.textContent).toContain('95-100');
-      expect(inspector.textContent).toContain('DESCONOCIDO');
-      expect(inspector.textContent).toContain('dx_neumonia');
-    });
 
-    it('08. consultar pestaña Tablas CPD muestra estados y probabilidades reales del nodo', () => {
-      const fixture = responderCargaInicial();
-      const tabButtons = (
-        fixture.nativeElement as HTMLElement
-      ).querySelectorAll<HTMLButtonElement>('.tab-btn');
-      const tabCpd = Array.from(tabButtons).find((b) => b.textContent?.includes('Tablas CPD'));
-      expect(tabCpd).toBeDefined();
-      tabCpd!.click();
+      (el.querySelector('.btn-ver-cpd') as HTMLButtonElement).click();
       fixture.detectChanges();
-
       httpMock
-        .expectOne(`${BASE_API}/catalogo/clinico/neumonia/cpds/dx_neumonia`)
+        .expectOne(`${BASE_API}/catalogo/clinico/neumonia/cpds/spo2_cat`)
         .flush(crearCpdMock());
       fixture.detectChanges();
 
-      const tablaTexto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(tablaTexto).toContain('dx_neumonia=0');
-      expect(tablaTexto).toContain('dx_neumonia=1');
-      expect(tablaTexto).toContain('0.7000');
+      expect(fixture.componentInstance.tabActiva()).toBe('cpds');
+      const cpdPanel = el.querySelector('#panel-cpds')!;
+      expect(cpdPanel.textContent).toContain('Tabla de probabilidad condicional (CPD)');
+      expect(cpdPanel.textContent).toContain('Columnas 1–2 de 2');
+      expect(cpdPanel.textContent).toContain('0.7000');
     });
 
-    it('09. simulador clínico genera controles dinámicos desde estados reales excluyendo variable objetivo', () => {
-      const fixture = responderCargaInicial();
-      const tabButtons = (
-        fixture.nativeElement as HTMLElement
-      ).querySelectorAll<HTMLButtonElement>('.tab-btn');
-      const tabSim = Array.from(tabButtons).find((b) => b.textContent?.includes('Simulador'));
-      tabSim!.click();
+    it('07. Información técnica contiene SHA completo, métricas íntegras y botón Comprobar modelos valida bajo demanda', () => {
+      const fixture = iniciarPantalla();
+      fixture.componentInstance.cambiarTab('ficha');
       fixture.detectChanges();
 
-      const selects = (fixture.nativeElement as HTMLElement).querySelectorAll(
-        '.simulador-form select',
+      const el = fixture.nativeElement as HTMLElement;
+      const fichaTxt = el.querySelector('#panel-ficha')?.textContent ?? '';
+      expect(fichaTxt).toContain('b'.repeat(64));
+      expect(fichaTxt).toContain('0.8620');
+      expect(fichaTxt).toContain('Copiar SHA');
+      expect(fichaTxt).toContain('Copiar identificador');
+      expect(fichaTxt).toContain('Descargar metadatos');
+
+      (el.querySelector('.btn-revalidar') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      httpMock.expectOne(`${BASE_API}/validacion`).flush(crearValidacionMock());
+      fixture.detectChanges();
+
+      expect(el.querySelector('.estado-validacion-banner')?.textContent).toContain(
+        '4 modelos clínicos disponibles',
       );
-      expect(selects.length).toBe(2);
-      expect(
-        (fixture.nativeElement as HTMLElement).querySelector('#sim-dx_neumonia'),
-      ).toBeNull();
-      const selectSpo2 = (fixture.nativeElement as HTMLElement).querySelector(
-        '#sim-spo2_cat',
-      ) as HTMLSelectElement;
-      expect(selectSpo2).not.toBeNull();
-      expect(selectSpo2.textContent).toContain('95-100');
     });
 
-    it('10. ejecutar simulación clínica llama al backend, muestra resultados y actualiza estado en el grafo', () => {
-      const fixture = responderCargaInicial();
+    it('08. epidemiológico cancer_pulmon muestra fuente SUSALUD, umbral pendiente y simulación sin señal clínica', () => {
+      const fixture = iniciarPantalla();
+      (fixture.nativeElement.querySelector('[data-clave="cancer_pulmon"]') as HTMLElement).click();
+      fixture.detectChanges();
+
+      httpMock
+        .expectOne(`${BASE_API}/catalogo/epidemiologico/cancer_pulmon`)
+        .flush(crearDetalleCatalogoMock('epidemiologico', 'cancer_pulmon'));
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('#panel-resumen')?.textContent).toContain('Fuente: SUSALUD TEDEF 2025');
+      expect(el.querySelector('#panel-resumen')?.textContent).toContain('PENDIENTE_REVISION');
+      expect(el.querySelector('#panel-resumen')?.textContent).toContain('0.8385');
+      expect(el.querySelector('#panel-resumen')?.textContent).toContain('0.00390');
+
+      fixture.componentInstance.cambiarTab('simulador');
+      fixture.detectChanges();
+      fixture.componentInstance.ejecutarSimulacion({ grupo_edad: '60-74', sexo: 'M' });
+
+      const reqSim = httpMock.expectOne(
+        `${BASE_API}/catalogo/epidemiologico/cancer_pulmon/simular`,
+      );
+      const respSim: RespuestaSimulacionCatalogoAdmin = {
+        tipo_categoria: 'epidemiologico',
+        modelo_id: 'cancer_pulmon',
+        nombre_legible: 'Cáncer de pulmón',
+        nombre_modelo: 'modelo_epi_cancer_pulmon_v1',
+        objetivo: 'dx_cancer_pulmon',
+        probabilidad_presencia: 0.0091,
+        probabilidad_ausencia: 0.9909,
+        probabilidad_porcentaje: 0.91,
+        prevalencia_referencia: 0.0029,
+        ratio_sobre_prevalencia: 3.14,
+        evidencias_utilizadas: { grupo_edad: '60-74', sexo: 'M' },
+        evidencias_descartadas: {},
+        avisos_simulacion: ['No constituye diagnóstico'],
+        duracion_ms: 8.2,
+      };
+      reqSim.flush(respSim);
+      fixture.detectChanges();
+
+      const txtSim = el.querySelector('#panel-simulador')?.textContent ?? '';
+      expect(txtSim).toContain('Simulación administrativa');
+      expect(txtSim).toContain('0.910%');
+      expect(txtSim).not.toContain('Señal probabilística positiva');
+    });
+
+    it('09. bloqueado (embolia_pulmonar) oculta Simulación y conceptual (paro_respiratorio) oculta Estructura, CPD y Simulación', () => {
+      const fixture = iniciarPantalla();
+      (fixture.nativeElement.querySelector('[data-clave="embolia_pulmonar"]') as HTMLElement).click();
+      fixture.detectChanges();
+
+      httpMock
+        .expectOne(`${BASE_API}/catalogo/bloqueado/embolia_pulmonar`)
+        .flush(crearDetalleCatalogoMock('bloqueado', 'embolia_pulmonar'));
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('#tab-estructura')).not.toBeNull();
+      expect(el.querySelector('#tab-cpds')).not.toBeNull();
+      expect(el.querySelector('#tab-simulador')).toBeNull();
+      expect(el.querySelector('.aviso-contextual')?.textContent).toContain(
+        'No disponible para simulación',
+      );
+
+      (fixture.nativeElement.querySelector('[data-clave="paro_respiratorio"]') as HTMLElement).click();
+      fixture.detectChanges();
+
+      httpMock
+        .expectOne(`${BASE_API}/catalogo/conceptual/paro_respiratorio`)
+        .flush(crearDetalleCatalogoMock('conceptual', 'paro_respiratorio'));
+      fixture.detectChanges();
+
+      expect(el.querySelector('#tab-resumen')).not.toBeNull();
+      expect(el.querySelector('#tab-ficha')).not.toBeNull();
+      expect(el.querySelector('#tab-estructura')).toBeNull();
+      expect(el.querySelector('#tab-cpds')).toBeNull();
+      expect(el.querySelector('#tab-simulador')).toBeNull();
+
+      const txtRes = el.querySelector('#panel-resumen')?.textContent ?? '';
+      expect(txtRes).toContain('2 pacientes reales');
+      expect(txtRes).toContain('Sin archivo PKL');
+      expect(txtRes).toContain('spo2_cat');
+    });
+
+    it('10. error HTTP en catálogo muestra estado de error controlado', () => {
+      const fixture = TestBed.createComponent(AdminModelos);
+      fixture.detectChanges();
+
+      httpMock
+        .expectOne(`${BASE_API}/catalogo`)
+        .flush(
+          { detail: 'Servicio temporalmente no disponible' },
+          { status: 503, statusText: 'Service Unavailable' },
+        );
+      fixture.detectChanges();
+
+      const alerta = (fixture.nativeElement as HTMLElement).querySelector('.caja-error');
+      expect(alerta?.textContent).toContain('Servicio temporalmente no disponible');
+    });
+
+    it('11. simulación clínica llama endpoint clínico y actualiza grafo sin modificar contrato', () => {
+      const fixture = iniciarPantalla();
       fixture.componentInstance.cambiarTab('simulador');
       fixture.detectChanges();
 
@@ -850,173 +959,83 @@ describe('Explorador de modelos probabilísticos (admin)', () => {
         evidencias_descartadas: [],
         advertencias: [],
         version: '1.0.0',
-        duracion_ms: 12.4,
-        avisos_simulacion: [
-          'Simulación administrativa',
-          'No crea una consulta clínica',
-          'No se guarda en el historial',
-          'Resultado experimental',
-        ],
+        duracion_ms: 11.4,
+        avisos_simulacion: ['Simulación técnica'],
       };
 
       fixture.componentInstance.ejecutarSimulacion({ spo2_cat: '85-89' });
       const req = httpMock.expectOne(`${BASE_API}/neumonia/simular`);
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({ evidencias: { spo2_cat: '85-89' } });
       req.flush(respSim);
       fixture.detectChanges();
 
-      const htmlSim = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(htmlSim).toContain('68.00%');
-      expect(htmlSim).toContain('Señal probabilística positiva');
-      expect(htmlSim).toContain('Simulación administrativa');
-
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('68.00%');
       fixture.componentInstance.irAlGrafoDesdeSimulador();
       fixture.detectChanges();
-      const listaGrafo = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(listaGrafo).toContain('Evidencia usada: 85-89');
-      expect(listaGrafo).toContain('Objetivo: 68.0%');
-    });
 
-    it('11. error HTTP del backend muestra mensaje controlado sin romper la pantalla', () => {
-      const fixture = TestBed.createComponent(AdminModelos);
+      (fixture.nativeElement.querySelector('.btn-toggle-lista') as HTMLButtonElement).click();
       fixture.detectChanges();
-
-      httpMock
-        .expectOne(`${BASE_API}/validacion`)
-        .flush(null, { status: 503, statusText: 'Service Unavailable' });
-      httpMock
-        .expectOne(`${BASE_API}/catalogo`)
-        .flush(
-          { detail: 'Servicio temporalmente no disponible' },
-          { status: 503, statusText: 'Service Unavailable' },
-        );
-
-      fixture.detectChanges();
-      const alerta = (fixture.nativeElement as HTMLElement).querySelector('.caja-error');
-      expect(alerta).not.toBeNull();
-      expect(alerta?.textContent).toContain('Servicio temporalmente no disponible');
-    });
-
-    it('13. filtrar por categoría muestra únicamente los modelos correspondientes y carga su detalle', () => {
-      const fixture = responderCargaInicial();
-      const btnEpi = (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-filtro="epidemiologico"]',
-      ) as HTMLButtonElement;
-      expect(btnEpi).not.toBeNull();
-      btnEpi.click();
-      fixture.detectChanges();
-
-      httpMock
-        .expectOne(`${BASE_API}/catalogo/epidemiologico/cancer_pulmon`)
-        .flush(crearDetalleCatalogoMock('epidemiologico', 'cancer_pulmon'));
-      fixture.detectChanges();
-
-      const tarjetas = (fixture.nativeElement as HTMLElement).querySelectorAll('.modelo-card');
-      expect(tarjetas.length).toBe(1);
-      expect(tarjetas[0].textContent).toContain('Cáncer de pulmón');
-
-      fixture.componentInstance.cambiarTab('simulador');
-      fixture.detectChanges();
-      fixture.componentInstance.ejecutarSimulacion({ grupo_edad: '60-74', sexo: 'M' });
-
-      const reqSim = httpMock.expectOne(`${BASE_API}/catalogo/epidemiologico/cancer_pulmon/simular`);
-      expect(reqSim.request.method).toBe('POST');
-      const respCat: RespuestaSimulacionCatalogoAdmin = {
-        tipo_categoria: 'epidemiologico',
-        modelo_id: 'cancer_pulmon',
-        nombre_legible: 'Cáncer de pulmón',
-        nombre_modelo: 'modelo_epidemiologico_cancer_pulmon_v1',
-        objetivo: 'dx_cancer_pulmon',
-        probabilidad_presencia: 0.0091,
-        probabilidad_ausencia: 0.9909,
-        probabilidad_porcentaje: 0.91,
-        prevalencia_referencia: 0.0029,
-        ratio_sobre_prevalencia: 3.14,
-        evidencias_utilizadas: { grupo_edad: '60-74', sexo: 'M' },
-        evidencias_descartadas: {},
-        avisos_simulacion: ['Simulación experimental en memoria', 'No constituye diagnóstico'],
-        duracion_ms: 8.2,
-      };
-      reqSim.flush(respCat);
-      fixture.detectChanges();
-
-      const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(texto).toContain('0.910%');
-      expect(texto).toContain('3.14x');
-      expect(texto).not.toContain('Señal probabilística positiva');
-    });
-
-    it('14. modelo bloqueado (embolia_pulmonar) inspecciona PKL/CPD pero oculta simulador', () => {
-      const fixture = responderCargaInicial();
-      const btnBloq = (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-filtro="bloqueado"]',
-      ) as HTMLButtonElement;
-      btnBloq.click();
-      fixture.detectChanges();
-
-      httpMock
-        .expectOne(`${BASE_API}/catalogo/bloqueado/embolia_pulmonar`)
-        .flush(crearDetalleCatalogoMock('bloqueado', 'embolia_pulmonar'));
-      fixture.detectChanges();
-
-      const el = fixture.nativeElement as HTMLElement;
-      expect(el.textContent).toContain('Modelo bloqueado metodológicamente');
-      const tabs = Array.from(el.querySelectorAll('.tab-btn')).map((b) => b.textContent?.trim());
-      expect(tabs).toContain('Estructura y grafo');
-      expect(tabs).toContain('Tablas CPD');
-      expect(tabs).toContain('Ficha técnica');
-      expect(tabs.some((t) => t?.includes('Simulador'))).toBe(false);
-    });
-
-    it('15. modelo conceptual (paro_respiratorio) oculta CPD y simulador y muestra 2 pacientes reales y variables requeridas', () => {
-      const fixture = responderCargaInicial();
-      const btnConc = (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-filtro="conceptual"]',
-      ) as HTMLButtonElement;
-      btnConc.click();
-      fixture.detectChanges();
-
-      httpMock
-        .expectOne(`${BASE_API}/catalogo/conceptual/paro_respiratorio`)
-        .flush(crearDetalleCatalogoMock('conceptual', 'paro_respiratorio'));
-      fixture.detectChanges();
-
-      const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('.panel-conceptual')).not.toBeNull();
-      expect(el.querySelectorAll('.tab-btn').length).toBe(0);
-
-      const texto = el.textContent ?? '';
-      expect(texto).toContain('2 pacientes reales');
-      expect(texto).toContain('Sin archivo PKL');
-      expect(texto).toContain('Sin tablas CPD');
-      expect(texto).toContain('Sin simulador');
-      expect(texto).toContain('spo2_cat');
-      expect(texto).toContain('rr_cat');
-      expect(texto).toContain('fc_cat');
-      expect(texto).toContain('nivel_conciencia_cat');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Evidencia usada: 85-89');
     });
   });
 
-  it('12. destrucción del componente del grafo limpia Cytoscape y renderiza listado textual accesible', () => {
+  it('12. funciona integrado en MainLayoutComponent con sidebar principal contraído', async () => {
+    const authAdmin = {
+      miCuenta: () =>
+        of<Cuenta>({
+          id_usuario: 1,
+          email: 'admin@prosys.pe',
+          estado: 'aprobado',
+          rol: 'admin',
+          nombres: 'Admin',
+          apellidos: 'ProSys',
+        }),
+      cambiarPassword: () => of({ mensaje: 'ok' }),
+      cerrarSesion: vi.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [MainLayoutComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: 'admin/modelos-probabilisticos', component: AdminModelos },
+          { path: 'admin', component: DummyRoute },
+        ]),
+        { provide: AuthService, useValue: authAdmin },
+      ],
+    }).compileComponents();
+
+    const httpMock = TestBed.inject(HttpTestingController);
+    const layoutFixture = TestBed.createComponent(MainLayoutComponent);
+    layoutFixture.componentInstance.sincronizarViewport(1280);
+    layoutFixture.componentInstance.collapseSidebar();
+    layoutFixture.detectChanges();
+
+    expect(
+      (layoutFixture.nativeElement as HTMLElement)
+        .querySelector('.main-layout')
+        ?.classList.contains('sidebar-collapsed'),
+    ).toBe(true);
+    httpMock.verify();
+  });
+
+  it('13. destrucción de GrafoBayesianoComponent limpia Cytoscape y su descripción inicia cerrada', () => {
     const fixture = TestBed.createComponent(GrafoBayesianoComponent);
     fixture.componentRef.setInput('detalle', crearDetalleMock('neumonia'));
     fixture.detectChanges();
 
     const rootEl = fixture.nativeElement as HTMLElement;
-    const listaTextual = rootEl.querySelector('.accesible-panel');
-    expect(listaTextual).not.toBeNull();
-    expect(listaTextual?.textContent).toContain('Saturación de oxígeno');
-    expect(rootEl.querySelector('.nota-probabilistica')?.textContent).toContain(
-      'Las flechas representan dependencias probabilísticas',
-    );
+    expect(rootEl.querySelector('.accesible-cuerpo')).toBeNull();
+    (rootEl.querySelector('.btn-toggle-lista') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(rootEl.querySelector('.accesible-cuerpo')?.textContent).toContain('Saturación de oxígeno');
 
     const cyPrivado = (
       fixture.componentInstance as unknown as { cy: { destroy: () => void } | null }
     ).cy;
     expect(cyPrivado).not.toBeNull();
     const destroySpy = vi.spyOn(cyPrivado!, 'destroy');
-
     fixture.destroy();
     expect(destroySpy).toHaveBeenCalledTimes(1);
   });

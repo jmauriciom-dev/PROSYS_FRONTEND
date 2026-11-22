@@ -4,12 +4,53 @@
   gap: 14px;
 }
 
+.cpd-titulo-bloque h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-primary-dark);
+}
+
 .cpd-controles {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.select-cpd,
+.btn-secundario,
+.btn-pag {
+  min-height: 40px;
+}
+
+.acciones-json-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-secundario {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.btn-secundario:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: #f5f9ff;
 }
 
 .selector-nodo-grupo {
@@ -135,16 +176,17 @@ code {
 }
 
 .tabla-scroll {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 460px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--color-white);
 }
 
 .tabla-cpd {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .tabla-cpd th,
@@ -157,10 +199,13 @@ code {
 }
 
 .tabla-cpd thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background: #f1f6fb;
   color: var(--color-primary-dark);
   font-weight: 700;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .col-fija {
@@ -169,6 +214,10 @@ code {
   background: #f8fbfe;
   z-index: 1;
   font-weight: 600;
+}
+
+.tabla-cpd thead th.col-fija {
+  z-index: 3;
 }
 
 .estado-fila-pill {

@@ -1,180 +1,287 @@
-.selector-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.modelo-card {
+.navegador-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  text-align: left;
-  background: var(--color-white);
-  border: 1.5px solid var(--color-border);
-  border-radius: 14px;
-  padding: 15px 16px;
-  cursor: pointer;
-  font-family: inherit;
-  color: var(--color-text);
-  box-shadow: 0 2px 10px rgba(20, 50, 90, 0.05);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
-}
-
-.modelo-card:hover {
-  border-color: var(--color-blue);
-  box-shadow: 0 6px 16px rgba(24, 87, 181, 0.1);
-}
-
-.modelo-card.activo {
-  border-color: var(--color-primary);
-  background: linear-gradient(180deg, #f3f8ff 0%, #ffffff 100%);
-  box-shadow: 0 6px 18px rgba(24, 87, 181, 0.14);
-}
-
-.modelo-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
   gap: 8px;
 }
 
-.modelo-nombre {
-  font-size: 16px;
-  font-weight: 700;
+.btn-mobile-selector {
+  display: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
   color: var(--color-primary-dark);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
-.badge-version {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-primary);
+.navegador-panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-busqueda-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.icono-buscar {
+  position: absolute;
+  left: 11px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.input-buscar {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 36px 8px 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--color-text);
+  background: #f8fbfe;
+}
+
+.input-buscar:focus-visible,
+.btn-limpiar-busqueda:focus-visible,
+.filtro-btn:focus-visible,
+.modelo-card:focus-visible,
+.btn-mobile-selector:focus-visible,
+.grupo-titulo:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn-limpiar-busqueda {
+  position: absolute;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-limpiar-busqueda:hover {
   background: #eaf2ff;
-  border-radius: 999px;
-  padding: 2px 9px;
-  white-space: nowrap;
+  color: var(--color-primary);
 }
 
-.modelo-badges {
+.filtros-compactos {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.badge-estado {
-  font-size: 11px;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 2px 8px;
-  background: #e7f6f4;
-  color: #0d7a69;
-  text-transform: capitalize;
-}
-
-.badge-estado.experimental {
-  background: #fff6e0;
-  color: #8f6200;
-}
-
-.badge-check {
-  font-size: 11px;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 2px 8px;
-  background: #eaf8f0;
-  color: #1f7a4c;
+.filtro-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-
-.badge-check.invalido {
-  background: #fdecec;
-  color: var(--color-alerta);
-}
-
-.modelo-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 13px;
+  gap: 5px;
+  padding: 5px 9px;
+  min-height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: #f8fbfe;
   color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-.modelo-footer {
+.filtro-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.filtro-btn.activo {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.filtro-count {
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(11, 42, 85, 0.08);
+}
+
+.filtro-btn.activo .filtro-count {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.grupos-lista {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  border-top: 1px solid #eef4f8;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grupo-section {
+  border-top: 1px solid #edf3f8;
   padding-top: 8px;
 }
 
-.modelo-alerta {
+.grupo-section:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.grupo-titulo {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 6px;
   font-size: 12px;
-  font-weight: 600;
-  color: #9e4700;
-  background: #fff4e5;
-  border: 1px solid #ffd59e;
-  border-radius: 8px;
-  padding: 5px 9px;
-}
-
-@media (max-width: 1120px) {
-  .selector-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .selector-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.badge-categoria,
-.badge-sin-pkl {
-  font-size: 11px;
   font-weight: 700;
+  color: #4a6076;
+  letter-spacing: 0.02em;
+  padding: 4px;
   border-radius: 6px;
-  padding: 2px 8px;
-  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
 }
 
-.badge-categoria[data-tipo='clinico'] {
-  background: #e0f2fe;
-  color: #075985;
+.grupo-titulo::-webkit-details-marker {
+  display: none;
 }
 
-.badge-categoria[data-tipo='epidemiologico'] {
-  background: #ede9fe;
-  color: #5b21b6;
-}
-
-.badge-categoria[data-tipo='experimental'] {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.badge-categoria[data-tipo='bloqueado'] {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.badge-categoria[data-tipo='conceptual'] {
-  background: #e2e8f0;
-  color: #334155;
-}
-
-.badge-sin-pkl {
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.modelo-footer code {
+.grupo-chevron {
   font-size: 11px;
-  color: var(--color-primary);
+  transition: transform 180ms ease;
+}
+
+.grupo-section:not([open]) .grupo-chevron {
+  transform: rotate(-90deg);
+}
+
+.grupo-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.modelo-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 4px solid transparent;
+  border-radius: 8px;
+  padding: 9px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-text);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.modelo-card:hover {
+  background: #f3f7fc;
+}
+
+.modelo-card.activo {
+  background: #e8f1fc;
+  border-color: #c5dcf7;
+  border-left-color: var(--color-primary);
+}
+
+.marcador-tipo {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+  background: var(--color-primary);
+}
+
+.marcador-tipo[data-tipo='clinico'] {
+  background: var(--color-primary);
+}
+
+.marcador-tipo[data-tipo='epidemiologico'] {
+  background: #0d7a69;
+}
+
+.marcador-tipo[data-tipo='experimental'] {
+  background: #b45309;
+}
+
+.marcador-tipo[data-tipo='bloqueado'] {
+  background: #b91c1c;
+}
+
+.marcador-tipo[data-tipo='conceptual'] {
+  background: #64748b;
+}
+
+.modelo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.modelo-nombre {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  line-height: 1.3;
+}
+
+.modelo-card.activo .modelo-nombre {
+  font-weight: 700;
+}
+
+.modelo-sub {
+  font-size: 12px;
+  color: #4f647a;
+  line-height: 1.3;
+}
+
+.selector-vacio {
+  margin: 4px 0;
+  padding: 16px 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #4f647a;
+  background: #f8fbfe;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+}
+
+@media (max-width: 1023px) {
+  .btn-mobile-selector {
+    display: flex;
+  }
+
+  .navegador-panel {
+    display: none;
+  }
+
+  .navegador-panel.abierto-movil {
+    display: flex;
+  }
 }

@@ -42,7 +42,8 @@ export class GrafoBayesianoComponent implements OnDestroy {
   readonly seleccionarNodo = output<string>();
 
   readonly layoutActual = signal<TipoLayoutGrafo>('breadthfirst');
-  readonly mostrarListaAccesible = signal<boolean>(true);
+  readonly mostrarListaAccesible = signal<boolean>(false);
+  readonly filtroTextoNodo = signal<string>('');
 
   private readonly cyContainer = viewChild<ElementRef<HTMLDivElement>>('cyContainer');
   private cy: Core | null = null;
@@ -56,6 +57,18 @@ export class GrafoBayesianoComponent implements OnDestroy {
       mapa.set(n.id, n.nombre_legible);
     }
     return mapa;
+  });
+
+  readonly nodosListaAccesible = computed(() => {
+    const termino = this.filtroTextoNodo().trim().toLowerCase();
+    const nodos = this.detalle().nodos;
+    if (!termino) return nodos;
+    return nodos.filter(
+      (n) =>
+        n.nombre_legible.toLowerCase().includes(termino) ||
+        n.id.toLowerCase().includes(termino) ||
+        n.etiqueta_categoria.toLowerCase().includes(termino),
+    );
   });
 
   readonly nodosDescartadosSet = computed(() => {
@@ -104,6 +117,19 @@ export class GrafoBayesianoComponent implements OnDestroy {
 
   cambiarLayout(layout: TipoLayoutGrafo): void {
     this.layoutActual.set(layout);
+  }
+
+  onLayoutSelect(evento: Event): void {
+    const select = evento.target as HTMLSelectElement | null;
+    const valor = select?.value as TipoLayoutGrafo | undefined;
+    if (valor === 'breadthfirst' || valor === 'cose' || valor === 'circle') {
+      this.cambiarLayout(valor);
+    }
+  }
+
+  onFiltroTextoInput(evento: Event): void {
+    const input = evento.target as HTMLInputElement | null;
+    this.filtroTextoNodo.set(input?.value ?? '');
   }
 
   zoomIn(): void {
@@ -162,8 +188,9 @@ export class GrafoBayesianoComponent implements OnDestroy {
       elementos.push({
         data: {
           id: nodo.id,
-          label: `[${prefijo}] ${nodo.nombre_legible}`,
-          baseLabel: `[${prefijo}] ${nodo.nombre_legible}`,
+          prefijo,
+          label: nodo.nombre_legible,
+          baseLabel: nodo.nombre_legible,
           categoria: nodo.categoria,
           esObjetivo: nodo.es_objetivo,
         },
@@ -211,16 +238,16 @@ export class GrafoBayesianoComponent implements OnDestroy {
             color: '#ffffff',
             label: 'data(label)',
             'font-family': 'Segoe UI, Arial, sans-serif',
-            'font-size': '11px',
+            'font-size': '12px',
             'font-weight': 600,
             'text-valign': 'center',
             'text-halign': 'center',
             'text-wrap': 'wrap',
-            'text-max-width': '130px',
-            width: '148px',
-            height: '52px',
+            'text-max-width': '146px',
+            width: '164px',
+            height: '56px',
             shape: 'round-rectangle',
-            padding: '6px',
+            padding: '8px',
           },
         },
         {
@@ -229,9 +256,9 @@ export class GrafoBayesianoComponent implements OnDestroy {
             'background-color': '#1857b5',
             'border-color': '#0b2a55',
             'border-width': 3,
-            width: '176px',
-            height: '58px',
-            'font-size': '12px',
+            width: '192px',
+            height: '64px',
+            'font-size': '13px',
             'font-weight': 700,
           },
         },
@@ -360,26 +387,26 @@ export class GrafoBayesianoComponent implements OnDestroy {
         ? {
             name: 'breadthfirst',
             directed: true,
-            spacingFactor: 1.35,
-            padding: 26,
+            spacingFactor: 1.5,
+            padding: 32,
             animate: false,
           }
         : layout === 'circle'
           ? {
               name: 'circle',
-              padding: 26,
+              padding: 32,
               animate: false,
             }
           : {
               name: 'cose',
-              padding: 26,
+              padding: 32,
               animate: false,
-              nodeRepulsion: () => 8500,
-              idealEdgeLength: () => 120,
+              nodeRepulsion: () => 9800,
+              idealEdgeLength: () => 135,
             };
 
     this.cy.layout(opciones).run();
-    this.cy.fit(undefined, 28);
+    this.cy.fit(undefined, 32);
   }
 
   private actualizarEstilosDinamicos(
