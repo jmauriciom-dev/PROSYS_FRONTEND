@@ -1,7 +1,11 @@
-<section class="cpd-panel" aria-label="Inspección de tabla CPD">
+<section class="cpd-panel" aria-label="Tabla de probabilidad condicional">
+  <header class="cpd-titulo-bloque">
+    <h3>Tabla de probabilidad condicional (CPD)</h3>
+  </header>
+
   <div class="cpd-controles">
     <div class="selector-nodo-grupo">
-      <label for="select-nodo-cpd">Nodo seleccionado:</label>
+      <label for="select-nodo-cpd">1. Nodo seleccionado:</label>
       <select
         id="select-nodo-cpd"
         class="select-cpd"
@@ -15,87 +19,74 @@
         }
       </select>
     </div>
-
-    @if (cpd()) {
-      <div class="acciones-json">
-        <button type="button" class="btn-secundario" (click)="copiarJson()">
-          <i class="fa-regular fa-copy" aria-hidden="true"></i>
-          Copiar JSON
-        </button>
-        <button type="button" class="btn-secundario" (click)="descargarJson()">
-          <i class="fa-solid fa-download" aria-hidden="true"></i>
-          Descargar JSON
-        </button>
-      </div>
-    }
   </div>
 
-  @if (mensajeCopia()) {
-    <p class="msg-copia" role="status">{{ mensajeCopia() }}</p>
-  }
-
   @if (cargando()) {
-    <div class="estado-cpd">Cargando tabla de probabilidades condicionales reales...</div>
+    <div class="estado-cpd" role="status">Cargando tabla de probabilidad condicional…</div>
   } @else if (error()) {
     <div class="estado-cpd error" role="alert">{{ error() }}</div>
   } @else if (cpd(); as tabla) {
-    <div class="cpd-meta">
+    <dl class="cpd-meta" aria-label="Resumen de la CPD">
       <div>
-        <span class="meta-label">Variable</span>
-        <strong>{{ tabla.nombre_legible }}</strong>
-        <code>{{ tabla.variable }}</code>
+        <dt class="meta-label">Variable</dt>
+        <dd>
+          <strong>{{ tabla.nombre_legible }}</strong>
+          <code>{{ tabla.variable }}</code>
+        </dd>
       </div>
       <div>
-        <span class="meta-label">Orden de ejes</span>
-        <code>[{{ tabla.orden_ejes.join(', ') }}]</code>
+        <dt class="meta-label">Estados ({{ tabla.filas_estados.length }})</dt>
+        <dd>{{ tabla.filas_estados.join(' · ') }}</dd>
       </div>
       <div>
-        <span class="meta-label">Dimensiones</span>
-        <strong>[{{ tabla.dimensiones.join(' × ') }}]</strong>
-      </div>
-      <div>
-        <span class="meta-label">Variables condicionantes (padres)</span>
-        <strong>
+        <dt class="meta-label">Variables condicionantes</dt>
+        <dd>
           {{
             tabla.variables_evidencia.length > 0
               ? tabla.variables_evidencia.join(', ')
               : 'Ninguna (probabilidad a priori)'
           }}
-        </strong>
+        </dd>
       </div>
-    </div>
+      <div>
+        <dt class="meta-label">Dimensiones</dt>
+        <dd><strong>[{{ tabla.dimensiones.join(' × ') }}]</strong></dd>
+      </div>
+    </dl>
 
-    @if (totalPaginas() > 1) {
+    @if (totalColumnas() > 0) {
       <div class="paginacion-cpd">
         <span>
-          Mostrando columnas {{ paginaActual() * columnasPorPagina + 1 }}–{{
+          Columnas {{ paginaActual() * columnasPorPagina + 1 }}–{{
             paginaActual() * columnasPorPagina + columnasVisibles().length
           }}
-          de {{ totalColumnas() }} combinaciones condicionantes
+          de {{ totalColumnas() }}
         </span>
-        <div class="pag-botones">
-          <button
-            type="button"
-            class="btn-pag"
-            [disabled]="paginaActual() === 0"
-            (click)="paginaAnterior()"
-          >
-            Anterior
-          </button>
-          <span>Página {{ paginaActual() + 1 }} / {{ totalPaginas() }}</span>
-          <button
-            type="button"
-            class="btn-pag"
-            [disabled]="paginaActual() + 1 >= totalPaginas()"
-            (click)="paginaSiguiente()"
-          >
-            Siguiente
-          </button>
-        </div>
+        @if (totalPaginas() > 1) {
+          <div class="pag-botones">
+            <button
+              type="button"
+              class="btn-pag"
+              [disabled]="paginaActual() === 0"
+              (click)="paginaAnterior()"
+            >
+              Anterior
+            </button>
+            <span>Página {{ paginaActual() + 1 }} / {{ totalPaginas() }}</span>
+            <button
+              type="button"
+              class="btn-pag"
+              [disabled]="paginaActual() + 1 >= totalPaginas()"
+              (click)="paginaSiguiente()"
+            >
+              Siguiente
+            </button>
+          </div>
+        }
       </div>
     }
 
-    <div class="tabla-scroll">
+    <div class="tabla-scroll" tabindex="0" aria-label="Valores de probabilidad condicional">
       <table class="tabla-cpd">
         <thead>
           <tr>
@@ -121,7 +112,23 @@
         </tbody>
       </table>
     </div>
+
+    <div class="acciones-json-pie">
+      <div class="acciones-json">
+        <button type="button" class="btn-secundario" (click)="copiarJson()">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i>
+          Copiar JSON
+        </button>
+        <button type="button" class="btn-secundario" (click)="descargarJson()">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          Descargar JSON
+        </button>
+      </div>
+      @if (mensajeCopia()) {
+        <p class="msg-copia" role="status">{{ mensajeCopia() }}</p>
+      }
+    </div>
   } @else {
-    <div class="estado-cpd">Selecciona un nodo para visualizar su tabla CPD.</div>
+    <div class="estado-cpd">Selecciona un nodo para visualizar su tabla de probabilidad.</div>
   }
 </section>

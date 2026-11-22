@@ -1,15 +1,20 @@
 <aside class="inspector-card" aria-label="Inspector del nodo seleccionado">
   @if (nodo(); as actual) {
-    <header class="inspector-header">
-      <div>
-        <span class="badge-categoria">{{ actual.etiqueta_categoria }}</span>
-        <h3>{{ actual.nombre_legible }}</h3>
-        <code class="codigo-tecnico">{{ actual.nombre_tecnico }}</code>
-      </div>
-      <span class="rol-pill" [class.objetivo]="actual.es_objetivo">
-        {{ actual.es_objetivo ? 'Variable objetivo' : 'Variable de evidencia' }}
-      </span>
-    </header>
+    <section class="bloque-inspector">
+      <span class="bloque-titulo">1. Identidad</span>
+      <header class="inspector-header">
+        <div>
+          <h3>{{ actual.nombre_legible }}</h3>
+          <code class="codigo-tecnico">{{ actual.nombre_tecnico }}</code>
+        </div>
+        <div class="identidad-meta">
+          <span class="rol-pill" [class.objetivo]="actual.es_objetivo">
+            {{ actual.es_objetivo ? 'Nodo de resultado' : 'Variable de entrada' }}
+          </span>
+          <span class="categoria-texto">{{ actual.etiqueta_categoria }}</span>
+        </div>
+      </header>
+    </section>
 
     @if (estadoSimulacion(); as estadoSim) {
       <div class="sim-banner" [class]="estadoSim.tipo">
@@ -17,79 +22,85 @@
       </div>
     }
 
-    <div class="inspector-metricas">
-      <div class="dato-box">
-        <span class="dato-label">Cardinalidad</span>
-        <strong>{{ actual.cardinalidad }}</strong>
-      </div>
-      <div class="dato-box">
-        <span class="dato-label">Dimensiones CPD</span>
-        <strong>{{ actual.dimensiones_cpd }}</strong>
-      </div>
-    </div>
-
-    <div class="bloque">
-      <h4>Estados aceptados por el modelo</h4>
+    <section class="bloque-inspector">
+      <span class="bloque-titulo">2. Estados</span>
       <div class="chips-wrap">
         @for (estado of actual.estados; track estado) {
           <span class="estado-chip">{{ estado }}</span>
         }
       </div>
-    </div>
-
-    <div class="bloque">
-      <h4>Padres ({{ actual.padres.length }})</h4>
-      @if (actual.padres.length > 0) {
-        <div class="chips-wrap">
-          @for (padreId of actual.padres; track padreId) {
-            <button
-              type="button"
-              class="rel-btn"
-              (click)="seleccionarRelacionado.emit(padreId)"
-            >
-              {{ nombreLegible(padreId) }} ({{ padreId }})
-            </button>
-          }
+      <dl class="metricas-compactas">
+        <div>
+          <dt>Cardinalidad</dt>
+          <dd>{{ actual.cardinalidad }}</dd>
         </div>
-      } @else {
-        <p class="vacio-texto">Ninguno (nodo raíz en la red)</p>
-      }
-    </div>
-
-    <div class="bloque">
-      <h4>Hijos ({{ actual.hijos.length }})</h4>
-      @if (actual.hijos.length > 0) {
-        <div class="chips-wrap">
-          @for (hijoId of actual.hijos; track hijoId) {
-            <button
-              type="button"
-              class="rel-btn"
-              (click)="seleccionarRelacionado.emit(hijoId)"
-            >
-              {{ nombreLegible(hijoId) }} ({{ hijoId }})
-            </button>
-          }
+        <div>
+          <dt>Dimensiones CPD</dt>
+          <dd>{{ actual.dimensiones_cpd }}</dd>
         </div>
-      } @else {
-        <p class="vacio-texto">Ninguno (nodo hoja en la red)</p>
-      }
-    </div>
+      </dl>
+    </section>
 
-    <button
-      type="button"
-      class="btn-ver-cpd"
-      (click)="verCpd.emit(actual.id)"
-    >
-      <i class="fa-solid fa-table" aria-hidden="true"></i>
-      Ver tabla CPD
-    </button>
+    <section class="bloque-inspector">
+      <span class="bloque-titulo">3. Relaciones</span>
+
+      <div class="rel-grupo">
+        <h4>Padres ({{ actual.padres.length }})</h4>
+        @if (actual.padres.length > 0) {
+          <div class="chips-wrap">
+            @for (padreId of actual.padres; track padreId) {
+              <button
+                type="button"
+                class="rel-btn"
+                (click)="seleccionarRelacionado.emit(padreId)"
+              >
+                {{ nombreLegible(padreId) }} <code>{{ padreId }}</code>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="vacio-texto">Ninguno (nodo raíz)</p>
+        }
+      </div>
+
+      <div class="rel-grupo">
+        <h4>Hijos ({{ actual.hijos.length }})</h4>
+        @if (actual.hijos.length > 0) {
+          <div class="chips-wrap">
+            @for (hijoId of actual.hijos; track hijoId) {
+              <button
+                type="button"
+                class="rel-btn"
+                (click)="seleccionarRelacionado.emit(hijoId)"
+              >
+                {{ nombreLegible(hijoId) }} <code>{{ hijoId }}</code>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="vacio-texto">Ninguno (nodo hoja)</p>
+        }
+      </div>
+    </section>
+
+    <section class="bloque-inspector acciones-inspector">
+      <span class="bloque-titulo">4. Acciones</span>
+      <button
+        type="button"
+        class="btn-ver-cpd"
+        (click)="verCpd.emit(actual.id)"
+      >
+        <i class="fa-solid fa-table" aria-hidden="true"></i>
+        Ver tabla de probabilidad
+      </button>
+    </section>
   } @else {
     <div class="inspector-vacio">
       <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
       <h3>Inspector de nodo</h3>
       <p>
-        Selecciona cualquier nodo en el grafo o en la lista textual para consultar su categoría,
-        estados aceptados, cardinalidad, padres, hijos y tabla CPD.
+        Selecciona cualquier nodo en el grafo o en la descripción textual para consultar su función,
+        estados aceptados, relaciones y tabla de probabilidad.
       </p>
     </div>
   }

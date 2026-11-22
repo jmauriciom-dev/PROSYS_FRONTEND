@@ -1,0 +1,96 @@
+<section class="resumen-wrapper" aria-label="Resumen general del modelo seleccionado">
+  @let det = detalle();
+
+  <div class="indicadores-rapidos" aria-label="Indicadores principales">
+    <div class="indicador-item">
+      <span class="ind-label">Variables</span>
+      <strong class="ind-valor">{{ det.numero_nodos }}</strong>
+    </div>
+    <div class="indicador-item">
+      <span class="ind-label">Relaciones</span>
+      <strong class="ind-valor">{{ det.numero_aristas }}</strong>
+    </div>
+    <div class="indicador-item">
+      <span class="ind-label">ROC-AUC</span>
+      <strong class="ind-valor">
+        {{ rocAuc() !== null ? (rocAuc()! | number: '1.4-4') : 'No disponible' }}
+      </strong>
+    </div>
+    <div class="indicador-item">
+      <span class="ind-label">PR-AUC</span>
+      <strong class="ind-valor">
+        {{ prAuc() !== null ? (prAuc()! | number: '1.5-5') : 'No disponible' }}
+      </strong>
+    </div>
+  </div>
+
+  @if (det.tipo_categoria === 'epidemiologico' || det.tipo_categoria === 'experimental' || det.tipo_categoria === 'bloqueado') {
+    <div class="etiquetas-contexto">
+      @if (det.tipo_categoria === 'epidemiologico') {
+        <span class="etiqueta-fuente">Fuente: SUSALUD TEDEF 2025</span>
+      }
+      @if (det.tipo_categoria === 'experimental') {
+        <span class="etiqueta-fuente">Uso: inspección administrativa</span>
+      }
+      @if (det.tipo_categoria === 'bloqueado') {
+        <span class="etiqueta-fuente bloqueo">No disponible para simulación</span>
+      }
+      @if (contextoUmbral(); as notaUmbral) {
+        <span class="etiqueta-fuente">{{ notaUmbral }}</span>
+      }
+    </div>
+  }
+
+  @if (det.tipo_categoria === 'conceptual') {
+    <div class="etiquetas-contexto">
+      <span class="etiqueta-fuente">{{ det.diseno_conceptual?.pacientes_reales ?? 2 }} pacientes reales</span>
+      <span class="etiqueta-fuente">Sin archivo PKL</span>
+      <span class="etiqueta-fuente">Sin tablas CPD</span>
+      <span class="etiqueta-fuente">Sin simulador</span>
+    </div>
+  }
+
+  <dl class="ficha-preguntas">
+    <div class="pregunta-fila">
+      <dt>Qué estima</dt>
+      <dd>{{ queEstima() }}</dd>
+    </div>
+    <div class="pregunta-fila">
+      <dt>Entradas principales</dt>
+      <dd>{{ entradasPrincipales() }}</dd>
+    </div>
+    <div class="pregunta-fila">
+      <dt>Población o fuente y resultado</dt>
+      <dd>{{ fuentePoblacion() }}</dd>
+    </div>
+    <div class="pregunta-fila">
+      <dt>Estado</dt>
+      <dd>{{ estadoResumen() }}</dd>
+    </div>
+    <div class="pregunta-fila">
+      <dt>Limitación principal</dt>
+      <dd>{{ limitacionPrincipal() }}</dd>
+    </div>
+  </dl>
+
+  <details class="ayuda-metricas">
+    <summary>¿Cómo interpretar estas métricas?</summary>
+    <div class="ayuda-contenido">
+      <p>
+        <strong>ROC-AUC:</strong> mide la capacidad de discriminación global entre casos con y sin el evento.
+      </p>
+      <p>
+        <strong>PR-AUC:</strong> resume el equilibrio entre precisión y sensibilidad; en enfermedades infrecuentes debe compararse siempre con la prevalencia de referencia de la cohorte.
+      </p>
+      <p>
+        <strong>Brier score:</strong> evalúa el error cuadrático medio entre las probabilidades estimadas y los eventos observados.
+      </p>
+      <p>
+        <strong>Prevalencia:</strong> proporción basal de casos positivos observados en la partición analizada.
+      </p>
+      <p>
+        <strong>Calibración:</strong> grado de coincidencia entre la probabilidad estimada por la red y la frecuencia empírica real observada.
+      </p>
+    </div>
+  </details>
+</section>

@@ -6,7 +6,7 @@ export type CategoriaNodo =
   | 'antecedente'
   | 'otra';
 
-export type TabExploradorModelos = 'estructura' | 'cpds' | 'simulador' | 'ficha';
+export type TabExploradorModelos = 'resumen' | 'estructura' | 'cpds' | 'simulador' | 'ficha';
 
 export type TipoLayoutGrafo = 'breadthfirst' | 'cose' | 'circle';
 
@@ -278,4 +278,104 @@ export interface RespuestaSimulacionCatalogoAdmin {
   evidencias_descartadas: Record<string, unknown>;
   avisos_simulacion: string[];
   duracion_ms: number;
+}
+
+export interface AvisoContextualModelo {
+  tono: 'info' | 'precaucion' | 'bloqueo' | 'conceptual';
+  texto: string;
+}
+
+export function traducirTipoCategoria(tipo: TipoModeloCatalogoAdmin): string {
+  switch (tipo) {
+    case 'clinico':
+      return 'Clínico experimental';
+    case 'epidemiologico':
+      return 'Epidemiológico';
+    case 'experimental':
+      return 'Experimental limitado';
+    case 'bloqueado':
+      return 'Datos insuficientes';
+    case 'conceptual':
+      return 'Diseño conceptual';
+  }
+}
+
+export function traducirEstadoModelo(
+  estado: string,
+  tipo?: TipoModeloCatalogoAdmin,
+): string {
+  const normalizado = String(estado || '').trim().toUpperCase();
+  if (normalizado === 'CANDIDATO' || normalizado === 'OPERATIVO') {
+    return 'Modelo clínico experimental';
+  }
+  if (
+    normalizado === 'OPERATIVO_EPIDEMIOLOGICO' ||
+    normalizado === 'VALIDO_EPIDEMIOLOGICO_MODERADO' ||
+    normalizado === 'VALIDO_EPIDEMIOLOGICO_PENDIENTE_UMBRAL'
+  ) {
+    return 'Disponible para análisis epidemiológico';
+  }
+  if (
+    normalizado === 'EXPERIMENTAL_LIMITADO' ||
+    normalizado === 'VALIDO_EPIDEMIOLOGICO_BAJA_SEPARABILIDAD'
+  ) {
+    return 'Uso experimental limitado';
+  }
+  if (
+    normalizado === 'DATOS_POSITIVOS_INSUFICIENTES' ||
+    normalizado === 'EXPERIMENTAL_NO_APROBADO_BLOQUEADO'
+  ) {
+    return 'Datos insuficientes';
+  }
+  if (
+    normalizado === 'DEMOSTRACION_SINTETICA' ||
+    normalizado === 'BLOQUEADO_SIN_DATOS_CLINICOS'
+  ) {
+    return 'Diseño conceptual';
+  }
+  if (tipo) {
+    return traducirTipoCategoria(tipo);
+  }
+  return estado;
+}
+
+export function traducirEstadoEstructura(tienePkl: boolean, validado: boolean): string {
+  if (!tienePkl) {
+    return 'Sin archivo PKL';
+  }
+  return validado ? 'Estructura válida' : 'Requiere revisión estructural';
+}
+
+export function obtenerAvisoContextualModelo(
+  tipo: TipoModeloCatalogoAdmin,
+): AvisoContextualModelo {
+  switch (tipo) {
+    case 'clinico':
+      return {
+        tono: 'info',
+        texto:
+          'Modelo clínico experimental configurado para evaluación técnica administrativa. Sus resultados no sustituyen el criterio médico.',
+      };
+    case 'epidemiologico':
+      return {
+        tono: 'info',
+        texto:
+          'Utiliza edad, sexo y mes. Describe asociaciones poblacionales de SUSALUD, no diagnóstico individual.',
+      };
+    case 'experimental':
+      return {
+        tono: 'precaucion',
+        texto: 'Disponible únicamente para inspección administrativa.',
+      };
+    case 'bloqueado':
+      return {
+        tono: 'bloqueo',
+        texto: 'No disponible para simulación por cantidad insuficiente de casos positivos.',
+      };
+    case 'conceptual':
+      return {
+        tono: 'conceptual',
+        texto: 'No existe un modelo entrenado ni un archivo PKL.',
+      };
+  }
 }

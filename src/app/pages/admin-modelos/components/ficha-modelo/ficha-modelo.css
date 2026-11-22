@@ -1,3 +1,60 @@
+.ficha-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ficha-acciones-barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ficha-acciones-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-tecnico-sec {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tecnico-sec:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: #f5f9ff;
+}
+
+.btn-tecnico-sec:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.ficha-accion-msg {
+  margin: 0;
+  font-size: 13px;
+  color: #166534;
+  background: #eaf8f0;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
 .ficha-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7,8 +64,8 @@
 .ficha-card {
   background: var(--color-white);
   border: 1px solid var(--color-border);
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 10px;
+  padding: 16px;
 }
 
 .ficha-card h3 {
@@ -23,7 +80,7 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px;
+  gap: 12px 16px;
 }
 
 .ficha-dl > div {
@@ -37,20 +94,20 @@
 }
 
 dt {
-  font-size: 11.5px;
-  color: var(--color-text-secondary);
+  font-size: 12px;
+  color: #4f647a;
 }
 
 dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--color-text);
   font-weight: 500;
   word-break: break-word;
 }
 
 code {
-  font-size: 11.5px;
+  font-size: 12px;
   background: #f1f5f9;
   padding: 2px 6px;
   border-radius: 5px;
@@ -59,14 +116,14 @@ code {
 
 .sha-code {
   display: block;
-  padding: 6px 8px;
-  font-size: 11.5px;
+  padding: 8px;
+  font-size: 12px;
   word-break: break-all;
 }
 
 .subtitulo {
-  margin: 14px 0 8px;
-  font-size: 13.5px;
+  margin: 16px 0 8px;
+  font-size: 14px;
   color: var(--color-primary-dark);
 }
 
@@ -87,24 +144,24 @@ code {
 .lista-limitaciones {
   margin: 0;
   padding-left: 18px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-text);
 }
 
 .texto-nd {
   margin: 4px 0 0;
-  font-size: 12.5px;
-  color: var(--color-text-secondary);
+  font-size: 13px;
+  color: #4f647a;
 }
 
 .nota-causalidad {
-  margin: 14px 0 0;
-  padding: 9px 11px;
-  border-radius: 9px;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
   background: #eef6ff;
   border: 1px solid #cde2ff;
-  font-size: 12.5px;
+  font-size: 13px;
   color: #164488;
 }
 

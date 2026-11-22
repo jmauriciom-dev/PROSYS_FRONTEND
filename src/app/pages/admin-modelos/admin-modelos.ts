@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,13 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import {
   DetalleCatalogoModeloAdmin,
   DetalleEstructuraModeloAdmin,
   MetricasModeloAdmin,
   NodoModeloAdmin,
+  obtenerAvisoContextualModelo,
   RespuestaSimulacionAdmin,
   RespuestaSimulacionCatalogoAdmin,
   RespuestaValidacionModelosAdmin,
@@ -23,17 +21,22 @@ import {
   TablaCpdAdmin,
   TabExploradorModelos,
   TipoModeloCatalogoAdmin,
+  traducirEstadoEstructura,
+  traducirEstadoModelo,
+  traducirTipoCategoria,
 } from '../../core/models/admin-modelos';
 import { AdminModelosService } from '../../core/services/admin-modelos.service';
 import { FichaModeloComponent } from './components/ficha-modelo/ficha-modelo';
 import { GrafoBayesianoComponent } from './components/grafo-bayesiano/grafo-bayesiano';
 import { InspectorNodoComponent } from './components/inspector-nodo/inspector-nodo';
-import { SelectorModeloComponent } from './components/selector-modelo/selector-modelo';
+import { ResumenModeloComponent } from './components/resumen-modelo/resumen-modelo';
+import {
+  FiltroCategoriaNavegador,
+  SelectorModeloComponent,
+} from './components/selector-modelo/selector-modelo';
 import { SimuladorModeloComponent } from './components/simulador-modelo/simulador-modelo';
 import { SimuladorNoClinicoComponent } from './components/simulador-no-clinico/simulador-no-clinico';
 import { TablaCpdComponent } from './components/tabla-cpd/tabla-cpd';
-
-export type FiltroCategoriaCatalogo = 'todos' | TipoModeloCatalogoAdmin;
 
 function leerNumero(obj: Record<string, unknown> | null | undefined, clave: string): number | null {
   if (!obj) return null;
@@ -114,8 +117,8 @@ function adaptarDetalleCatalogo(det: DetalleCatalogoModeloAdmin): DetalleEstruct
   selector: 'app-admin-modelos',
   standalone: true,
   imports: [
-    DecimalPipe,
     SelectorModeloComponent,
+    ResumenModeloComponent,
     GrafoBayesianoComponent,
     InspectorNodoComponent,
     TablaCpdComponent,
@@ -131,21 +134,17 @@ export class AdminModelos implements OnInit {
   private readonly adminModelosService = inject(AdminModelosService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly categoriasFiltro: readonly { valor: FiltroCategoriaCatalogo; etiqueta: string }[] = [
-    { valor: 'todos', etiqueta: 'Todos' },
-    { valor: 'clinico', etiqueta: 'Clínicos' },
-    { valor: 'epidemiologico', etiqueta: 'Epidemiológicos' },
-    { valor: 'experimental', etiqueta: 'Experimentales' },
-    { valor: 'bloqueado', etiqueta: 'Bloqueados' },
-    { valor: 'conceptual', etiqueta: 'Conceptuales' },
-  ];
-
   readonly modelos = signal<ResumenCatalogoModeloAdmin[]>([]);
-  readonly filtroCategoria = signal<FiltroCategoriaCatalogo>('todos');
+  readonly filtroCategoria = signal<FiltroCategoriaNavegador>('todos');
+  readonly busquedaModelo = signal<string>('');
   readonly validacion = signal<RespuestaValidacionModelosAdmin | null>(null);
+  readonly comprobandoModelos = signal<boolean>(false);
+  readonly errorValidacion = signal<string | null>(null);
+
   readonly modeloActualClave = signal<string | null>(null);
   readonly detalleCatalogo = signal<DetalleCatalogoModeloAdmin | null>(null);
-  readonly tabActiva = signal<TabExploradorModelos>('estructura');
+  readonly tabActiva = signal<TabExploradorModelos>('resumen');
+  readonly identificadorCopiadoMsg = signal<string | null>(null);
 
   readonly nodoSeleccionadoId = signal<string | null>(null);
   readonly cpdActual = signal<TablaCpdAdmin | null>(null);
@@ -157,10 +156,11 @@ export class AdminModelos implements OnInit {
   readonly cargandoCpd = signal<boolean>(false);
   readonly simulando = signal<boolean>(false);
   readonly error = signal<string | null>(null);
+  readonly errorDetalle = signal<string | null>(null);
   readonly errorCpd = signal<string | null>(null);
   readonly errorSimulacion = signal<string | null>(null);
 
-  readonly conteosPorCategoria = computed<Record<FiltroCategoriaCatalogo, number>>(() => {
+  readonly conteosPorCategoria = computed<Record<FiltroCategoriaNavegador, number>>(() => {
     const lista = this.modelos();
     return {
       todos: lista.length,
@@ -174,13 +174,56 @@ export class AdminModelos implements OnInit {
 
   readonly modelosFiltrados = computed<ResumenCatalogoModeloAdmin[]>(() => {
     const filtro = this.filtroCategoria();
+    const termino = this.busquedaModelo().trim().toLowerCase();
     const lista = this.modelos();
-    return filtro === 'todos' ? lista : lista.filter((m) => m.tipo_categoria === filtro);
+
+    return lista.filter((m) => {
+      if (filtro !== 'todos' && m.tipo_categoria !== filtro) {
+        return false;
+      }
+      if (!termino) {
+        return true;
+      }
+      const tipoTexto = traducirTipoCategoria(m.tipo_categoria).toLowerCase();
+      const estadoTexto = traducirEstadoModelo(m.estado, m.tipo_categoria).toLowerCase();
+      const estructuraTexto = traducirEstadoEstructura(m.tiene_pkl, m.validado).toLowerCase();
+      return (
+        m.nombre.toLowerCase().includes(termino) ||
+        m.clave.toLowerCase().includes(termino) ||
+        m.nombre_modelo.toLowerCase().includes(termino) ||
+        tipoTexto.includes(termino) ||
+        estadoTexto.includes(termino) ||
+        estructuraTexto.includes(termino)
+      );
+    });
   });
 
   readonly detalle = computed<DetalleEstructuraModeloAdmin | null>(() => {
     const det = this.detalleCatalogo();
     return det ? adaptarDetalleCatalogo(det) : null;
+  });
+
+  readonly tipoCabeceraLegible = computed<string>(() => {
+    const det = this.detalleCatalogo();
+    return det ? traducirTipoCategoria(det.tipo_categoria) : '';
+  });
+
+  readonly estadoEstructuraCabecera = computed<string>(() => {
+    const det = this.detalleCatalogo();
+    return det ? traducirEstadoEstructura(det.tiene_pkl, det.validado) : '';
+  });
+
+  readonly avisoModeloActual = computed(() => {
+    const det = this.detalleCatalogo();
+    return det ? obtenerAvisoContextualModelo(det.tipo_categoria) : null;
+  });
+
+  readonly anuncioEstado = computed<string>(() => {
+    if (this.cargandoInicial()) return 'Cargando catálogo de modelos probabilísticos…';
+    if (this.cargandoDetalle()) return 'Cargando estructura del modelo…';
+    const det = this.detalleCatalogo();
+    if (det) return `Modelo seleccionado: ${det.nombre_legible}.`;
+    return '';
   });
 
   readonly nodoSeleccionado = computed<NodoModeloAdmin | null>(() => {
@@ -220,27 +263,6 @@ export class AdminModelos implements OnInit {
     };
   });
 
-  readonly metricasNoClinicas = computed(() => {
-    const det = this.detalleCatalogo();
-    if (!det || det.tipo_categoria === 'clinico' || !det.metricas_epidemiologicas) {
-      return null;
-    }
-    const m = det.metricas_epidemiologicas;
-    return {
-      roc_auc: leerNumero(m, 'roc_auc'),
-      pr_auc: leerNumero(m, 'pr_auc'),
-      brier_score: leerNumero(m, 'brier_score'),
-      log_loss: leerNumero(m, 'log_loss'),
-      ece: leerNumero(m, 'ece'),
-      prevalencia_base: leerNumero(m, 'prevalencia_base'),
-      ratio_pr_sobre_prevalencia: leerNumero(m, 'ratio_pr_sobre_prevalencia'),
-      n_pacientes_test: leerNumero(m, 'n_pacientes_test'),
-      positivos_test: leerNumero(m, 'positivos_test'),
-      umbral_operativo: leerNumero(m, 'umbral_operativo'),
-      estado_umbral: typeof m['estado_umbral'] === 'string' ? m['estado_umbral'] : 'N/D',
-    };
-  });
-
   readonly aristasConceptuales = computed(() => {
     const det = this.detalleCatalogo();
     const raw = det?.diseno_conceptual?.estructura_conceptual?.['aristas_propuestas'];
@@ -261,19 +283,19 @@ export class AdminModelos implements OnInit {
     this.cargandoInicial.set(true);
     this.error.set(null);
 
-    forkJoin({
-      catalogo: this.adminModelosService.listarCatalogo(),
-      validacion: this.adminModelosService.obtenerValidacion().pipe(catchError(() => of(null))),
-    })
+    this.adminModelosService
+      .listarCatalogo()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ catalogo, validacion }) => {
+        next: (catalogo) => {
           this.modelos.set(catalogo);
-          this.validacion.set(validacion);
           this.cargandoInicial.set(false);
 
           if (catalogo.length > 0) {
-            const inicial = catalogo.find((m) => m.clave === 'neumonia') ?? catalogo[0];
+            const inicial =
+              catalogo.find((m) => m.clave === 'neumonia') ??
+              catalogo.find((m) => m.tiene_pkl && m.validado) ??
+              catalogo[0];
             this.cargarDetalleModelo(inicial.tipo_categoria, inicial.clave);
           }
         },
@@ -286,7 +308,11 @@ export class AdminModelos implements OnInit {
       });
   }
 
-  cambiarFiltroCategoria(filtro: FiltroCategoriaCatalogo): void {
+  actualizarBusqueda(valor: string): void {
+    this.busquedaModelo.set(valor);
+  }
+
+  cambiarFiltroCategoria(filtro: FiltroCategoriaNavegador): void {
     this.filtroCategoria.set(filtro);
     const filtrados = this.modelosFiltrados();
     const actual = this.modeloActualClave();
@@ -303,10 +329,21 @@ export class AdminModelos implements OnInit {
     this.cargarDetalleModelo(tipo, clave);
   }
 
+  reintentarDetalle(): void {
+    const clave = this.modeloActualClave();
+    if (!clave) {
+      this.cargarDatosIniciales();
+      return;
+    }
+    const item = this.modelos().find((m) => m.clave === clave);
+    this.cargarDetalleModelo(item?.tipo_categoria ?? 'clinico', clave);
+  }
+
   private cargarDetalleModelo(tipo: TipoModeloCatalogoAdmin, clave: string): void {
     this.modeloActualClave.set(clave);
     this.cargandoDetalle.set(true);
-    this.error.set(null);
+    this.errorDetalle.set(null);
+    this.identificadorCopiadoMsg.set(null);
     this.cpdActual.set(null);
     this.simulacion.set(null);
     this.simulacionCatalogo.set(null);
@@ -322,26 +359,37 @@ export class AdminModelos implements OnInit {
           this.nodoSeleccionadoId.set(det.objetivo || det.nodos[0]?.id || null);
           this.cargandoDetalle.set(false);
 
-          if (det.tipo_categoria === 'conceptual') {
-            this.tabActiva.set('ficha');
+          const tabActual = this.tabActiva();
+          if (
+            det.tipo_categoria === 'conceptual' &&
+            tabActual !== 'resumen' &&
+            tabActual !== 'ficha'
+          ) {
+            this.tabActiva.set('resumen');
             return;
           }
-          if (!det.permite_simulacion && this.tabActiva() === 'simulador') {
-            this.tabActiva.set('estructura');
+          if (!det.permite_simulacion && tabActual === 'simulador') {
+            this.tabActiva.set('resumen');
+            return;
           }
-          if (this.tabActiva() === 'cpds' && det.permite_cpd) {
+          if (tabActual === 'cpds' && det.permite_cpd) {
             this.cargarCpdActual();
           }
         },
         error: (err) => {
           this.cargandoDetalle.set(false);
-          this.error.set(err?.error?.detail ?? `No fue posible cargar el modelo ${clave}.`);
+          this.errorDetalle.set(
+            err?.error?.detail ?? `No fue posible cargar la información del modelo ${clave}.`,
+          );
         },
       });
   }
 
   cambiarTab(tab: TabExploradorModelos): void {
     const det = this.detalleCatalogo();
+    if (det && det.tipo_categoria === 'conceptual' && (tab === 'estructura' || tab === 'cpds')) {
+      return;
+    }
     if (det && !det.permite_simulacion && tab === 'simulador') {
       return;
     }
@@ -387,7 +435,9 @@ export class AdminModelos implements OnInit {
         },
         error: (err) => {
           this.cargandoCpd.set(false);
-          this.errorCpd.set(err?.error?.detail ?? `No fue posible consultar la CPD de ${nodo}.`);
+          this.errorCpd.set(
+            err?.error?.detail ?? `No fue posible consultar la tabla de probabilidad de ${nodo}.`,
+          );
         },
       });
   }
@@ -427,7 +477,7 @@ export class AdminModelos implements OnInit {
         error: (err) => {
           this.simulando.set(false);
           this.errorSimulacion.set(
-            err?.error?.detail ?? 'Error al ejecutar simulación administrativa experimental.',
+            err?.error?.detail ?? 'Error al ejecutar simulación administrativa.',
           );
         },
       });
@@ -444,11 +494,36 @@ export class AdminModelos implements OnInit {
   }
 
   revalidarModelos(): void {
+    this.comprobandoModelos.set(true);
+    this.errorValidacion.set(null);
+
     this.adminModelosService
       .obtenerValidacion()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (val) => this.validacion.set(val),
+        next: (val) => {
+          this.validacion.set(val);
+          this.comprobandoModelos.set(false);
+        },
+        error: (err) => {
+          this.comprobandoModelos.set(false);
+          this.errorValidacion.set(
+            err?.error?.detail ?? 'No fue posible comprobar la consistencia de los modelos.',
+          );
+        },
       });
+  }
+
+  async copiarIdentificadorModelo(idModelo: string): Promise<void> {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(idModelo);
+        this.identificadorCopiadoMsg.set(`Identificador copiado: ${idModelo}`);
+      } else {
+        this.identificadorCopiadoMsg.set(`Identificador: ${idModelo}`);
+      }
+    } catch {
+      this.identificadorCopiadoMsg.set(`Identificador: ${idModelo}`);
+    }
   }
 }
