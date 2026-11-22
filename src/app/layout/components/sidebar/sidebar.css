@@ -1,6 +1,7 @@
 .sidebar {
     width: 260px;
-    height: 100vh; /* Ocupa todo el alto de la pantalla */
+    height: 100%;
+    min-height: 0;
     flex-shrink: 0;
     background: #ffffff;
     display: flex;
@@ -13,9 +14,12 @@
 .menu {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
     padding: 24px 20px;
     gap: 4px;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
 }
 
 /* Títulos de sección */

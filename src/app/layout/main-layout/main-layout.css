@@ -1,7 +1,16 @@
-.layout-container{
-    display:flex;
-    height:calc(100vh - 80px);
-    min-height:0;
+:host {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.layout-container {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 
@@ -13,4 +22,5 @@
     min-height:0;
     overflow-y:auto;
     overflow-x:hidden;
+    overscroll-behavior-y: contain;
 }
