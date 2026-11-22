@@ -1,46 +1,59 @@
-<div class="explorador-page">
-  <header class="explorador-header">
-    <div>
-      <h1>Modelos probabilísticos</h1>
-      <p>Consulta la estructura, variables, métricas y limitaciones de los modelos configurados en ProSys.</p>
+<div class="explorador-page" [class.enfoque-activo]="modoEnfoqueGrafo()">
+  @if (!modoEnfoqueGrafo()) {
+    <header class="explorador-header">
+      <div>
+        <h1>Modelos probabilísticos</h1>
+        <p>Consulta la estructura, variables, métricas y limitaciones de los modelos configurados en ProSys.</p>
+      </div>
+
+      <div class="header-acciones">
+        <span class="pill-solo-admin">Solo administrador</span>
+        @if (modelos().length > 0) {
+          <button
+            type="button"
+            class="btn-toggle-navegador"
+            [attr.aria-pressed]="navegadorOculto()"
+            (click)="alternarNavegadorModelos()"
+          >
+            <i [class]="navegadorOculto() ? 'fa-solid fa-sidebar' : 'fa-solid fa-table-columns'" aria-hidden="true"></i>
+            {{ navegadorOculto() ? 'Mostrar modelos' : 'Ocultar modelos' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="btn-revalidar"
+          [disabled]="comprobandoModelos()"
+          title="Verifica que los archivos puedan cargarse y que sus estructuras probabilísticas sean consistentes."
+          aria-label="Comprobar modelos"
+          (click)="revalidarModelos()"
+        >
+          <i class="fa-solid fa-stethoscope" aria-hidden="true"></i>
+          {{ comprobandoModelos() ? 'Comprobando…' : 'Comprobar modelos' }}
+        </button>
+      </div>
+    </header>
+
+    <div class="aviso-solo-lectura" role="note">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <span>Vista de solo lectura. Las acciones de esta página no modifican modelos ni crean consultas clínicas.</span>
     </div>
 
-    <div class="header-acciones">
-      <span class="pill-solo-admin">Solo administrador</span>
-      <button
-        type="button"
-        class="btn-revalidar"
-        [disabled]="comprobandoModelos()"
-        title="Verifica que los archivos puedan cargarse y que sus estructuras probabilísticas sean consistentes."
-        aria-label="Comprobar modelos"
-        (click)="revalidarModelos()"
-      >
-        <i class="fa-solid fa-stethoscope" aria-hidden="true"></i>
-        {{ comprobandoModelos() ? 'Comprobando…' : 'Comprobar modelos' }}
-      </button>
-    </div>
-  </header>
+    @if (validacion(); as val) {
+      <div class="estado-validacion-banner" [class.ok]="val.todos_validos" [class.alerta]="!val.todos_validos" role="status">
+        <i [class]="val.todos_validos ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'" aria-hidden="true"></i>
+        <span>
+          {{
+            val.todos_validos
+              ? val.modelos.length + ' modelos clínicos disponibles (estructura válida en PKL).'
+              : 'Se detectaron observaciones al comprobar los modelos clínicos.'
+          }}
+        </span>
+      </div>
+    }
 
-  <div class="aviso-solo-lectura" role="note">
-    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-    <span>Vista de solo lectura. Las acciones de esta página no modifican modelos ni crean consultas clínicas.</span>
-  </div>
-
-  @if (validacion(); as val) {
-    <div class="estado-validacion-banner" [class.ok]="val.todos_validos" [class.alerta]="!val.todos_validos" role="status">
-      <i [class]="val.todos_validos ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'" aria-hidden="true"></i>
-      <span>
-        {{
-          val.todos_validos
-            ? val.modelos.length + ' modelos clínicos disponibles (estructura válida en PKL).'
-            : 'Se detectaron observaciones al comprobar los modelos clínicos.'
-        }}
-      </span>
-    </div>
-  }
-
-  @if (errorValidacion()) {
-    <div class="aviso-contextual bloqueo" role="alert">{{ errorValidacion() }}</div>
+    @if (errorValidacion()) {
+      <div class="aviso-contextual bloqueo" role="alert">{{ errorValidacion() }}</div>
+    }
   }
 
   <div class="visually-hidden" aria-live="polite">{{ anuncioEstado() }}</div>
@@ -55,19 +68,25 @@
   } @else if (modelos().length === 0) {
     <div class="caja-carga" role="status">No hay modelos registrados en el catálogo.</div>
   } @else {
-    <div class="explorador-workspace">
-      <div class="columna-navegador">
-        <app-selector-modelo
-          [modelos]="modelosFiltrados()"
-          [modeloSeleccionado]="modeloActualClave()"
-          [filtroCategoria]="filtroCategoria()"
-          [busqueda]="busquedaModelo()"
-          [conteosPorCategoria]="conteosPorCategoria()"
-          (seleccionar)="seleccionarModelo($event)"
-          (cambiarFiltro)="cambiarFiltroCategoria($event)"
-          (cambiarBusqueda)="actualizarBusqueda($event)"
-        />
-      </div>
+    <div
+      class="explorador-workspace"
+      [class.navegador-oculto]="navegadorOculto()"
+      [class.modo-enfoque]="modoEnfoqueGrafo()"
+    >
+      @if (!navegadorOculto() && !modoEnfoqueGrafo()) {
+        <div class="columna-navegador">
+          <app-selector-modelo
+            [modelos]="modelosFiltrados()"
+            [modeloSeleccionado]="modeloActualClave()"
+            [filtroCategoria]="filtroCategoria()"
+            [busqueda]="busquedaModelo()"
+            [conteosPorCategoria]="conteosPorCategoria()"
+            (seleccionar)="seleccionarModelo($event)"
+            (cambiarFiltro)="cambiarFiltroCategoria($event)"
+            (cambiarBusqueda)="actualizarBusqueda($event)"
+          />
+        </div>
+      }
 
       <section class="columna-detalle" aria-label="Detalle del modelo seleccionado">
         @if (cargandoDetalle()) {
@@ -78,118 +97,135 @@
             <button type="button" class="btn-reintentar" (click)="reintentarDetalle()">Reintentar</button>
           </div>
         } @else if (detalleCatalogo(); as detCat) {
-          <header class="modelo-cabecera">
-            <div class="modelo-titular">
-              <h2>{{ detCat.nombre_legible }}</h2>
-              <div class="modelo-submeta">
-                <code>{{ detCat.objetivo }}</code>
-                <span>· Versión {{ detCat.version }}</span>
-                <button
-                  type="button"
-                  class="btn-copiar-id"
-                  (click)="copiarIdentificadorModelo(detCat.objetivo)"
-                >
-                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
-                  Copiar identificador
-                </button>
-                @if (identificadorCopiadoMsg()) {
-                  <span class="msg-id-copiado" role="status">{{ identificadorCopiadoMsg() }}</span>
-                }
+          @if (modoEnfoqueGrafo()) {
+            <div class="barra-enfoque">
+              <div class="enfoque-identidad">
+                <h2>{{ detCat.nombre_legible }}</h2>
+                <span class="badge-cabecera tipo">{{ tipoCabeceraLegible() }}</span>
               </div>
-            </div>
-
-            <div class="modelo-insignias">
-              <span class="badge-cabecera tipo" [attr.data-tipo]="detCat.tipo_categoria">
-                {{ tipoCabeceraLegible() }}
-              </span>
-              <span
-                class="badge-cabecera estructura"
-                [class.valida]="detCat.tiene_pkl && detCat.validado"
-              >
-                {{ estadoEstructuraCabecera() }}
-              </span>
-            </div>
-          </header>
-
-          @if (avisoModeloActual(); as aviso) {
-            <div class="aviso-contextual" [class]="aviso.tono" role="note">
-              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-              <span>{{ aviso.texto }}</span>
-            </div>
-          }
-
-          <div class="tabs-nav" role="tablist" aria-label="Vistas del modelo">
-            <button
-              id="tab-resumen"
-              type="button"
-              role="tab"
-              class="tab-btn"
-              [class.activo]="tabActiva() === 'resumen'"
-              [attr.aria-selected]="tabActiva() === 'resumen'"
-              aria-controls="panel-resumen"
-              (click)="cambiarTab('resumen')"
-            >
-              Resumen
-            </button>
-
-            @if (detCat.tipo_categoria !== 'conceptual') {
               <button
-                id="tab-estructura"
+                type="button"
+                class="btn-revalidar btn-salir-enfoque"
+                (click)="alternarModoEnfoqueGrafo()"
+              >
+                <i class="fa-solid fa-compress" aria-hidden="true"></i>
+                Salir de enfoque
+              </button>
+            </div>
+          } @else {
+            <header class="modelo-cabecera">
+              <div class="modelo-titular">
+                <h2>{{ detCat.nombre_legible }}</h2>
+                <div class="modelo-submeta">
+                  <code>{{ detCat.objetivo }}</code>
+                  <span>· Versión {{ detCat.version }}</span>
+                  <button
+                    type="button"
+                    class="btn-copiar-id"
+                    (click)="copiarIdentificadorModelo(detCat.objetivo)"
+                  >
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    Copiar identificador
+                  </button>
+                  @if (identificadorCopiadoMsg()) {
+                    <span class="msg-id-copiado" role="status">{{ identificadorCopiadoMsg() }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="modelo-insignias">
+                <span class="badge-cabecera tipo" [attr.data-tipo]="detCat.tipo_categoria">
+                  {{ tipoCabeceraLegible() }}
+                </span>
+                <span
+                  class="badge-cabecera estructura"
+                  [class.valida]="detCat.tiene_pkl && detCat.validado"
+                >
+                  {{ estadoEstructuraCabecera() }}
+                </span>
+              </div>
+            </header>
+
+            @if (avisoModeloActual(); as aviso) {
+              <div class="aviso-contextual" [class]="aviso.tono" role="note">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>{{ aviso.texto }}</span>
+              </div>
+            }
+
+            <div class="tabs-nav" role="tablist" aria-label="Vistas del modelo">
+              <button
+                id="tab-resumen"
                 type="button"
                 role="tab"
                 class="tab-btn"
-                [class.activo]="tabActiva() === 'estructura'"
-                [attr.aria-selected]="tabActiva() === 'estructura'"
-                aria-controls="panel-estructura"
-                (click)="cambiarTab('estructura')"
+                [class.activo]="tabActiva() === 'resumen'"
+                [attr.aria-selected]="tabActiva() === 'resumen'"
+                aria-controls="panel-resumen"
+                (click)="cambiarTab('resumen')"
               >
-                Estructura
+                Resumen
               </button>
 
-              @if (detCat.permite_cpd) {
+              @if (detCat.tipo_categoria !== 'conceptual') {
                 <button
-                  id="tab-cpds"
+                  id="tab-estructura"
                   type="button"
                   role="tab"
                   class="tab-btn"
-                  [class.activo]="tabActiva() === 'cpds'"
-                  [attr.aria-selected]="tabActiva() === 'cpds'"
-                  aria-controls="panel-cpds"
-                  (click)="cambiarTab('cpds')"
+                  [class.activo]="tabActiva() === 'estructura'"
+                  [attr.aria-selected]="tabActiva() === 'estructura'"
+                  aria-controls="panel-estructura"
+                  (click)="cambiarTab('estructura')"
                 >
-                  Tablas de probabilidad
+                  Estructura
                 </button>
+
+                @if (detCat.permite_cpd) {
+                  <button
+                    id="tab-cpds"
+                    type="button"
+                    role="tab"
+                    class="tab-btn"
+                    [class.activo]="tabActiva() === 'cpds'"
+                    [attr.aria-selected]="tabActiva() === 'cpds'"
+                    aria-controls="panel-cpds"
+                    (click)="cambiarTab('cpds')"
+                  >
+                    Tablas de probabilidad
+                  </button>
+                }
+
+                @if (detCat.permite_simulacion) {
+                  <button
+                    id="tab-simulador"
+                    type="button"
+                    role="tab"
+                    class="tab-btn"
+                    [class.activo]="tabActiva() === 'simulador'"
+                    [attr.aria-selected]="tabActiva() === 'simulador'"
+                    aria-controls="panel-simulador"
+                    (click)="cambiarTab('simulador')"
+                  >
+                    Simulación
+                  </button>
+                }
               }
 
-              @if (detCat.permite_simulacion) {
-                <button
-                  id="tab-simulador"
-                  type="button"
-                  role="tab"
-                  class="tab-btn"
-                  [class.activo]="tabActiva() === 'simulador'"
-                  [attr.aria-selected]="tabActiva() === 'simulador'"
-                  aria-controls="panel-simulador"
-                  (click)="cambiarTab('simulador')"
-                >
-                  Simulación
-                </button>
-              }
-            }
-
-            <button
-              id="tab-ficha"
-              type="button"
-              role="tab"
-              class="tab-btn"
-              [class.activo]="tabActiva() === 'ficha'"
-              [attr.aria-selected]="tabActiva() === 'ficha'"
-              aria-controls="panel-ficha"
-              (click)="cambiarTab('ficha')"
-            >
-              Información técnica
-            </button>
-          </div>
+              <button
+                id="tab-ficha"
+                type="button"
+                role="tab"
+                class="tab-btn"
+                [class.activo]="tabActiva() === 'ficha'"
+                [attr.aria-selected]="tabActiva() === 'ficha'"
+                aria-controls="panel-ficha"
+                (click)="cambiarTab('ficha')"
+              >
+                Información técnica
+              </button>
+            </div>
+          }
 
           @switch (tabActiva()) {
             @case ('resumen') {
@@ -200,23 +236,45 @@
 
             @case ('estructura') {
               @if (detalle(); as detEstructura) {
-                <div id="panel-estructura" role="tabpanel" aria-labelledby="tab-estructura" class="tab-panel">
-                  <div class="estructura-grid">
+                <div
+                  id="panel-estructura"
+                  role="tabpanel"
+                  aria-labelledby="tab-estructura"
+                  class="tab-panel"
+                  [class.enfoque-panel]="modoEnfoqueGrafo()"
+                >
+                  <div
+                    class="estructura-grid"
+                    [class.inspector-visible]="inspectorAbierto()"
+                    [class.inspector-cerrado]="!inspectorAbierto()"
+                    [class.enfoque-activo]="modoEnfoqueGrafo()"
+                  >
                     <div class="grafo-caja">
                       <app-grafo-bayesiano
                         [detalle]="detEstructura"
                         [nodoSeleccionado]="nodoSeleccionadoId()"
                         [simulacion]="simulacionParaGrafo()"
+                        [modoEnfoque]="modoEnfoqueGrafo()"
+                        [inspectorAbierto]="inspectorAbierto()"
+                        [navegadorOculto]="navegadorOculto()"
                         (seleccionarNodo)="seleccionarNodo($event)"
+                        (alternarEnfoque)="alternarModoEnfoqueGrafo()"
                       />
                     </div>
-                    <app-inspector-nodo
-                      [nodo]="nodoSeleccionado()"
-                      [todosNodos]="detEstructura.nodos"
-                      [simulacion]="simulacionParaGrafo()"
-                      (verCpd)="abrirCpdDesdeInspector($event)"
-                      (seleccionarRelacionado)="seleccionarNodo($event)"
-                    />
+
+                    @if (inspectorAbierto()) {
+                      <div [class.inspector-overlay-panel]="modoEnfoqueGrafo()">
+                        <app-inspector-nodo
+                          [nodo]="nodoSeleccionado()"
+                          [todosNodos]="detEstructura.nodos"
+                          [simulacion]="simulacionParaGrafo()"
+                          [modoSuperpuesto]="modoEnfoqueGrafo()"
+                          (verCpd)="abrirCpdDesdeInspector($event)"
+                          (seleccionarRelacionado)="seleccionarNodo($event)"
+                          (cerrar)="cerrarInspector()"
+                        />
+                      </div>
+                    }
                   </div>
                 </div>
               }

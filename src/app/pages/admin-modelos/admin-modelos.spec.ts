@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
+  Router,
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
@@ -976,9 +977,91 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
       fixture.detectChanges();
       expect((fixture.nativeElement as HTMLElement).textContent).toContain('Evidencia usada: 85-89');
     });
+
+    it('14. aprovechamiento de ancho, inspector bajo demanda, cierre y ocultamiento independiente del navegador', () => {
+      const fixture = iniciarPantalla();
+      fixture.componentInstance.cambiarTab('estructura');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.explorador-page')).not.toBeNull();
+      expect(el.querySelector('.columna-detalle')).not.toBeNull();
+      expect(el.querySelector('.cy-canvas.red-compacta')).not.toBeNull();
+
+      // Inspector cerrado por defecto en Estructura: no reserva columna
+      const grid = el.querySelector('.estructura-grid')!;
+      expect(grid.classList.contains('inspector-cerrado')).toBe(true);
+      expect(grid.classList.contains('inspector-visible')).toBe(false);
+      expect(el.querySelector('.inspector-card')).toBeNull();
+
+      // Seleccionar un nodo abre el inspector
+      fixture.componentInstance.seleccionarNodo('spo2_cat');
+      fixture.detectChanges();
+      expect(grid.classList.contains('inspector-visible')).toBe(true);
+      expect(el.querySelector('.inspector-card')).not.toBeNull();
+
+      // Botón cerrar del inspector libera inmediatamente su columna
+      (el.querySelector('.btn-cerrar-inspector') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(grid.classList.contains('inspector-cerrado')).toBe(true);
+      expect(el.querySelector('.inspector-card')).toBeNull();
+
+      // Ocultar modelos libera la columna del navegador interno independientemente del enfoque
+      const btnNav = el.querySelector('.btn-toggle-navegador') as HTMLButtonElement;
+      expect(btnNav.textContent).toContain('Ocultar modelos');
+      btnNav.click();
+      fixture.detectChanges();
+      expect(el.querySelector('.explorador-workspace')?.classList.contains('navegador-oculto')).toBe(
+        true,
+      );
+      expect(el.querySelector('.columna-navegador')).toBeNull();
+      expect(el.querySelector('.btn-toggle-navegador')?.textContent).toContain('Mostrar modelos');
+
+      (el.querySelector('.btn-toggle-navegador') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el.querySelector('.columna-navegador')).not.toBeNull();
+    });
+
+    it('15. modo enfoque (Expandir grafo) oculta navegador/cabecera, abre inspector superpuesto bajo demanda y cierra con Escape', () => {
+      const fixture = iniciarPantalla();
+      fixture.componentInstance.cambiarTab('estructura');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      (el.querySelector('.btn-enfoque-grafo') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.modoEnfoqueGrafo()).toBe(true);
+      expect(el.querySelector('.explorador-header')).toBeNull();
+      expect(el.querySelector('.columna-navegador')).toBeNull();
+      expect(el.querySelector('.explorador-workspace')?.classList.contains('modo-enfoque')).toBe(
+        true,
+      );
+      expect(el.querySelector('.cy-canvas.modo-enfoque')).not.toBeNull();
+      expect(el.querySelector('.inspector-card')).toBeNull();
+      expect(el.querySelector('.btn-salir-enfoque')).not.toBeNull();
+
+      // Abrir inspector en modo enfoque usa panel superpuesto
+      fixture.componentInstance.seleccionarNodo('tos_cat');
+      fixture.detectChanges();
+      expect(el.querySelector('.inspector-overlay-panel')).not.toBeNull();
+      expect(el.querySelector('.inspector-card.superpuesto')).not.toBeNull();
+
+      // Primer Escape cierra inspector; segundo Escape sale de enfoque
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(el.querySelector('.inspector-card')).toBeNull();
+      expect(fixture.componentInstance.modoEnfoqueGrafo()).toBe(true);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.modoEnfoqueGrafo()).toBe(false);
+      expect(el.querySelector('.explorador-header')).not.toBeNull();
+    });
   });
 
-  it('12. funciona integrado en MainLayoutComponent con sidebar principal contraído', async () => {
+  it('12. funciona integrado en MainLayoutComponent con sidebar contraído y reajusta Cytoscape al contraer/expandir', async () => {
+    vi.useFakeTimers();
     const authAdmin = {
       miCuenta: () =>
         of<Cuenta>({
@@ -1007,20 +1090,71 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
     }).compileComponents();
 
     const httpMock = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
     const layoutFixture = TestBed.createComponent(MainLayoutComponent);
-    layoutFixture.componentInstance.sincronizarViewport(1280);
-    layoutFixture.componentInstance.collapseSidebar();
+    layoutFixture.componentInstance.sincronizarViewport(1920);
     layoutFixture.detectChanges();
 
+    await router.navigateByUrl('/admin/modelos-probabilisticos');
+    layoutFixture.detectChanges();
+    httpMock.expectOne(`${BASE_API}/catalogo`).flush(crearCatalogoCompletoMock());
+    layoutFixture.detectChanges();
+    httpMock
+      .expectOne(`${BASE_API}/catalogo/clinico/neumonia`)
+      .flush(crearDetalleCatalogoMock('clinico', 'neumonia'));
+    layoutFixture.detectChanges();
+
+    const adminDebug = layoutFixture.debugElement.query((d) => d.componentInstance instanceof AdminModelos);
+    const adminComp = adminDebug.componentInstance as AdminModelos;
+    adminComp.cambiarTab('estructura');
+    layoutFixture.detectChanges();
+
+    const grafoDebug = layoutFixture.debugElement.query(
+      (d) => d.componentInstance instanceof GrafoBayesianoComponent,
+    );
+    const cyInst = (grafoDebug.componentInstance as unknown as { cy: { resize: () => void; fit: () => void } }).cy;
+    const resizeSpy = vi.spyOn(cyInst, 'resize');
+    const fitSpy = vi.spyOn(cyInst, 'fit');
+
+    layoutFixture.componentInstance.collapseSidebar();
+    layoutFixture.detectChanges();
     expect(
       (layoutFixture.nativeElement as HTMLElement)
         .querySelector('.main-layout')
         ?.classList.contains('sidebar-collapsed'),
     ).toBe(true);
+
+    vi.advanceTimersByTime(32);
+    expect(resizeSpy).toHaveBeenCalledTimes(1);
+    expect(fitSpy).toHaveBeenCalledTimes(1);
+
+    layoutFixture.componentInstance.expandSidebar();
+    layoutFixture.detectChanges();
+    vi.advanceTimersByTime(32);
+    expect(resizeSpy).toHaveBeenCalledTimes(2);
+    expect(fitSpy).toHaveBeenCalledTimes(2);
+
     httpMock.verify();
+    vi.useRealTimers();
   });
 
-  it('13. destrucción de GrafoBayesianoComponent limpia Cytoscape y su descripción inicia cerrada', () => {
+  it('13. destrucción de GrafoBayesianoComponent limpia Cytoscape, coalesce ResizeObserver y desconecta observer', () => {
+    vi.useFakeTimers();
+    let observedCallback: ResizeObserverCallback | null = null;
+    const observeSpy = vi.fn();
+    const disconnectSpy = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          observedCallback = cb;
+        }
+        observe = observeSpy;
+        unobserve = vi.fn();
+        disconnect = disconnectSpy;
+      },
+    );
+
     const fixture = TestBed.createComponent(GrafoBayesianoComponent);
     fixture.componentRef.setInput('detalle', crearDetalleMock('neumonia'));
     fixture.detectChanges();
@@ -1030,13 +1164,48 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
     (rootEl.querySelector('.btn-toggle-lista') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(rootEl.querySelector('.accesible-cuerpo')?.textContent).toContain('Saturación de oxígeno');
+    expect(observeSpy).toHaveBeenCalledTimes(1);
 
     const cyPrivado = (
-      fixture.componentInstance as unknown as { cy: { destroy: () => void } | null }
-    ).cy;
-    expect(cyPrivado).not.toBeNull();
-    const destroySpy = vi.spyOn(cyPrivado!, 'destroy');
+      fixture.componentInstance as unknown as {
+        cy: { destroy: () => void; resize: () => void; fit: () => void } | null;
+      }
+    ).cy!;
+    const resizeSpy = vi.spyOn(cyPrivado, 'resize');
+    const fitSpy = vi.spyOn(cyPrivado, 'fit');
+    const destroySpy = vi.spyOn(cyPrivado, 'destroy');
+
+    // Dos cambios seguidos en el mismo frame se coalescen en una sola llamada
+    observedCallback!([{ contentRect: { width: 1100, height: 380 } } as ResizeObserverEntry], {} as ResizeObserver);
+    observedCallback!([{ contentRect: { width: 1480, height: 380 } } as ResizeObserverEntry], {} as ResizeObserver);
+    vi.advanceTimersByTime(32);
+    expect(resizeSpy).toHaveBeenCalledTimes(1);
+    expect(fitSpy).toHaveBeenCalledTimes(1);
+
+    // Tamaño repetido idéntico no dispara reajustes adicionales
+    observedCallback!([{ contentRect: { width: 1480, height: 380 } } as ResizeObserverEntry], {} as ResizeObserver);
+    vi.advanceTimersByTime(32);
+    expect(resizeSpy).toHaveBeenCalledTimes(1);
+
     fixture.destroy();
+    expect(disconnectSpy).toHaveBeenCalledTimes(1);
     expect(destroySpy).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('16. estilos CSS garantizan width 100%, sin max-width restrictivo y min-width 0', () => {
+    TestBed.configureTestingModule({
+      imports: [AdminModelos],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const meta = (AdminModelos as unknown as { ɵcmp?: { styles?: string[] } }).ɵcmp;
+    const cssCompacto = (meta?.styles ?? []).join('\n').replace(/\s+/g, '');
+    expect(cssCompacto).toContain('width:100%');
+    expect(cssCompacto).toContain('max-width:none');
+    expect(cssCompacto).toContain('min-width:0');
+    expect(cssCompacto).not.toContain('1520px');
+    expect(cssCompacto).toContain('clamp(240px,18vw,300px)');
+    expect(cssCompacto).toContain('minmax(600px,1fr)');
   });
 });

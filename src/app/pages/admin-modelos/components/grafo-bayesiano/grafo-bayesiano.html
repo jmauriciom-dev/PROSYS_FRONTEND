@@ -31,6 +31,17 @@
         <option value="cose">Automático</option>
         <option value="circle">Circular</option>
       </select>
+      <button
+        type="button"
+        class="tool-btn btn-enfoque-grafo"
+        [class.activo]="modoEnfoque()"
+        [attr.aria-pressed]="modoEnfoque()"
+        [attr.aria-label]="modoEnfoque() ? 'Salir de enfoque' : 'Expandir grafo'"
+        (click)="alternarEnfoque.emit()"
+      >
+        <i [class]="modoEnfoque() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'" aria-hidden="true"></i>
+        {{ modoEnfoque() ? 'Salir de enfoque' : 'Expandir grafo' }}
+      </button>
     </div>
   </div>
 
@@ -52,6 +63,8 @@
   <div
     #cyContainer
     class="cy-canvas"
+    [class.red-compacta]="esRedCompacta()"
+    [class.modo-enfoque]="modoEnfoque()"
     role="region"
     [attr.aria-label]="'Grafo bayesiano interactivo de ' + detalle().nombre_legible"
   ></div>

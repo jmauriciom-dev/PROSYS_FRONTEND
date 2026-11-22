@@ -15,9 +15,11 @@ export class InspectorNodoComponent {
   readonly nodo = input<NodoModeloAdmin | null>(null);
   readonly todosNodos = input<NodoModeloAdmin[]>([]);
   readonly simulacion = input<RespuestaSimulacionAdmin | null>(null);
+  readonly modoSuperpuesto = input<boolean>(false);
 
   readonly verCpd = output<string>();
   readonly seleccionarRelacionado = output<string>();
+  readonly cerrar = output<void>();
 
   readonly mapaNombres = computed(() => {
     const mapa = new Map<string, string>();
