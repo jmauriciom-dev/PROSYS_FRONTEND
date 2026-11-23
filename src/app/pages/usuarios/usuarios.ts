@@ -1,6 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService, EstadoUsuario, UsuarioAdmin } from '../../core/admin.service';
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 
 type Filtro = EstadoUsuario | 'todos';
 
@@ -21,9 +28,14 @@ export class Usuarios {
   cargando = signal(true);
   error = signal('');
   procesando = signal<number | null>(null);
-    // Confirmación pendiente (null = ventana cerrada)
+  mostrarCrearEstudiante = signal(false);
+  correoEstudiante = signal('');
+  claveEstudiante = signal('');
+  creandoEstudiante = signal(false);
+  errorCrearEstudiante = signal('');
+  // Confirmación pendiente (null = ventana cerrada)
   pendiente = signal<{ usuario: UsuarioAdmin; estado: 'aprobado' | 'rechazado' } | null>(null);
-    // Ventanita "Restablecer contraseña"
+  // Ventanita "Restablecer contraseña"
   restableciendo = signal<UsuarioAdmin | null>(null);
   passTemporal = signal('');
   verTemporal = signal(false);
@@ -80,6 +92,31 @@ export class Usuarios {
     });
   }
 
+  crearEstudiante() {
+    const email = this.correoEstudiante().trim().toLowerCase();
+    const clave = this.claveEstudiante();
+    this.errorCrearEstudiante.set('');
+    if (!email || clave.length < 8 || new TextEncoder().encode(clave).length > 72) {
+      this.errorCrearEstudiante.set('Ingresa un correo y una contraseña temporal de 8 a 72 bytes.');
+      return;
+    }
+    this.creandoEstudiante.set(true);
+    this.admin.crearEstudiante(email, clave).subscribe({
+      next: (usuario) => {
+        this.usuarios.update((lista) => [...lista, usuario]);
+        this.filtro.set('todos');
+        this.correoEstudiante.set('');
+        this.claveEstudiante.set('');
+        this.mostrarCrearEstudiante.set(false);
+        this.creandoEstudiante.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorCrearEstudiante.set(this.mensaje(err, 'No se pudo crear la cuenta.'));
+        this.creandoEstudiante.set(false);
+      },
+    });
+  }
+
   aceptar(u: UsuarioAdmin) {
     this.pendiente.set({ usuario: u, estado: 'aprobado' });
   }
@@ -99,7 +136,7 @@ export class Usuarios {
       this.pendiente.set(null);
     }
   }
-    abrirRestablecer(u: UsuarioAdmin) {
+  abrirRestablecer(u: UsuarioAdmin) {
     this.passTemporal.set('');
     this.verTemporal.set(false);
     this.restError.set('');
@@ -129,7 +166,9 @@ export class Usuarios {
     this.admin.restablecerPassword(u.id_usuario, temporal).subscribe({
       next: () => {
         this.restEnviando.set(false);
-        this.restExito.set('Contraseña restablecida. Entrégasela al especialista.');
+        this.restExito.set(
+          'Contraseña restablecida. Entrégasela a la persona titular de la cuenta.',
+        );
       },
       error: (err: HttpErrorResponse) => {
         this.restEnviando.set(false);
@@ -137,7 +176,7 @@ export class Usuarios {
       },
     });
   }
-    fechaRegistro(iso: string | null): string {
+  fechaRegistro(iso: string | null): string {
     if (!iso) return '—';
     return new Date(iso).toLocaleString('es-PE', {
       day: '2-digit',
@@ -148,19 +187,19 @@ export class Usuarios {
     });
   }
 
-    @HostListener('document:keydown.escape')
+  @HostListener('document:keydown.escape')
   cerrarConEscape() {
     this.cancelar();
     this.cerrarRestablecer();
   }
 
-    private cambiar(u: UsuarioAdmin, estado: 'aprobado' | 'rechazado') {
+  private cambiar(u: UsuarioAdmin, estado: 'aprobado' | 'rechazado') {
     this.procesando.set(u.id_usuario);
     this.error.set('');
     this.admin.cambiarEstado(u.id_usuario, estado).subscribe({
       next: (actualizado) => {
         this.usuarios.update((l) =>
-          l.map((x) => (x.id_usuario === actualizado.id_usuario ? actualizado : x))
+          l.map((x) => (x.id_usuario === actualizado.id_usuario ? actualizado : x)),
         );
         this.procesando.set(null);
         this.pendiente.set(null);
@@ -175,7 +214,7 @@ export class Usuarios {
 
   nombreCompleto(u: UsuarioAdmin): string {
     const n = `${u.nombres ?? ''} ${u.apellidos ?? ''}`.trim();
-    return n || (u.rol === 'admin' ? 'Administrador' : 'Sin nombre');
+    return n || (u.rol === 'estudiante' ? 'Estudiante' : u.rol === 'admin' ? 'Administrador' : 'Sin nombre');
   }
 
   iniciales(u: UsuarioAdmin): string {

@@ -57,9 +57,18 @@
   box-shadow: 0 0 0 3px rgba(24, 87, 183, 0.12);
 }
 
-.t-pendiente i { background: #fff3d6; color: #c98a00; }
-.t-aprobado i  { background: #dff5e6; color: #1e9a4d; }
-.t-rechazado i { background: #fde2e2; color: #d33a3a; }
+.t-pendiente i {
+  background: #fff3d6;
+  color: #c98a00;
+}
+.t-aprobado i {
+  background: #dff5e6;
+  color: #1e9a4d;
+}
+.t-rechazado i {
+  background: #fde2e2;
+  color: #d33a3a;
+}
 
 /* ===== Filtros ===== */
 .filtros {
@@ -201,9 +210,18 @@ tbody tr:hover {
   text-transform: capitalize;
 }
 
-.chip-pendiente { background: #fff3d6; color: #a87000; }
-.chip-aprobado  { background: #dff5e6; color: #1a8344; }
-.chip-rechazado { background: #fde2e2; color: #b42a2a; }
+.chip-pendiente {
+  background: #fff3d6;
+  color: #a87000;
+}
+.chip-aprobado {
+  background: #dff5e6;
+  color: #1a8344;
+}
+.chip-rechazado {
+  background: #fde2e2;
+  color: #b42a2a;
+}
 
 /* ===== Acciones ===== */
 .col-acciones {
@@ -230,7 +248,9 @@ tbody tr:hover {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.15s, transform 0.1s;
+  transition:
+    filter 0.15s,
+    transform 0.1s;
 }
 
 .btn-accion:hover:not(:disabled) {
@@ -243,8 +263,14 @@ tbody tr:hover {
   cursor: wait;
 }
 
-.btn-aceptar  { background: #dff5e6; color: #1a8344; }
-.btn-rechazar { background: #fde2e2; color: #b42a2a; }
+.btn-aceptar {
+  background: #dff5e6;
+  color: #1a8344;
+}
+.btn-rechazar {
+  background: #fde2e2;
+  color: #b42a2a;
+}
 
 .vacio {
   padding: 48px 20px;
@@ -345,13 +371,24 @@ tbody tr:hover {
 .modal-confirmar.m-rechazar {
   background: #d33a3a;
 }
-.btn-llave { background: #e3edfb; color: var(--color-primary); }
+.btn-llave {
+  background: #e3edfb;
+  color: var(--color-primary);
+}
 
-.modal-form { text-align: left; }
-.modal-form h3 { color: var(--color-primary); }
-.modal-form p { margin-bottom: 14px; }
+.modal-form {
+  text-align: left;
+}
+.modal-form h3 {
+  color: var(--color-primary);
+}
+.modal-form p {
+  margin-bottom: 14px;
+}
 
-.temporal-caja { position: relative; }
+.temporal-caja {
+  position: relative;
+}
 
 .temporal-caja input {
   width: 100%;
@@ -403,4 +440,58 @@ tbody tr:hover {
   color: #1a8344;
   border-radius: 8px;
   font-size: 13px;
+}
+.crear-estudiante {
+  margin: 16px 0 22px;
+}
+.crear-estudiante-toggle,
+.crear-estudiante-form button {
+  border: 0;
+  border-radius: 12px;
+  background: #134b83;
+  color: #fff;
+  padding: 11px 17px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.crear-estudiante-toggle i {
+  margin-right: 8px;
+}
+.crear-estudiante-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #cfe5ef;
+  border-radius: 16px;
+  background: #f6fbff;
+}
+.crear-estudiante-form div {
+  display: grid;
+  gap: 5px;
+  min-width: min(100%, 230px);
+  flex: 1;
+}
+.crear-estudiante-form label {
+  color: #174262;
+  font-weight: 700;
+}
+.crear-estudiante-form input {
+  width: 100%;
+  border: 1px solid #b9d3e1;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.crear-estudiante-form p {
+  width: 100%;
+  margin: 0;
+  color: #a72632;
+}
+.crear-estudiante-form small {
+  width: 100%;
+  color: #557187;
 }

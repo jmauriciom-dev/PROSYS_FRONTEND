@@ -5,7 +5,7 @@
       <h2 id="cuenta-titulo">Mi cuenta</h2>
       @if (cuenta(); as perfil) {
         <dl>
-          <div><dt>Nombre</dt><dd>{{ (perfil.nombres || '') + ' ' + (perfil.apellidos || '') }}</dd></div>
+          <div><dt>Nombre</dt><dd>{{ perfil.nombres ? perfil.nombres + ' ' + (perfil.apellidos || '') : 'No registrado' }}</dd></div>
           <div><dt>Correo</dt><dd>{{ perfil.email || 'Sin registrar' }}</dd></div>
           <div><dt>Rol</dt><dd>{{ perfil.rol || 'Sin registrar' }}</dd></div>
         </dl>

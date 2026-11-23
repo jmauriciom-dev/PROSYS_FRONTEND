@@ -155,9 +155,6 @@ h1 em {
   overflow: visible;
   filter: drop-shadow(0 8px 30px #26c7e262);
 }
-.body-model image {
-  mix-blend-mode: screen;
-}
 .region {
   cursor: pointer;
   outline: none;

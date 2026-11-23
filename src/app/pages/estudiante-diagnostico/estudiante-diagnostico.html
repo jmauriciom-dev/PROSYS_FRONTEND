@@ -1,0 +1,48 @@
+<main class="result-page">
+  @if (resultado(); as evaluacion) {
+    <header class="result-hero">
+      <span>ORIENTACIÓN EDUCATIVA</span>
+      <h1>Resultado probabilístico</h1>
+      <p>
+        Estas estimaciones proceden de cuatro modelos experimentales. La información que no conocías
+        quedó sin evaluar.
+      </p>
+    </header>
+    <div class="warning" role="note">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <p>
+        Los porcentajes son salidas de modelos, no probabilidades clínicas validadas para decidir si
+        tienes una enfermedad. No constituyen un diagnóstico. Consulta a un profesional para
+        interpretar tus síntomas.
+      </p>
+    </div>
+    <section class="results" aria-label="Resultados por modelo">
+      @for (item of evaluacion.ranking_probabilistico; track item.enfermedad) {
+        <article>
+          <span class="model-label">MODELO RESPIRATORIO</span>
+          <h2>{{ nombre(item.enfermedad) }}</h2>
+          <strong>{{ item.probabilidad_porcentaje | number: '1.0-1' }}%</strong>
+          <p>Estimación del modelo con las respuestas disponibles.</p>
+          <small
+            >{{
+              evaluacion.resultados[item.enfermedad]?.cantidad_evidencias_utilizadas ?? 0
+            }}
+            evidencias utilizadas</small
+          >
+        </article>
+      }
+    </section>
+    <p class="technical-note">{{ evaluacion.advertencia }}</p>
+    <a class="restart" routerLink="/estudiante/consulta">Realizar otra consulta orientativa</a>
+  } @else {
+    <section class="empty">
+      <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+      <h1>Aún no hay una evaluación</h1>
+      <p>
+        Las respuestas y el resultado solo permanecen durante esta sesión de navegación. No se
+        guardan como consulta clínica.
+      </p>
+      <a routerLink="/estudiante/consulta">Ir a consulta orientativa</a>
+    </section>
+  }
+</main>
