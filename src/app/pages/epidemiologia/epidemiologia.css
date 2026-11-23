@@ -126,6 +126,16 @@
   cursor: pointer;
 }
 
+:host-context(.admin-layout) .epi-page { max-width: 1580px; margin: 0 auto; gap: 18px; }
+:host-context(.admin-layout) .epi-header,
+:host-context(.admin-layout) .epi-form-card,
+:host-context(.admin-layout) .epi-card { border-color: #e1e9f3; border-radius: 16px; box-shadow: 0 10px 28px rgba(19,54,93,.055); }
+:host-context(.admin-layout) .epi-header { background: radial-gradient(circle at 96% 0%, rgba(48,116,207,.1), transparent 34%), #fff; }
+:host-context(.admin-layout) .epi-titulo-fila h1 { color: #143355; letter-spacing: -.04em; }
+:host-context(.admin-layout) .avisos-permanentes { border-color: #d8e7f8; border-radius: 13px; background: #f1f7ff; color: #365f8c; }
+:host-context(.admin-layout) .epi-card { transition: transform .18s ease, box-shadow .18s ease; }
+:host-context(.admin-layout) .epi-card:hover { transform: translateY(-2px); box-shadow: 0 15px 34px rgba(19,54,93,.09); }
+
 .tarjetas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));

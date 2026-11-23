@@ -1,4 +1,4 @@
-<div class="header">
+<div class="header" [class.admin-header-host]="cuenta()?.rol === 'admin'">
   <div id="h-1">
     <button
       #mobileToggleBtn

@@ -348,3 +348,10 @@ body {
     font-size: 13.5px;
   }
 }
+/* Encabezado azul del administrador */
+.header.admin-header-host {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(66, 145, 255, 0.3), transparent 42%),
+    linear-gradient(110deg, #0b1e39 0%, #123c72 58%, #1857b5 100%);
+  box-shadow: 0 8px 24px rgba(7, 29, 57, 0.16);
+}

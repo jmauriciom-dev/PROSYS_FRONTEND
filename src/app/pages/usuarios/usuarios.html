@@ -1,200 +1,108 @@
-<section class="usuarios">
-
-  <div class="usuarios-cabecera">
-    <div>
-      <h2>Control de usuarios</h2>
-      <p>Aprueba o rechaza a los especialistas que se registran en el sistema.</p>
+<section class="usuarios admin-page">
+  <header class="admin-page-heading">
+    <div class="heading-copy">
+      <span class="eyebrow"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> ACCESO Y CUENTAS</span>
+      <h1>Gestión de usuarios</h1>
+      <p>Revisa solicitudes, administra accesos y consulta los roles asignados.</p>
     </div>
-    <div class="buscador-usuarios">
+    <div class="heading-note"><span class="pulse-dot"></span> Revisión administrativa</div>
+  </header>
+
+  <div class="user-toolbar">
+    <nav class="filtros" aria-label="Filtrar usuarios por estado">
+      @for (f of filtros; track f.valor) {
+        <button type="button" class="filtro" [class.activo]="filtro() === f.valor" (click)="filtro.set(f.valor)">
+          {{ f.texto }} <span class="filtro-n">{{ conteo()[f.valor] }}</span>
+        </button>
+      }
+    </nav>
+    <label class="buscador-usuarios">
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-      <input
-        type="text"
-        placeholder="Buscar por nombre, correo, DNI..."
-        [value]="busqueda()"
-        (input)="busqueda.set($any($event.target).value)"
-      />
-    </div>
-  </div>
-
-  <!-- Filtros -->
-  <div class="filtros">
-    @for (f of filtros; track f.valor) {
-      <button
-        type="button"
-        class="filtro"
-        [class.activo]="filtro() === f.valor"
-        (click)="filtro.set(f.valor)"
-      >
-        {{ f.texto }} <span class="filtro-n">{{ conteo()[f.valor] }}</span>
-      </button>
-    }
+      <input type="search" placeholder="Buscar persona, correo o rol" aria-label="Buscar usuarios"
+        [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+      @if (busqueda()) { <button type="button" aria-label="Limpiar búsqueda" (click)="busqueda.set('')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button> }
+    </label>
   </div>
 
   @if (error()) {
-    <div class="usuarios-error">
-      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-      <span>{{ error() }}</span>
-    </div>
+    <div class="usuarios-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ error() }}</span></div>
   }
 
-  <div class="tabla-caja">
+  <section class="tabla-caja admin-surface" aria-label="Lista de usuarios">
+    <div class="table-caption">
+      <div><strong>{{ visibles().length }}</strong><span>cuentas en esta vista</span></div>
+      <button type="button" class="btn-refresh" (click)="cargar()" [disabled]="cargando()"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+    </div>
     @if (cargando()) {
-      <div class="vacio">Cargando usuarios...</div>
+      <div class="vacio"><span class="loading-mark"></span><strong>Cargando usuarios</strong><span>Estamos actualizando la lista.</span></div>
     } @else if (visibles().length === 0) {
-      <div class="vacio">
-        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-        No hay usuarios en esta lista
-      </div>
+      <div class="vacio"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><strong>No hay cuentas en esta vista</strong><span>Prueba otro estado o limpia la búsqueda.</span></div>
     } @else {
       <div class="tabla-scroll">
         <table>
-          <thead>
-            <tr>
-              <th>Usuario</th>
-              <th>DNI</th>
-              <th>Celular</th>
-              <th>Colegiatura</th>
-              <th>Registro</th>
-              <th>Estado</th>
-              <th class="col-acciones">Acciones</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Persona</th><th>Rol</th><th>Registro</th><th>Estado</th><th class="col-acciones">Acciones</th></tr></thead>
           <tbody>
             @for (u of visibles(); track u.id_usuario) {
               <tr>
-                <td>
-                  <div class="persona">
-                    <div class="iniciales">{{ iniciales(u) }}</div>
-                    <div class="persona-datos">
-                      <span class="persona-nombre">{{ nombreCompleto(u) }}</span>
-                      <span class="persona-correo">{{ u.email }}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>{{ u.num_dni || '—' }}</td>
-                <td>{{ u.celular || '—' }}</td>
-                <td>{{ u.colegiatura || '—' }}</td>
-                <td>{{ fechaRegistro(u.fecha_registro) }}</td>
-                
-                <td>
-                  <span class="chip" [class]="'chip chip-' + u.estado">{{ u.estado }}</span>
-                </td>
-                <td class="col-acciones">
-                  @if (u.rol === 'admin') {
-                    <span class="sin-acciones">—</span>
-                  } @else {
-                    <div class="acciones">
-
-                      @if (u.estado !== 'aprobado') {
-                        <button
-                          type="button"
-                          class="btn-accion btn-aceptar"
-                          [disabled]="procesando() === u.id_usuario"
-                          (click)="aceptar(u)"
-                        >
-                          <i class="fa-solid fa-check" aria-hidden="true"></i> Aceptar
-                        </button>
-                      }                      @if (u.estado === 'aprobado') {
-                        <button
-                          type="button"
-                          class="btn-accion btn-llave"
-                          (click)="abrirRestablecer(u)"
-                        >
-                          <i class="fa-solid fa-key" aria-hidden="true"></i> Restablecer
-                        </button>
-                      }
-
-                      @if (u.estado !== 'rechazado') {
-                        <button
-                          type="button"
-                          class="btn-accion btn-rechazar"
-                          [disabled]="procesando() === u.id_usuario"
-                          (click)="rechazar(u)"
-                        >
-                          <i class="fa-solid fa-xmark" aria-hidden="true"></i> Rechazar
-                        </button>
-                      }
-                    </div>
+                <td><div class="persona"><div class="iniciales" [class.admin-avatar]="u.rol === 'admin'">{{ iniciales(u) }}</div><div class="persona-datos"><span class="persona-nombre">{{ nombreCompleto(u) }} @if (u.id_usuario === usuarioActualId()) { <small>Tu cuenta</small> }</span><span class="persona-correo">{{ u.email || 'Sin correo' }}</span></div></div></td>
+                <td><span class="role-pill" [class.role-admin]="tieneRol(u, 'admin')"><i class="fa-solid" [class.fa-shield-halved]="tieneRol(u, 'admin')" [class.fa-user-doctor]="!tieneRol(u, 'admin')" aria-hidden="true"></i>{{ rolesTexto(u) }}</span></td>
+                <td class="fecha-cell">{{ fechaRegistro(u.fecha_registro) }}</td>
+                <td><span class="chip" [class]="'chip chip-' + u.estado"><span></span>{{ u.estado }}</span></td>
+                <td class="col-acciones"><div class="acciones">
+                  <button type="button" class="btn-accion btn-detalle" (click)="abrirDetalle(u)"><i class="fa-regular fa-address-card" aria-hidden="true"></i><span>Ficha</span></button>
+                  @if (u.rol !== 'admin' && u.estado !== 'aprobado') {
+                    <button type="button" class="btn-accion btn-aceptar" [disabled]="procesando() === u.id_usuario" (click)="aceptar(u)"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Aprobar</span></button>
                   }
-                </td>
+                  @if (u.rol !== 'admin' && u.estado !== 'rechazado') {
+                    <button type="button" class="btn-accion btn-rechazar" [disabled]="procesando() === u.id_usuario" (click)="rechazar(u)"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Rechazar</span></button>
+                  }
+                  @if (u.estado === 'aprobado' && u.id_usuario !== usuarioActualId()) {
+                    <button type="button" class="btn-accion btn-roles" (click)="abrirRoles(u)"><i class="fa-solid fa-user-gear" aria-hidden="true"></i><span>Roles</span></button>
+                  }
+                </div></td>
               </tr>
             }
           </tbody>
         </table>
       </div>
     }
-  </div>
-    @if (pendiente(); as p) {
-    <div class="modal-fondo" (click)="cancelar()">
-      <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
-        <div class="modal-icono" [class.m-rechazar]="p.estado === 'rechazado'">
-          <i class="fa-solid" [class.fa-user-check]="p.estado === 'aprobado'" [class.fa-user-xmark]="p.estado === 'rechazado'" aria-hidden="true"></i>
-        </div>
-        <h3>{{ p.estado === 'aprobado' ? '¿Aprobar' : '¿Rechazar' }} a {{ nombreCompleto(p.usuario) }}?</h3>
-        <p>
-          {{ p.estado === 'aprobado'
-            ? 'Podrá iniciar sesión en el sistema.'
-            : 'No podrá iniciar sesión en el sistema.' }}
-        </p>
-        <div class="modal-botones">
-          <button type="button" class="modal-cancelar" [disabled]="procesando() !== null" (click)="cancelar()">Cancelar</button>
-          <button
-            type="button"
-            class="modal-confirmar"
-            [class.m-rechazar]="p.estado === 'rechazado'"
-            [disabled]="procesando() !== null"
-            (click)="confirmar()"
-          >
-            {{ procesando() !== null ? 'Procesando...' : 'Confirmar' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-    @if (restableciendo(); as r) {
-    <div class="modal-fondo" (click)="cerrarRestablecer()">
-      <div class="modal modal-form" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
-        <h3>Restablecer contraseña</h3>
-        <p>Define una contraseña temporal para <strong>{{ nombreCompleto(r) }}</strong>.</p>
+    <footer class="table-footer"><i class="fa-solid fa-lock" aria-hidden="true"></i> Los datos de identificación se muestran dentro de la ficha de cada cuenta.</footer>
+  </section>
 
-        <div class="temporal-caja">
-          <input
-            [type]="verTemporal() ? 'text' : 'password'"
-            placeholder="Mínimo 8 caracteres"
-            maxlength="72"
-            autocomplete="off"
-            [value]="passTemporal()"
-            (input)="passTemporal.set($any($event.target).value)"
-          />
-          <button type="button" class="temporal-ojo" (click)="verTemporal.set(!verTemporal())"
-                  [attr.aria-label]="verTemporal() ? 'Ocultar' : 'Mostrar'">
-            <i class="fa-solid" [class.fa-eye]="!verTemporal()" [class.fa-eye-slash]="verTemporal()" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <small class="temporal-aviso">
-          Entrégasela al especialista y pídele que la cambie desde el menú de su cuenta.
-        </small>
-
-        @if (restError()) {
-          <div class="rest-error">{{ restError() }}</div>
-        }
-        @if (restExito()) {
-          <div class="rest-exito">{{ restExito() }}</div>
-        }
-
-        <div class="modal-botones">
-          <button type="button" class="modal-cancelar" [disabled]="restEnviando()" (click)="cerrarRestablecer()">
-            {{ restExito() ? 'Cerrar' : 'Cancelar' }}
-          </button>
-          <button type="button" class="modal-confirmar"
-                  [disabled]="restEnviando() || !!restExito()"
-                  (click)="guardarRestablecer()">
-            {{ restEnviando() ? 'Guardando...' : 'Restablecer' }}
-          </button>
-        </div>
-      </div>
-    </div>
+  @if (pendiente(); as p) {
+    <div class="modal-fondo" (click)="cancelar()"><div class="modal admin-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-icono" [class.m-rechazar]="p.estado === 'rechazado'"><i class="fa-solid" [class.fa-user-check]="p.estado === 'aprobado'" [class.fa-user-xmark]="p.estado === 'rechazado'" aria-hidden="true"></i></div>
+      <span class="eyebrow">CONFIRMAR DECISIÓN</span><h3 id="confirm-title">{{ p.estado === 'aprobado' ? 'Aprobar solicitud' : 'Rechazar solicitud' }}</h3>
+      <p>{{ nombreCompleto(p.usuario) }} · {{ p.usuario.email }}</p>
+      <div class="modal-callout"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>{{ p.estado === 'aprobado' ? 'La cuenta podrá iniciar sesión como especialista.' : 'La cuenta no podrá acceder al sistema.' }}</div>
+      <div class="modal-botones"><button type="button" class="modal-cancelar" [disabled]="procesando() !== null" (click)="cancelar()">Volver</button><button type="button" class="modal-confirmar" [class.m-rechazar]="p.estado === 'rechazado'" [disabled]="procesando() !== null" (click)="confirmar()">{{ procesando() !== null ? 'Guardando…' : 'Confirmar decisión' }}</button></div>
+    </div></div>
   }
 
+  @if (detalleUsuario(); as u) {
+    <div class="modal-fondo" (click)="cerrarDetalle()"><div class="modal admin-modal detail-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <button class="modal-close" type="button" aria-label="Cerrar ficha" (click)="cerrarDetalle()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <div class="detail-person"><div class="iniciales detail-avatar">{{ iniciales(u) }}</div><div><span class="eyebrow">FICHA DE CUENTA</span><h3 id="detail-title">{{ nombreCompleto(u) }}</h3><p>{{ u.email || 'Sin correo registrado' }}</p></div></div>
+      <dl class="detail-grid"><div><dt>DNI</dt><dd>{{ u.num_dni || 'No registrado' }}</dd></div><div><dt>Celular</dt><dd>{{ u.celular || 'No registrado' }}</dd></div><div><dt>Colegiatura</dt><dd>{{ u.colegiatura || 'No registrada' }}</dd></div><div><dt>Fecha de solicitud</dt><dd>{{ fechaRegistro(u.fecha_registro) }}</dd></div><div><dt>Estado</dt><dd><span class="chip" [class]="'chip chip-' + u.estado"><span></span>{{ u.estado }}</span></dd></div><div><dt>Roles</dt><dd>{{ rolesTexto(u) }}</dd></div></dl>
+      <div class="modal-botones"><button type="button" class="modal-cancelar" (click)="cerrarDetalle()">Cerrar ficha</button>@if (u.estado === 'aprobado' && u.id_usuario !== usuarioActualId()) { <button type="button" class="modal-confirmar" (click)="cerrarDetalle(); abrirRoles(u)"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Administrar roles</button> }</div>
+    </div></div>
+  }
+
+  @if (gestionRoles(); as u) {
+    <div class="modal-fondo" (click)="cerrarRoles()"><div class="modal admin-modal role-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="roles-title">
+      <button class="modal-close" type="button" aria-label="Cerrar roles" (click)="cerrarRoles()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <span class="eyebrow">PERMISOS DE CUENTA</span><h3 id="roles-title">Roles de {{ nombreCompleto(u) }}</h3><p class="modal-intro">Asigna permisos administrativos con cuidado. Cada cambio queda registrado en auditoría.</p>
+      @if (error()) { <div class="usuarios-error" role="alert">{{ error() }}</div> }
+      <div class="role-options">
+        <article class="role-option" [class.role-option-active]="tieneRol(u, 'especialista')"><div class="role-option-icon"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></div><div><strong>Especialista</strong><span>Acceso al entorno clínico.</span></div><span class="role-state">{{ tieneRol(u, 'especialista') ? 'Asignado' : 'Sin asignar' }}</span>
+          @if (tieneRol(u, 'especialista')) { <button type="button" class="role-remove" [disabled]="rolesProcesando()" (click)="cambiarRol('especialista', 'quitar')">Quitar</button> } @else { <button type="button" class="role-add" [disabled]="rolesProcesando()" (click)="cambiarRol('especialista', 'agregar')">Asignar</button> }
+        </article>
+        <article class="role-option" [class.role-option-admin]="tieneRol(u, 'admin')"><div class="role-option-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><div><strong>Administrador</strong><span>Gestiona cuentas, auditoría y modelos.</span></div><span class="role-state">{{ tieneRol(u, 'admin') ? 'Asignado' : 'Sin asignar' }}</span>
+          @if (tieneRol(u, 'admin')) { <button type="button" class="role-remove" [disabled]="rolesProcesando()" (click)="cambiarRol('admin', 'quitar')">Quitar</button> } @else { <button type="button" class="role-add" [disabled]="rolesProcesando()" (click)="cambiarRol('admin', 'agregar')">Asignar</button> }
+        </article>
+      </div>
+      <div class="modal-callout"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> No puedes modificar tus propios roles. El sistema conservará siempre al menos un administrador activo.</div>
+      <div class="modal-botones"><button type="button" class="modal-cancelar" [disabled]="rolesProcesando()" (click)="cerrarRoles()">Cerrar</button></div>
+    </div></div>
+  }
 </section>
