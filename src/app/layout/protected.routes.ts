@@ -65,13 +65,6 @@ export const PROTECTED_ROUTES: Routes = [
           ),
       },
       {
-        path: 'epidemiologia',
-        loadComponent: () =>
-          import('../pages/epidemiologia/epidemiologia').then(
-            (modulo) => modulo.Epidemiologia,
-          ),
-      },
-      {
         path: 'usuarios',
         loadComponent: () =>
           import('../pages/usuarios/usuarios').then((modulo) => modulo.Usuarios),

@@ -16,7 +16,6 @@ import { Auditoria } from './pages/auditoria/auditoria';
 import { CatalogoCie10 } from './pages/catalogo-cie10/catalogo-cie10';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Diagnostico } from './pages/diagnostico/diagnostico';
-import { Epidemiologia } from './pages/epidemiologia/epidemiologia';
 import { Historial } from './pages/historial/historial';
 import { Login } from './pages/login/login';
 import { Pacientes } from './pages/pacientes/pacientes';
@@ -25,13 +24,13 @@ import { Usuarios } from './pages/usuarios/usuarios';
 const RUTAS_LAZY_ESPERADAS = [
   'dashboard',
   'catalogo-cie10',
+  'anatomia-respiratoria',
   'consulta',
   'pacientes',
   'diagnostico',
   'diagnostico/conclusion',
   'historial',
   'configuracion',
-  'epidemiologia',
   'usuarios',
   'admin',
   'auditoria',
@@ -181,7 +180,6 @@ describe('Arquitectura de rutas lazy y guards de ProSys', () => {
       Dashboard,
       AdminDashboard,
       AdminModelos,
-      Epidemiologia,
       Historial,
       CatalogoCie10,
       Pacientes,
