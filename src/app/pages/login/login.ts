@@ -6,7 +6,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
 import { switchMap } from 'rxjs';
 
-
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -41,14 +40,14 @@ export class Login {
   togglePassword() {
     this.mostrarContrasena = !this.mostrarContrasena;
   }
-    olvidoContrasena(event: Event) {
+  olvidoContrasena(event: Event) {
     event.preventDefault();
     this.loginError = '';
     this.regExito = '';
     this.mostrarOlvido = true;
   }
 
-      onSubmit() {
+  onSubmit() {
     this.cargando = true;
     this.loginError = '';
     this.mostrarOlvido = false;
@@ -60,7 +59,13 @@ export class Login {
       .subscribe({
         next: (cuenta) => {
           this.cargando = false;
-          this.router.navigate([cuenta.rol === 'admin' ? '/admin' : '/dashboard']);
+          const inicio =
+            cuenta.rol === 'admin'
+              ? '/admin'
+              : cuenta.rol === 'estudiante'
+                ? '/estudiante'
+                : '/dashboard';
+          this.router.navigate([inicio]);
         },
         error: (err: HttpErrorResponse) => {
           this.cargando = false;
@@ -69,9 +74,10 @@ export class Login {
           } else if (err.status === 422) {
             this.loginError = 'Ingresa un correo válido';
           } else {
-            this.loginError = typeof err.error?.detail === 'string'
-              ? err.error.detail
-              : 'No se pudo iniciar sesión';
+            this.loginError =
+              typeof err.error?.detail === 'string'
+                ? err.error.detail
+                : 'No se pudo iniciar sesión';
           }
           this.cdr.markForCheck();
           this.cdr.detectChanges();
@@ -97,7 +103,7 @@ export class Login {
     this.regMostrarContrasena = !this.regMostrarContrasena;
   }
 
-    onRegistrar() {
+  onRegistrar() {
     if (this.regContrasena !== this.regConfirmarContrasena) {
       this.regError = 'Las contraseñas no coinciden';
       return;
@@ -130,11 +136,13 @@ export class Login {
           if (err.status === 0) {
             this.regError = 'No se pudo conectar con el servidor';
           } else if (err.status === 422) {
-            this.regError = 'Revisa los datos: correo válido, DNI de 8 dígitos, celular de 9 y contraseña de 8 a 72 caracteres';
+            this.regError =
+              'Revisa los datos: correo válido, DNI de 8 dígitos, celular de 9 y contraseña de 8 a 72 caracteres';
           } else {
-            this.regError = typeof err.error?.detail === 'string'
-              ? err.error.detail
-              : 'No se pudo completar el registro';
+            this.regError =
+              typeof err.error?.detail === 'string'
+                ? err.error.detail
+                : 'No se pudo completar el registro';
           }
           this.cdr.markForCheck();
           this.cdr.detectChanges();

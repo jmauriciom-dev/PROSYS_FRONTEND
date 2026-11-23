@@ -1,67 +1,32 @@
-<section class="auditoria">
+<section class="auditoria admin-page">
+  <header class="admin-page-heading">
+    <div class="heading-copy"><span class="eyebrow"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> CONTROL Y TRAZABILIDAD</span><h1>Auditoría administrativa</h1><p>Registro cronológico de decisiones y cambios realizados en las cuentas.</p></div>
+    <div class="audit-trust"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Acceso exclusivo<br><strong>Administrador</strong></span></div>
+  </header>
 
-  <div class="aud-cabecera">
-    <div>
-      <h2>Auditoría</h2>
-      <p>Historial de decisiones administrativas sobre las cuentas.</p>
-    </div>
-    <div class="aud-buscador">
-      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-      <input
-        type="text"
-        placeholder="Buscar por correo, nombre o acción..."
-        [value]="busqueda()"
-        (input)="busqueda.set($any($event.target).value)"
-      />
-    </div>
-  </div>
+  <section class="audit-filters admin-surface" aria-label="Filtros de auditoría">
+    <label><span>Tipo de evento</span><select [value]="accion()" (change)="accion.set($any($event.target).value)"><option value="">Todos los eventos</option><option value="aprobado">Aprobación</option><option value="rechazado">Rechazo</option><option value="cambio_rol">Cambio de rol</option><option value="password_reset">Restablecimiento</option></select></label>
+    <label><span>Desde</span><input type="date" [value]="desde()" (input)="desde.set($any($event.target).value)" /></label>
+    <label><span>Hasta</span><input type="date" [value]="hasta()" (input)="hasta.set($any($event.target).value)" /></label>
+    <button type="button" class="audit-apply" (click)="aplicarFiltros()"><i class="fa-solid fa-filter" aria-hidden="true"></i> Aplicar filtros</button>
+    <button type="button" class="audit-clear" (click)="limpiarFiltros()">Limpiar</button>
+  </section>
 
-  @if (error()) {
-    <div class="aud-error">
-      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-      <span>{{ error() }}</span>
-    </div>
-  }
+  <div class="audit-search-row"><div><strong>Actividad registrada</strong><span> Página {{ (salto() / limite) + 1 }} · {{ visibles().length }} eventos</span></div><label class="aud-buscador"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Buscar en esta página…" aria-label="Buscar en auditoría" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" /></label></div>
 
-  <div class="aud-caja">
-    @if (cargando()) {
-      <div class="aud-vacio">Cargando registros...</div>
-    } @else if (visibles().length === 0) {
-      <div class="aud-vacio">
-        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-        No hay registros de auditoría
-      </div>
-    } @else {
-      <div class="aud-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha y hora</th>
-              <th>Administrador</th>
-              <th>Acción</th>
-              <th>Usuario afectado</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of visibles(); track r.id_auditoria) {
-              <tr>
-                <td>{{ fechaHora(r.fecha) }}</td>
-                <td>{{ r.admin_email || '—' }}</td>
-                <td>
-                  <span class="chip" [class]="'chip chip-' + r.accion">{{ r.accion }}</span>
-                </td>
-                <td>
-                  <div class="afectado">
-                    <span class="afectado-nombre">{{ r.afectado_nombre || 'Sin nombre' }}</span>
-                    <span class="afectado-correo">{{ r.afectado_email }}</span>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+  @if (error()) { <div class="aud-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ error() }}</div> }
+
+  <section class="aud-caja admin-surface" aria-label="Eventos de auditoría">
+    @if (cargando()) { <div class="aud-vacio"><span class="loading-mark"></span><strong>Cargando trazabilidad</strong></div> }
+    @else if (visibles().length === 0) { <div class="aud-vacio"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><strong>No se encontraron eventos</strong><span>Ajusta los filtros para ampliar la búsqueda.</span></div> }
+    @else {
+      <div class="aud-scroll"><table><thead><tr><th>Fecha y hora</th><th>Administrador</th><th>Evento</th><th>Cuenta afectada</th><th>Detalle del cambio</th></tr></thead><tbody>
+        @for (r of visibles(); track r.id_auditoria) {
+          <tr><td class="audit-date"><span>{{ fechaHora(r.fecha) }}</span><small>#{{ r.id_auditoria }}</small></td><td><div class="audit-actor"><span class="actor-mark"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span>{{ r.admin_email || 'Administrador' }}</span></div></td><td><span class="chip" [class]="'chip chip-' + r.accion"><i class="fa-solid" [class.fa-user-check]="r.accion === 'aprobado'" [class.fa-user-xmark]="r.accion === 'rechazado'" [class.fa-user-gear]="r.accion === 'cambio_rol'" [class.fa-key]="r.accion === 'password_reset'" aria-hidden="true"></i>{{ etiquetaAccion(r.accion) }}</span></td><td><div class="afectado"><span class="afectado-nombre">{{ r.afectado_nombre || 'Sin nombre' }}</span><span class="afectado-correo">{{ r.afectado_email || 'Sin correo' }}</span></div></td><td><span class="audit-detail">{{ r.detalle || 'Sin detalle adicional' }}</span></td></tr>
+        }
+      </tbody></table></div>
     }
-  </div>
-
+    <footer class="audit-pagination"><span>{{ registros().length ? 'Mostrando ' + (salto() + 1) + '–' + (salto() + registros().length) + ' registros' : 'Sin registros para mostrar' }}</span><div><button type="button" [disabled]="salto() === 0 || cargando()" (click)="anterior()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Anterior</button><button type="button" [disabled]="!puedeAvanzar() || cargando()" (click)="siguiente()">Siguiente <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></footer>
+  </section>
+  <p class="audit-footnote"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> La auditoría conserva el actor, la cuenta afectada, la fecha y el cambio. Los registros antiguos pueden no incluir detalle.</p>
 </section>

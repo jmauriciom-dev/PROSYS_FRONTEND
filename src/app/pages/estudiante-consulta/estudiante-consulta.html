@@ -1,0 +1,84 @@
+<main class="self-check">
+  <header class="intro">
+    <span class="eyebrow">SISTEMA EXPERTO · ESPACIO EDUCATIVO</span>
+    <h1>Consulta orientativa</h1>
+    <p>
+      Responde solo lo que conoces. «No lo sé» deja la pregunta sin evaluar; nunca se interpreta
+      como «No».
+    </p>
+  </header>
+  <div class="content-grid">
+    <form class="questionnaire" [formGroup]="formulario" (ngSubmit)="evaluar()">
+      <div class="section-title">
+        <span>01</span>
+        <div>
+          <h2>Datos básicos</h2>
+          <p>El modelo actual utiliza grupos de edad a partir de los 18 años.</p>
+        </div>
+      </div>
+      <div class="basic-fields">
+        <label
+          >Edad
+          <input
+            type="number"
+            min="18"
+            max="110"
+            formControlName="edad"
+            placeholder="Años cumplidos"
+          />
+        </label>
+        <label
+          >Sexo registrado
+          <select formControlName="sexo">
+            <option value="">Selecciona</option>
+            <option value="F">Femenino</option>
+            <option value="M">Masculino</option>
+          </select>
+        </label>
+      </div>
+      <div class="section-title">
+        <span>02</span>
+        <div>
+          <h2>Lo que sabes de tu salud</h2>
+          <p>
+            Los síntomas son respuestas personales; los antecedentes se refieren a diagnósticos
+            previos de un profesional.
+          </p>
+        </div>
+      </div>
+      <div class="questions">
+        @for (campo of campos; track campo.clave) {
+          <label [for]="campo.clave"
+            >{{ campo.etiqueta }}
+            <select [id]="campo.clave" [formControlName]="campo.clave">
+              <option value="DESCONOCIDO">No lo sé / No evaluado</option>
+              <option value="SI">Sí</option>
+              <option value="NO">No</option>
+            </select>
+          </label>
+        }
+      </div>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Analizando respuestas...' : 'Ver orientación probabilística' }}
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+    <aside class="guidance">
+      <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+      <h2>Antes de comenzar</h2>
+      <p>
+        Esta evaluación no registra una consulta médica ni guarda un paciente en el historial
+        clínico.
+      </p>
+      <p>
+        No solicita temperatura, presión, oxígeno ni otras mediciones. Si no conoces una respuesta,
+        déjala como «No evaluado».
+      </p>
+      <strong>Un resultado del modelo no confirma ni descarta una enfermedad.</strong>
+      <p>Si tienes síntomas intensos o empeoras, busca atención profesional.</p>
+    </aside>
+  </div>
+</main>

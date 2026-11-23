@@ -5,6 +5,7 @@ import { firstValueFrom, isObservable, of } from 'rxjs';
 import { routes } from './app.routes';
 import { adminGuard } from './core/admin.guard';
 import { authGuard } from './core/auth.guard';
+import { estudianteGuard, personalClinicoGuard } from './core/role.guard';
 import { AuthService, Cuenta } from './core/auth.service';
 import { Header } from './layout/components/header/header';
 import { SidebarComponent } from './layout/components/sidebar/sidebar';
@@ -23,6 +24,9 @@ import { Usuarios } from './pages/usuarios/usuarios';
 
 const RUTAS_LAZY_ESPERADAS = [
   'dashboard',
+  'estudiante',
+  'estudiante/consulta',
+  'estudiante/diagnostico',
   'catalogo-cie10',
   'anatomia-respiratoria',
   'consulta',
@@ -42,6 +46,21 @@ const RUTAS_SOLO_ADMIN = [
   'admin',
   'auditoria',
   'admin/modelos-probabilisticos',
+] as const;
+
+const RUTAS_SOLO_ESTUDIANTE = [
+  'estudiante',
+  'estudiante/consulta',
+  'estudiante/diagnostico',
+] as const;
+
+const RUTAS_PERSONAL_CLINICO = [
+  'dashboard',
+  'consulta',
+  'pacientes',
+  'diagnostico',
+  'diagnostico/conclusion',
+  'historial',
 ] as const;
 
 describe('Arquitectura de rutas lazy y guards de ProSys', () => {
@@ -96,8 +115,26 @@ describe('Arquitectura de rutas lazy y guards de ProSys', () => {
     );
     for (const clinPath of noAdminPaths) {
       const child = children.find((c) => c.path === clinPath);
-      expect(child?.canActivate, `${clinPath} no debe requerir adminGuard`).toBeUndefined();
+      expect(child?.canActivate ?? [], `${clinPath} no debe requerir adminGuard`).not.toContain(
+        adminGuard,
+      );
     }
+
+    for (const estPath of RUTAS_SOLO_ESTUDIANTE) {
+      const child = children.find((c) => c.path === estPath);
+      expect(child?.canActivate, `${estPath} debe requerir estudianteGuard`).toContain(
+        estudianteGuard,
+      );
+    }
+
+    for (const clinPath of RUTAS_PERSONAL_CLINICO) {
+      const child = children.find((c) => c.path === clinPath);
+      expect(child?.canActivate, `${clinPath} debe requerir personalClinicoGuard`).toContain(
+        personalClinicoGuard,
+      );
+    }
+
+    expect(children.find((c) => c.path === 'epidemiologia')).toBeUndefined();
 
     for (const child of children) {
       const loaded = await child.loadComponent!();
