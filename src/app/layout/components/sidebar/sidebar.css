@@ -276,9 +276,8 @@
   border-color: transparent #0b2a55 transparent transparent;
 }
 
-.sidebar.collapsed .sidebar-link:hover .sidebar-tooltip,
-.sidebar.collapsed .sidebar-link:focus-visible .sidebar-tooltip,
-.sidebar.collapsed .sidebar-link:focus .sidebar-tooltip {
+.sidebar.collapsed:not(.tooltip-suspendido) .sidebar-link:hover .sidebar-tooltip,
+.sidebar.collapsed .sidebar-link:focus-visible .sidebar-tooltip {
   opacity: 1;
   visibility: visible;
   transform: translateY(-50%) translateX(0);

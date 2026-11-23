@@ -107,7 +107,7 @@ h1 em {
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: 565px;
+  min-height: 700px;
   place-items: center;
   overflow: hidden;
 }
@@ -150,8 +150,8 @@ h1 em {
 }
 .body-model {
   display: block;
-  width: min(100%, 620px);
-  max-height: 600px;
+  width: min(100%, 535px);
+  max-height: 700px;
   overflow: visible;
   filter: drop-shadow(0 8px 30px #26c7e262);
 }

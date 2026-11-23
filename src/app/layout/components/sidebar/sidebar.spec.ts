@@ -4,10 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { AuthService, Cuenta } from '../../../core/auth.service';
 import { MainLayoutComponent } from '../../main-layout/main-layout';
-import {
-  CLAVE_SIDEBAR_PREFERENCIA,
-  SidebarComponent,
-} from './sidebar';
+import { CLAVE_SIDEBAR_PREFERENCIA, SidebarComponent } from './sidebar';
 
 @Component({ standalone: true, template: '<p>Dummy Route</p>' })
 class DummyPage {}
@@ -30,26 +27,34 @@ const ESPECIALISTA_CUENTA: Cuenta = {
   apellidos: 'Mendoza',
 };
 
+const ESTUDIANTE_CUENTA: Cuenta = {
+  id_usuario: 3,
+  email: 'alumno@prosys.pe',
+  estado: 'aprobado',
+  rol: 'estudiante',
+  nombres: null,
+  apellidos: null,
+};
+
 describe('Sidebar contraíble, multirrol y responsive', () => {
   beforeEach(() => {
-    try {
-      localStorage.clear();
-    } catch {
-      // ignorar si jsdom bloquea
-    }
+    const valores = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      clear: () => valores.clear(),
+      getItem: (clave: string) => valores.get(clave) ?? null,
+      setItem: (clave: string, valor: string) => valores.set(clave, valor),
+    });
     document.body.classList.remove('sidebar-scroll-locked');
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     document.body.classList.remove('sidebar-scroll-locked');
     TestBed.resetTestingModule();
   });
 
-  async function crearLayout(
-    cuentaInicial: Cuenta = ADMIN_CUENTA,
-    anchoViewport = 1280,
-  ) {
+  async function crearLayout(cuentaInicial: Cuenta = ADMIN_CUENTA, anchoViewport = 1280) {
     const cuentaSubject = new BehaviorSubject<Cuenta>(cuentaInicial);
     const authStub = {
       miCuenta: () => cuentaSubject.asObservable(),
@@ -163,9 +168,9 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(el.querySelector('.sidebar-link-label')?.classList.contains('visually-hidden')).toBe(
         false,
       );
-      expect(el.querySelector('.sidebar-section-title')?.classList.contains('visually-hidden')).toBe(
-        false,
-      );
+      expect(
+        el.querySelector('.sidebar-section-title')?.classList.contains('visually-hidden'),
+      ).toBe(false);
 
       fixture.componentInstance.collapseSidebar();
       fixture.detectChanges();
@@ -190,6 +195,26 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
         expect(tooltip?.getAttribute('role')).toBe('tooltip');
         expect(tooltip?.textContent?.trim()).toBe(label);
       }
+    });
+
+    it('oculta el nombre flotante tras navegar con puntero y lo recupera al salir del icono', async () => {
+      const { fixture } = await crearLayout(ADMIN_CUENTA, 1280);
+      fixture.componentInstance.collapseSidebar();
+      fixture.detectChanges();
+
+      const aside = fixture.nativeElement.querySelector('#prosys-sidebar') as HTMLElement;
+      const link = aside.querySelector('.sidebar-link') as HTMLAnchorElement;
+      link.addEventListener('click', (event) => event.preventDefault(), { capture: true });
+      link.focus();
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      fixture.detectChanges();
+
+      expect(aside.classList.contains('tooltip-suspendido')).toBe(true);
+      expect(document.activeElement).not.toBe(link);
+
+      link.dispatchEvent(new Event('pointerleave'));
+      fixture.detectChanges();
+      expect(aside.classList.contains('tooltip-suspendido')).toBe(false);
     });
 
     it('12-14. opción activa conserva aria-current="page" expandida y contraída, y ngOnDestroy limpia el body', async () => {
@@ -220,6 +245,24 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
   });
 
   describe('Pruebas específicas por rol', () => {
+    it('Estudiante solo ve aprendizaje y consulta orientativa', async () => {
+      const { fixture } = await crearLayout(ESTUDIANTE_CUENTA, 1280);
+      const enlaces = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.sidebar-link'),
+      ).map((enlace) => enlace.getAttribute('href'));
+
+      expect(enlaces).toEqual([
+        '/estudiante',
+        '/catalogo-cie10',
+        '/anatomia-respiratoria',
+        '/estudiante/consulta',
+        '/estudiante/diagnostico',
+        '/configuracion',
+      ]);
+      expect(enlaces).not.toContain('/pacientes');
+      expect(enlaces).not.toContain('/historial');
+      expect(enlaces).not.toContain('/epidemiologia');
+    });
     it('Administrador conserva exactamente sus 5 opciones y tooltips en modo contraído', async () => {
       const { fixture } = await crearLayout(ADMIN_CUENTA, 1280);
       fixture.componentInstance.collapseSidebar();
@@ -267,6 +310,7 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(hrefs).toEqual([
         '/dashboard',
         '/catalogo-cie10',
+        '/anatomia-respiratoria',
         '/pacientes',
         '/consulta',
         '/diagnostico',
@@ -284,6 +328,7 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(tooltips).toEqual([
         'Dashboard',
         'Catálogo CIE-10',
+        'Anatomía respiratoria',
         'Pacientes',
         'Registro de consulta',
         'Diagnóstico',

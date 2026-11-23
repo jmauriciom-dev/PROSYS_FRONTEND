@@ -47,7 +47,12 @@ const SECCIONES_ADMIN: readonly SeccionMenuSidebar[] = [
     id: 'seguridad',
     titulo: 'SEGURIDAD',
     opciones: [
-      { id: 'admin-auditoria', etiqueta: 'Auditoría', ruta: '/auditoria', icono: 'fa-solid fa-shield-halved' },
+      {
+        id: 'admin-auditoria',
+        etiqueta: 'Auditoría',
+        ruta: '/auditoria',
+        icono: 'fa-solid fa-shield-halved',
+      },
     ],
   },
   {
@@ -81,7 +86,12 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     id: 'principal',
     titulo: 'PRINCIPAL',
     opciones: [
-      { id: 'esp-dashboard', etiqueta: 'Dashboard', ruta: '/dashboard', icono: 'fa-solid fa-house' },
+      {
+        id: 'esp-dashboard',
+        etiqueta: 'Dashboard',
+        ruta: '/dashboard',
+        icono: 'fa-solid fa-house',
+      },
       {
         id: 'catalogo-cie10',
         etiqueta: 'Catálogo CIE-10',
@@ -100,7 +110,12 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     id: 'gestion',
     titulo: 'GESTIÓN',
     opciones: [
-      { id: 'esp-pacientes', etiqueta: 'Pacientes', ruta: '/pacientes', icono: 'fa-solid fa-user-injured' },
+      {
+        id: 'esp-pacientes',
+        etiqueta: 'Pacientes',
+        ruta: '/pacientes',
+        icono: 'fa-solid fa-user-injured',
+      },
     ],
   },
   {
@@ -143,7 +158,64 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     id: 'sistema',
     titulo: 'SISTEMA',
     opciones: [
-      { id: 'esp-configuracion', etiqueta: 'Configuración', ruta: '/configuracion', icono: 'fa-solid fa-gear' },
+      {
+        id: 'esp-configuracion',
+        etiqueta: 'Configuración',
+        ruta: '/configuracion',
+        icono: 'fa-solid fa-gear',
+      },
+    ],
+  },
+];
+
+const SECCIONES_ESTUDIANTE: readonly SeccionMenuSidebar[] = [
+  {
+    id: 'principal',
+    titulo: 'PRINCIPAL',
+    opciones: [
+      { id: 'est-dashboard', etiqueta: 'Panel', ruta: '/estudiante', icono: 'fa-solid fa-house' },
+      {
+        id: 'est-catalogo',
+        etiqueta: 'Catálogo CIE-10',
+        ruta: '/catalogo-cie10',
+        icono: 'fa-solid fa-book-medical',
+      },
+      {
+        id: 'est-anatomia',
+        etiqueta: 'Anatomía respiratoria',
+        ruta: '/anatomia-respiratoria',
+        icono: 'fa-solid fa-lungs',
+      },
+    ],
+  },
+  {
+    id: 'sistema-experto',
+    titulo: 'SISTEMA EXPERTO',
+    opciones: [
+      {
+        id: 'est-consulta',
+        etiqueta: 'Consulta orientativa',
+        ruta: '/estudiante/consulta',
+        icono: 'fa-solid fa-clipboard-question',
+      },
+      {
+        id: 'est-diagnostico',
+        etiqueta: 'Diagnóstico orientativo',
+        ruta: '/estudiante/diagnostico',
+        icono: 'fa-solid fa-chart-simple',
+      },
+    ],
+  },
+  {
+    id: 'sistema',
+    titulo: 'SISTEMA',
+    opciones: [
+      {
+        id: 'est-configuracion',
+        etiqueta: 'Configuración',
+        ruta: '/configuracion',
+        icono: 'fa-solid fa-gear',
+      },
     ],
   },
 ];
@@ -189,6 +261,7 @@ export class SidebarComponent implements OnInit {
   readonly navigate = output<string>();
 
   readonly sidebarCollapsed = signal<boolean>(leerPreferenciaSidebar());
+  readonly tooltipSuspendido = signal(false);
   readonly cuenta = signal<Cuenta | null>(null);
 
   readonly esAdmin = computed(() => this.cuenta()?.rol === 'admin');
@@ -204,7 +277,9 @@ export class SidebarComponent implements OnInit {
   readonly seccionesMenu = computed<readonly SeccionMenuSidebar[]>(() => {
     const c = this.cuenta();
     if (!c) return [];
-    return c.rol === 'admin' ? SECCIONES_ADMIN : SECCIONES_ESPECIALISTA;
+    if (c.rol === 'admin') return SECCIONES_ADMIN;
+    if (c.rol === 'estudiante') return SECCIONES_ESTUDIANTE;
+    return c.rol === 'especialista' ? SECCIONES_ESPECIALISTA : [];
   });
 
   ngOnInit(): void {
@@ -256,7 +331,15 @@ export class SidebarComponent implements OnInit {
     this.closeMobile.emit();
   }
 
-  onNavigate(ruta: string): void {
+  onNavigate(ruta: string, event: MouseEvent): void {
+    if (event.detail > 0) {
+      this.tooltipSuspendido.set(true);
+      (event.currentTarget as HTMLElement).blur();
+    }
     this.navigate.emit(ruta);
+  }
+
+  restaurarTooltip(): void {
+    this.tooltipSuspendido.set(false);
   }
 }

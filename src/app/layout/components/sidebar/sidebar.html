@@ -3,6 +3,7 @@
   class="sidebar"
   [class.admin-sidebar-admin]="esAdmin()"
   [class.collapsed]="isCollapsed()"
+  [class.tooltip-suspendido]="tooltipSuspendido()"
   [class.sidebar-drawer-open]="mobileOpen()"
   [class.tablet-overlay-open]="tabletOverlayOpen()"
   [attr.aria-hidden]="isMobile() && !mobileOpen() ? 'true' : null"
@@ -74,7 +75,8 @@
             [attr.aria-current]="rla.isActive ? 'page' : null"
             [attr.aria-label]="isCollapsed() ? item.etiqueta : null"
             [attr.aria-describedby]="mostrarTooltips() ? 'tooltip-' + item.id : null"
-            (click)="onNavigate(item.ruta)"
+            (click)="onNavigate(item.ruta, $event)"
+            (pointerleave)="restaurarTooltip()"
           >
             <span class="sidebar-active-indicator" aria-hidden="true"></span>
             <span class="sidebar-link-icon" aria-hidden="true">
