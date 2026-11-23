@@ -168,6 +168,58 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
   },
 ];
 
+const SECCIONES_ESTUDIANTE: readonly SeccionMenuSidebar[] = [
+  {
+    id: 'principal',
+    titulo: 'PRINCIPAL',
+    opciones: [
+      { id: 'est-dashboard', etiqueta: 'Panel', ruta: '/estudiante', icono: 'fa-solid fa-house' },
+      {
+        id: 'est-catalogo',
+        etiqueta: 'Catálogo CIE-10',
+        ruta: '/catalogo-cie10',
+        icono: 'fa-solid fa-book-medical',
+      },
+      {
+        id: 'est-anatomia',
+        etiqueta: 'Anatomía respiratoria',
+        ruta: '/anatomia-respiratoria',
+        icono: 'fa-solid fa-lungs',
+      },
+    ],
+  },
+  {
+    id: 'sistema-experto',
+    titulo: 'SISTEMA EXPERTO',
+    opciones: [
+      {
+        id: 'est-consulta',
+        etiqueta: 'Consulta orientativa',
+        ruta: '/estudiante/consulta',
+        icono: 'fa-solid fa-clipboard-question',
+      },
+      {
+        id: 'est-diagnostico',
+        etiqueta: 'Diagnóstico orientativo',
+        ruta: '/estudiante/diagnostico',
+        icono: 'fa-solid fa-chart-simple',
+      },
+    ],
+  },
+  {
+    id: 'sistema',
+    titulo: 'SISTEMA',
+    opciones: [
+      {
+        id: 'est-configuracion',
+        etiqueta: 'Configuración',
+        ruta: '/configuracion',
+        icono: 'fa-solid fa-gear',
+      },
+    ],
+  },
+];
+
 export function leerPreferenciaSidebar(): boolean {
   try {
     if (typeof localStorage === 'undefined') return false;
@@ -225,7 +277,9 @@ export class SidebarComponent implements OnInit {
   readonly seccionesMenu = computed<readonly SeccionMenuSidebar[]>(() => {
     const c = this.cuenta();
     if (!c) return [];
-    return c.rol === 'admin' ? SECCIONES_ADMIN : SECCIONES_ESPECIALISTA;
+    if (c.rol === 'admin') return SECCIONES_ADMIN;
+    if (c.rol === 'estudiante') return SECCIONES_ESTUDIANTE;
+    return c.rol === 'especialista' ? SECCIONES_ESPECIALISTA : [];
   });
 
   ngOnInit(): void {

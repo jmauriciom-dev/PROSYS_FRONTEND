@@ -1,9 +1,8 @@
 <section class="usuarios">
-
   <div class="usuarios-cabecera">
     <div>
       <h2>Control de usuarios</h2>
-      <p>Aprueba o rechaza a los especialistas que se registran en el sistema.</p>
+      <p>Gestiona especialistas y crea accesos educativos para estudiantes.</p>
     </div>
     <div class="buscador-usuarios">
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -14,6 +13,54 @@
         (input)="busqueda.set($any($event.target).value)"
       />
     </div>
+  </div>
+
+  <div class="crear-estudiante">
+    <button
+      type="button"
+      class="crear-estudiante-toggle"
+      (click)="mostrarCrearEstudiante.set(!mostrarCrearEstudiante())"
+    >
+      <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+      {{ mostrarCrearEstudiante() ? 'Cerrar formulario' : 'Crear cuenta de estudiante' }}
+    </button>
+    @if (mostrarCrearEstudiante()) {
+      <form class="crear-estudiante-form" (submit)="$event.preventDefault(); crearEstudiante()">
+        <div>
+          <label for="estudiante-correo">Correo</label>
+          <input
+            id="estudiante-correo"
+            type="email"
+            required
+            autocomplete="off"
+            [value]="correoEstudiante()"
+            (input)="correoEstudiante.set($any($event.target).value)"
+          />
+        </div>
+        <div>
+          <label for="estudiante-clave">Contraseña temporal</label>
+          <input
+            id="estudiante-clave"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            [value]="claveEstudiante()"
+            (input)="claveEstudiante.set($any($event.target).value)"
+          />
+        </div>
+        <button type="submit" [disabled]="creandoEstudiante()">
+          {{ creandoEstudiante() ? 'Creando...' : 'Crear acceso' }}
+        </button>
+        @if (errorCrearEstudiante()) {
+          <p role="alert">{{ errorCrearEstudiante() }}</p>
+        }
+        <small
+          >El estudiante podrá iniciar sesión con esta contraseña y cambiarla en
+          Configuración.</small
+        >
+      </form>
+    }
   </div>
 
   <!-- Filtros -->
@@ -68,6 +115,7 @@
                     <div class="persona-datos">
                       <span class="persona-nombre">{{ nombreCompleto(u) }}</span>
                       <span class="persona-correo">{{ u.email }}</span>
+                      <small>{{ u.rol === 'estudiante' ? 'Acceso educativo' : 'Especialista' }}</small>
                     </div>
                   </div>
                 </td>
@@ -75,7 +123,7 @@
                 <td>{{ u.celular || '—' }}</td>
                 <td>{{ u.colegiatura || '—' }}</td>
                 <td>{{ fechaRegistro(u.fecha_registro) }}</td>
-                
+
                 <td>
                   <span class="chip" [class]="'chip chip-' + u.estado">{{ u.estado }}</span>
                 </td>
@@ -84,7 +132,6 @@
                     <span class="sin-acciones">—</span>
                   } @else {
                     <div class="acciones">
-
                       @if (u.estado !== 'aprobado') {
                         <button
                           type="button"
@@ -94,7 +141,8 @@
                         >
                           <i class="fa-solid fa-check" aria-hidden="true"></i> Aceptar
                         </button>
-                      }                      @if (u.estado === 'aprobado') {
+                      }
+                      @if (u.estado === 'aprobado') {
                         <button
                           type="button"
                           class="btn-accion btn-llave"
@@ -124,20 +172,37 @@
       </div>
     }
   </div>
-    @if (pendiente(); as p) {
+  @if (pendiente(); as p) {
     <div class="modal-fondo" (click)="cancelar()">
       <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
         <div class="modal-icono" [class.m-rechazar]="p.estado === 'rechazado'">
-          <i class="fa-solid" [class.fa-user-check]="p.estado === 'aprobado'" [class.fa-user-xmark]="p.estado === 'rechazado'" aria-hidden="true"></i>
+          <i
+            class="fa-solid"
+            [class.fa-user-check]="p.estado === 'aprobado'"
+            [class.fa-user-xmark]="p.estado === 'rechazado'"
+            aria-hidden="true"
+          ></i>
         </div>
-        <h3>{{ p.estado === 'aprobado' ? '¿Aprobar' : '¿Rechazar' }} a {{ nombreCompleto(p.usuario) }}?</h3>
+        <h3>
+          {{ p.estado === 'aprobado' ? '¿Aprobar' : '¿Rechazar' }} a
+          {{ nombreCompleto(p.usuario) }}?
+        </h3>
         <p>
-          {{ p.estado === 'aprobado'
-            ? 'Podrá iniciar sesión en el sistema.'
-            : 'No podrá iniciar sesión en el sistema.' }}
+          {{
+            p.estado === 'aprobado'
+              ? 'Podrá iniciar sesión en el sistema.'
+              : 'No podrá iniciar sesión en el sistema.'
+          }}
         </p>
         <div class="modal-botones">
-          <button type="button" class="modal-cancelar" [disabled]="procesando() !== null" (click)="cancelar()">Cancelar</button>
+          <button
+            type="button"
+            class="modal-cancelar"
+            [disabled]="procesando() !== null"
+            (click)="cancelar()"
+          >
+            Cancelar
+          </button>
           <button
             type="button"
             class="modal-confirmar"
@@ -151,11 +216,19 @@
       </div>
     </div>
   }
-    @if (restableciendo(); as r) {
+  @if (restableciendo(); as r) {
     <div class="modal-fondo" (click)="cerrarRestablecer()">
-      <div class="modal modal-form" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div
+        class="modal modal-form"
+        (click)="$event.stopPropagation()"
+        role="dialog"
+        aria-modal="true"
+      >
         <h3>Restablecer contraseña</h3>
-        <p>Define una contraseña temporal para <strong>{{ nombreCompleto(r) }}</strong>.</p>
+        <p>
+          Define una contraseña temporal para <strong>{{ nombreCompleto(r) }}</strong
+          >.
+        </p>
 
         <div class="temporal-caja">
           <input
@@ -166,14 +239,23 @@
             [value]="passTemporal()"
             (input)="passTemporal.set($any($event.target).value)"
           />
-          <button type="button" class="temporal-ojo" (click)="verTemporal.set(!verTemporal())"
-                  [attr.aria-label]="verTemporal() ? 'Ocultar' : 'Mostrar'">
-            <i class="fa-solid" [class.fa-eye]="!verTemporal()" [class.fa-eye-slash]="verTemporal()" aria-hidden="true"></i>
+          <button
+            type="button"
+            class="temporal-ojo"
+            (click)="verTemporal.set(!verTemporal())"
+            [attr.aria-label]="verTemporal() ? 'Ocultar' : 'Mostrar'"
+          >
+            <i
+              class="fa-solid"
+              [class.fa-eye]="!verTemporal()"
+              [class.fa-eye-slash]="verTemporal()"
+              aria-hidden="true"
+            ></i>
           </button>
         </div>
 
         <small class="temporal-aviso">
-          Entrégasela al especialista y pídele que la cambie desde el menú de su cuenta.
+          Entrégasela a la persona titular y pídele que la cambie desde su cuenta.
         </small>
 
         @if (restError()) {
@@ -184,17 +266,24 @@
         }
 
         <div class="modal-botones">
-          <button type="button" class="modal-cancelar" [disabled]="restEnviando()" (click)="cerrarRestablecer()">
+          <button
+            type="button"
+            class="modal-cancelar"
+            [disabled]="restEnviando()"
+            (click)="cerrarRestablecer()"
+          >
             {{ restExito() ? 'Cerrar' : 'Cancelar' }}
           </button>
-          <button type="button" class="modal-confirmar"
-                  [disabled]="restEnviando() || !!restExito()"
-                  (click)="guardarRestablecer()">
+          <button
+            type="button"
+            class="modal-confirmar"
+            [disabled]="restEnviando() || !!restExito()"
+            (click)="guardarRestablecer()"
+          >
             {{ restEnviando() ? 'Guardando...' : 'Restablecer' }}
           </button>
         </div>
       </div>
     </div>
   }
-
 </section>

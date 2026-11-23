@@ -27,6 +27,15 @@ const ESPECIALISTA_CUENTA: Cuenta = {
   apellidos: 'Mendoza',
 };
 
+const ESTUDIANTE_CUENTA: Cuenta = {
+  id_usuario: 3,
+  email: 'alumno@prosys.pe',
+  estado: 'aprobado',
+  rol: 'estudiante',
+  nombres: null,
+  apellidos: null,
+};
+
 describe('Sidebar contraíble, multirrol y responsive', () => {
   beforeEach(() => {
     const valores = new Map<string, string>();
@@ -236,6 +245,24 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
   });
 
   describe('Pruebas específicas por rol', () => {
+    it('Estudiante solo ve aprendizaje y consulta orientativa', async () => {
+      const { fixture } = await crearLayout(ESTUDIANTE_CUENTA, 1280);
+      const enlaces = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.sidebar-link'),
+      ).map((enlace) => enlace.getAttribute('href'));
+
+      expect(enlaces).toEqual([
+        '/estudiante',
+        '/catalogo-cie10',
+        '/anatomia-respiratoria',
+        '/estudiante/consulta',
+        '/estudiante/diagnostico',
+        '/configuracion',
+      ]);
+      expect(enlaces).not.toContain('/pacientes');
+      expect(enlaces).not.toContain('/historial');
+      expect(enlaces).not.toContain('/epidemiologia');
+    });
     it('Administrador conserva exactamente sus 5 opciones y tooltips en modo contraído', async () => {
       const { fixture } = await crearLayout(ADMIN_CUENTA, 1280);
       fixture.componentInstance.collapseSidebar();
