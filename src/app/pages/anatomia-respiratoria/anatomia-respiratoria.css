@@ -153,137 +153,56 @@ h1 em {
   width: min(100%, 620px);
   max-height: 600px;
   overflow: visible;
-  filter: drop-shadow(0 10px 22px #001b37a8);
-}
-.torso-outline,
-.neck-outline {
-  fill: none;
-  stroke: #8ce9ee55;
-  stroke-width: 3;
-}
-.spine {
-  fill: none;
-  stroke: #9af2f123;
-  stroke-width: 5;
-  stroke-dasharray: 8 12;
+  filter: drop-shadow(0 8px 30px #26c7e262);
 }
 .region {
   cursor: pointer;
   outline: none;
 }
-.region .lung {
-  fill: url(#lung-fill);
-  stroke: #76e3ee;
-  stroke-width: 3;
-  transition:
-    fill 0.2s,
-    stroke 0.2s,
-    filter 0.2s;
+.hit-area {
+  fill: transparent;
 }
-.lung-vein {
-  fill: none;
-  stroke: #92f5ee55;
-  stroke-width: 2;
-}
-.nose,
-.larynx,
-.trachea {
-  fill: #1b7faaba;
-  stroke: #85edf1;
-  stroke-width: 3;
-}
-.air-line {
-  fill: none;
-  stroke: #d6ffffa8;
-  stroke-width: 2;
-}
-.upper-airway {
-  fill: none;
-  stroke: #8eeaf0;
-  stroke-width: 10;
-  stroke-linecap: round;
-}
-.cartilage {
-  stroke: #d7ffff9e;
-  stroke-width: 3;
-}
-.bronchi {
-  fill: none;
-  stroke: url(#airway-fill);
-  stroke-width: 17;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.bronchi-detail {
-  fill: none;
-  stroke: #92f5f0;
-  stroke-width: 8;
-  stroke-linecap: round;
-}
-.bronchioles {
-  fill: none;
-  stroke: #92ece9;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.alveoli-guide {
-  fill: none;
-  stroke: #a2f6ed9c;
-  stroke-width: 2;
-  stroke-dasharray: 5 6;
-}
-.alveoli-inset {
-  fill: #0a446cbf;
-  stroke: #8cf3f0;
-  stroke-width: 2;
-}
-.alveoli-stem {
-  fill: none;
-  stroke: #9af1ee;
+.hotspot-ring {
+  fill: #0a4f7f70;
+  stroke: #9bf8ff;
   stroke-width: 4;
+  filter: drop-shadow(0 0 15px #6cf2ff);
+  transition:
+    transform 0.35s ease,
+    fill 0.35s ease,
+    stroke-width 0.35s ease;
 }
-.alveoli-bubbles circle {
-  fill: #69d7dfaf;
-  stroke: #c5ffff;
-  stroke-width: 2;
+.hotspot-core {
+  fill: #d9ffff;
+  filter: drop-shadow(0 0 12px #6cf2ff);
 }
-.diaphragm {
-  fill: #1e8ba28c;
-  stroke: #92f4ee;
-  stroke-width: 3;
+.region:hover .hotspot-ring,
+.region.active .hotspot-ring,
+.region:focus-visible .hotspot-ring {
+  fill: #5eead477;
+  stroke-width: 7;
+  transform: scale(1.35);
 }
-.svg-caption {
-  fill: #90c4d4;
-  font-size: 11px;
-  font-family: monospace;
-  letter-spacing: 1px;
+.region.active .hotspot-core {
+  fill: #ffffff;
 }
-.svg-caption:last-child {
-  text-anchor: end;
+.region:focus-visible .hotspot-ring {
+  stroke: #ffffff;
 }
-.region:hover,
-.region.active,
-.region:focus-visible {
-  filter: url(#anatomy-glow);
+.stage-caption {
+  position: absolute;
+  left: 25px;
+  bottom: 10px;
+  color: #b1e0e9;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
 }
-.region:hover .lung,
-.region.active .lung,
-.region:focus-visible .lung {
-  stroke: #d7ffff;
-  stroke-width: 5;
-}
-.region:hover .bronchi,
-.region.active .bronchi,
-.region:focus-visible .bronchi,
-.region:hover .bronchioles,
-.region.active .bronchioles,
-.region:focus-visible .bronchioles {
-  stroke: #ddfffd;
-}
-.region:focus-visible {
-  outline: 3px solid #d7fffb;
-  outline-offset: 5px;
+.model-note {
+  margin: -9px 24px 20px;
+  color: #aad7e1;
+  font-size: 0.69rem;
+  text-align: center;
 }
 .part-selector {
   display: flex;
@@ -342,7 +261,7 @@ h1 em {
 .info-content {
   flex: 1;
   padding: 48px 30px 24px;
-  animation: info-enter 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: info-enter 0.82s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .info-number {
   display: block;
@@ -480,7 +399,7 @@ h1 em {
     animation: none;
   }
   .part-selector button,
-  .region .lung {
+  .hotspot-ring {
     transition: none;
   }
 }

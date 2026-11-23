@@ -4,22 +4,24 @@
       <span class="eyebrow"><span class="signal"></span> EXPLORADOR INTERACTIVO</span>
       <h1 id="anatomia-titulo">Anatomía <em>respiratoria</em></h1>
       <p>
-        Recorre las estructuras que llevan el aire hasta los pulmones. Selecciona una zona del
-        modelo para conocer su función.
+        Explora las estructuras del sistema respiratorio. Selecciona un punto iluminado o una
+        etiqueta para conocer su función.
       </p>
     </div>
     <span class="intro-label"
       ><i class="fa-solid fa-lungs" aria-hidden="true"></i> Vista frontal · Ilustración
-      esquemática</span
+      anatómica</span
     >
   </header>
 
   <div class="explorer-layout">
     <section class="model-panel" aria-label="Modelo interactivo del sistema respiratorio">
       <div class="panel-heading">
-        <span><i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> SISTEMA RESPIRATORIO</span
-        ><span
-          >Selecciona una zona <i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i
+        <span
+          ><i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> SISTEMA RESPIRATORIO</span
+        >
+        <span
+          >Selecciona un punto <i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i
         ></span>
       </div>
       <div class="model-stage">
@@ -27,193 +29,40 @@
         <div class="stage-orbit orbit-two" aria-hidden="true"></div>
         <svg
           class="body-model"
-          viewBox="0 0 620 650"
-          role="img"
-          aria-label="Ilustración interactiva de nariz, laringe, tráquea, bronquios, bronquiolos, alvéolos, pulmones y diafragma"
+          viewBox="0 0 1255 1255"
           xmlns="http://www.w3.org/2000/svg"
+          aria-label="Ilustración interactiva del tórax y sus estructuras respiratorias"
         >
-          <defs>
-            <linearGradient id="lung-fill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#68e7ed" stop-opacity=".5" />
-              <stop offset=".55" stop-color="#189ac4" stop-opacity=".6" />
-              <stop offset="1" stop-color="#0b4b89" stop-opacity=".8" />
-            </linearGradient>
-            <linearGradient id="airway-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#b5faff" />
-              <stop offset="1" stop-color="#23c7e3" />
-            </linearGradient>
-            <filter id="anatomy-glow">
-              <feGaussianBlur stdDeviation="8" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <path
-            class="torso-outline"
-            d="M240 187 C190 203 153 232 133 287 C107 364 113 461 154 533 Q196 576 310 581 Q424 576 466 533 C507 461 513 364 487 287 C467 232 430 203 380 187"
+          <image
+            href="prosys-dashboard/pulmones.png"
+            x="0"
+            y="0"
+            width="1255"
+            height="1255"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
           />
-          <path class="neck-outline" d="M270 103 Q265 165 240 187 M350 103 Q355 165 380 187" />
-          <path class="spine" d="M310 244 L310 530" />
-          <g
-            class="region lung-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'pulmones'"
-            [attr.aria-pressed]="idActivo() === 'pulmones'"
-            aria-label="Pulmones"
-            (click)="seleccionar('pulmones')"
-            (keydown.enter)="seleccionar('pulmones')"
-            (keydown.space)="seleccionar('pulmones'); $event.preventDefault()"
-          >
-            <title>Pulmones</title>
-            <path
-              class="lung"
-              d="M282 266 C241 239 192 257 170 298 C144 347 143 425 174 487 C197 531 248 540 278 502 C292 481 296 433 293 381 L287 292 Z"
-            />
-            <path
-              class="lung"
-              d="M338 266 C379 239 428 257 450 298 C476 347 477 425 446 487 C423 531 372 540 342 502 C328 481 324 433 327 381 L333 292 Z"
-            />
-            <path
-              class="lung-vein"
-              d="M215 291 Q244 336 238 500 M182 367 Q223 383 266 371 M401 291 Q375 342 382 503 M441 370 Q401 389 355 376"
-            />
-          </g>
-          <g
-            class="region nose-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'nariz'"
-            [attr.aria-pressed]="idActivo() === 'nariz'"
-            aria-label="Nariz y cavidad nasal"
-            (click)="seleccionar('nariz')"
-            (keydown.enter)="seleccionar('nariz')"
-            (keydown.space)="seleccionar('nariz'); $event.preventDefault()"
-          >
-            <title>Nariz y cavidad nasal</title>
-            <path
-              class="nose"
-              d="M286 44 Q310 21 334 44 L339 78 Q334 95 310 101 Q286 95 281 78 Z"
-            />
-            <path class="air-line" d="M300 62 Q310 72 310 99 M320 62 Q310 72 310 99" />
-          </g>
-          <path class="upper-airway" d="M310 99 L310 125" />
-          <g
-            class="region larynx-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'laringe'"
-            [attr.aria-pressed]="idActivo() === 'laringe'"
-            aria-label="Laringe"
-            (click)="seleccionar('laringe')"
-            (keydown.enter)="seleccionar('laringe')"
-            (keydown.space)="seleccionar('laringe'); $event.preventDefault()"
-          >
-            <title>Laringe</title>
-            <path class="larynx" d="M292 122 L328 122 L338 153 L325 173 L295 173 L282 153 Z" />
-            <path class="air-line" d="M296 145 L324 145" />
-          </g>
-          <g
-            class="region trachea-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'traquea'"
-            [attr.aria-pressed]="idActivo() === 'traquea'"
-            aria-label="Tráquea"
-            (click)="seleccionar('traquea')"
-            (keydown.enter)="seleccionar('traquea')"
-            (keydown.space)="seleccionar('traquea'); $event.preventDefault()"
-          >
-            <title>Tráquea</title>
-            <path class="trachea" d="M295 170 L325 170 L325 295 Q310 308 295 295 Z" />
-            <path
-              class="cartilage"
-              d="M295 184 L325 184 M295 201 L325 201 M295 218 L325 218 M295 235 L325 235 M295 252 L325 252 M295 269 L325 269 M295 286 L325 286"
-            />
-          </g>
-          <g
-            class="region bronchi-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'bronquios'"
-            [attr.aria-pressed]="idActivo() === 'bronquios'"
-            aria-label="Bronquios"
-            (click)="seleccionar('bronquios')"
-            (keydown.enter)="seleccionar('bronquios')"
-            (keydown.space)="seleccionar('bronquios'); $event.preventDefault()"
-          >
-            <title>Bronquios</title>
-            <path
-              class="bronchi"
-              d="M310 295 Q286 317 255 334 Q228 350 204 387 M310 295 Q334 317 365 334 Q392 350 416 387"
-            />
-            <path class="bronchi-detail" d="M260 334 Q254 370 232 403 M360 334 Q366 370 388 403" />
-          </g>
-          <g
-            class="region bronchiole-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'bronquiolos'"
-            [attr.aria-pressed]="idActivo() === 'bronquiolos'"
-            aria-label="Bronquiolos"
-            (click)="seleccionar('bronquiolos')"
-            (keydown.enter)="seleccionar('bronquiolos')"
-            (keydown.space)="seleccionar('bronquiolos'); $event.preventDefault()"
-          >
-            <title>Bronquiolos</title>
-            <path
-              class="bronchioles"
-              d="M204 387 L185 410 M204 387 L222 426 M232 403 L213 448 M232 403 L253 446 M185 410 L176 443 M222 426 L227 462 M416 387 L435 410 M416 387 L398 426 M388 403 L407 448 M388 403 L367 446 M435 410 L444 443 M398 426 L393 462"
-            />
-          </g>
-          <g
-            class="region alveoli-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'alveolos'"
-            [attr.aria-pressed]="idActivo() === 'alveolos'"
-            aria-label="Alvéolos"
-            (click)="seleccionar('alveolos')"
-            (keydown.enter)="seleccionar('alveolos')"
-            (keydown.space)="seleccionar('alveolos'); $event.preventDefault()"
-          >
-            <title>Alvéolos</title>
-            <path class="alveoli-guide" d="M400 445 Q480 453 499 491" />
-            <circle class="alveoli-inset" cx="525" cy="520" r="50" />
-            <path class="alveoli-stem" d="M502 492 L518 515" />
-            <g class="alveoli-bubbles">
-              <circle cx="499" cy="494" r="10" />
-              <circle cx="522" cy="486" r="11" />
-              <circle cx="543" cy="500" r="10" />
-              <circle cx="552" cy="524" r="10" />
-              <circle cx="532" cy="541" r="11" />
-              <circle cx="507" cy="539" r="10" />
-              <circle cx="493" cy="518" r="10" />
-              <circle cx="523" cy="515" r="10" />
+          @for (punto of puntos; track punto.clave) {
+            <g
+              class="region"
+              role="button"
+              tabindex="0"
+              [attr.transform]="'translate(' + punto.x + ' ' + punto.y + ')'"
+              [class.active]="idActivo() === punto.id"
+              [attr.aria-pressed]="idActivo() === punto.id"
+              [attr.aria-label]="punto.nombre"
+              (click)="seleccionar(punto.id)"
+              (keydown.enter)="seleccionar(punto.id)"
+              (keydown.space)="seleccionar(punto.id); $event.preventDefault()"
+            >
+              <title>{{ punto.nombre }}</title>
+              <circle class="hit-area" r="45" />
+              <circle class="hotspot-ring" r="30" />
+              <circle class="hotspot-core" r="12" />
             </g>
-          </g>
-          <g
-            class="region diaphragm-region"
-            role="button"
-            tabindex="0"
-            [class.active]="idActivo() === 'diafragma'"
-            [attr.aria-pressed]="idActivo() === 'diafragma'"
-            aria-label="Diafragma"
-            (click)="seleccionar('diafragma')"
-            (keydown.enter)="seleccionar('diafragma')"
-            (keydown.space)="seleccionar('diafragma'); $event.preventDefault()"
-          >
-            <title>Diafragma</title>
-            <path
-              class="diaphragm"
-              d="M154 533 Q230 487 310 526 Q390 487 466 533 Q391 577 310 557 Q229 577 154 533 Z"
-            />
-          </g>
-          <text x="38" y="600" class="svg-caption">PROSYS / ANATOMÍA 01</text>
-          <text x="535" y="600" class="svg-caption">VISTA FRONTAL</text>
+          }
         </svg>
+        <span class="stage-caption">PROSYS / ATLAS RESPIRATORIO</span>
       </div>
       <div class="part-selector" role="group" aria-label="Seleccionar estructura respiratoria">
         @for (parte of partes; track parte.id) {
@@ -227,6 +76,9 @@
           </button>
         }
       </div>
+      <p class="model-note">
+        La nariz no aparece en este recorte torácico; puedes seleccionarla en la lista.
+      </p>
     </section>
 
     <aside class="information" aria-label="Información de la estructura seleccionada">
@@ -235,8 +87,8 @@
       </div>
       @for (parte of [seleccionada()]; track parte.id) {
         <article class="info-content" aria-live="polite">
-          <span class="info-number">{{ parte.numero }}</span
-          ><span class="info-category">{{ parte.sistema }}</span>
+          <span class="info-number">{{ parte.numero }}</span>
+          <span class="info-category">{{ parte.sistema }}</span>
           <h2>{{ parte.nombre }}</h2>
           <div class="info-rule"></div>
           <div class="info-block">
@@ -261,7 +113,8 @@
         <span
           ><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> Material educativo · No
           representa un diagnóstico</span
-        ><a
+        >
+        <a
           href="https://www.nhlbi.nih.gov/es/salud/pulmones/sistema-respiratorio"
           target="_blank"
           rel="noopener noreferrer"

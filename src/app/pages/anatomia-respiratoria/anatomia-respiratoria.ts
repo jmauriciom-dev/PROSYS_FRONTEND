@@ -91,6 +91,19 @@ const PARTES: readonly ParteRespiratoria[] = [
   },
 ];
 
+// Coordenadas sobre la ilustración torácica de 1255 × 1255 px.
+// La nariz se consulta desde la lista: no aparece en este recorte.
+const PUNTOS: readonly { id: IdParte; nombre: string; x: number; y: number; clave: string }[] = [
+  { id: 'laringe', nombre: 'Laringe', x: 625, y: 102, clave: 'laringe' },
+  { id: 'traquea', nombre: 'Tráquea', x: 625, y: 350, clave: 'traquea' },
+  { id: 'bronquios', nombre: 'Bronquios', x: 625, y: 605, clave: 'bronquios' },
+  { id: 'bronquiolos', nombre: 'Bronquiolos', x: 875, y: 735, clave: 'bronquiolos' },
+  { id: 'alveolos', nombre: 'Alvéolos (detalle microscópico)', x: 370, y: 870, clave: 'alveolos' },
+  { id: 'pulmones', nombre: 'Pulmones', x: 350, y: 525, clave: 'pulmon-izquierdo' },
+  { id: 'pulmones', nombre: 'Pulmones', x: 905, y: 525, clave: 'pulmon-derecho' },
+  { id: 'diafragma', nombre: 'Diafragma (bajo los pulmones)', x: 625, y: 1135, clave: 'diafragma' },
+];
+
 @Component({
   selector: 'app-anatomia-respiratoria',
   templateUrl: './anatomia-respiratoria.html',
@@ -99,6 +112,7 @@ const PARTES: readonly ParteRespiratoria[] = [
 })
 export class AnatomiaRespiratoria {
   protected readonly partes = PARTES;
+  protected readonly puntos = PUNTOS;
   protected readonly idActivo = signal<IdParte>('pulmones');
   protected readonly seleccionada = computed(() =>
     PARTES.find((parte) => parte.id === this.idActivo())!,
