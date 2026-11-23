@@ -234,8 +234,6 @@ export class SidebarComponent implements OnInit {
   readonly tooltipSuspendido = signal(false);
   readonly cuenta = signal<Cuenta | null>(null);
 
-  readonly esAdmin = computed(() => this.cuenta()?.rol === 'admin');
-
   readonly isCollapsed = computed<boolean>(() => {
     const controlado = this.collapsed();
     const estadoBase = controlado !== undefined ? controlado : this.sidebarCollapsed();
