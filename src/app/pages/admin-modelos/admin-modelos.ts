@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   HostListener,
   inject,
   OnInit,
@@ -24,6 +25,7 @@ import {
   TipoModeloCatalogoAdmin,
   traducirEstadoEstructura,
   traducirEstadoModelo,
+  traducirEtiquetaEstadoCorta,
   traducirTipoCategoria,
 } from '../../core/models/admin-modelos';
 import { AdminModelosService } from '../../core/services/admin-modelos.service';
@@ -217,6 +219,7 @@ function adaptarDetalleCatalogo(det: DetalleCatalogoModeloAdmin): DetalleEstruct
 export class AdminModelos implements OnInit {
   private readonly adminModelosService = inject(AdminModelosService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly modelos = signal<ResumenCatalogoModeloAdmin[]>([]);
   readonly filtroCategoria = signal<FiltroCategoriaNavegador>('todos');
@@ -229,6 +232,7 @@ export class AdminModelos implements OnInit {
   readonly detalleCatalogo = signal<DetalleCatalogoModeloAdmin | null>(null);
   readonly tabActiva = signal<TabExploradorModelos>('resumen');
   readonly identificadorCopiadoMsg = signal<string | null>(null);
+  readonly ayudaVistaAbierta = signal<boolean>(false);
 
   readonly navegadorOculto = signal<boolean>(false);
   readonly modoEnfoqueGrafo = signal<boolean>(false);
@@ -292,19 +296,24 @@ export class AdminModelos implements OnInit {
     return det ? adaptarDetalleCatalogo(det) : null;
   });
 
-  readonly tipoCabeceraLegible = computed<string>(() => {
+  readonly etiquetaEstadoCabecera = computed<string>(() => {
     const det = this.detalleCatalogo();
-    return det ? traducirTipoCategoria(det.tipo_categoria) : '';
+    return det ? traducirEtiquetaEstadoCorta(det.tipo_categoria) : '';
   });
 
-  readonly estadoEstructuraCabecera = computed<string>(() => {
+  readonly nombreModeloCabecera = computed<string>(() => {
     const det = this.detalleCatalogo();
-    return det ? traducirEstadoEstructura(det.tiene_pkl, det.validado) : '';
+    if (!det) return '';
+    return det.nombre_legible.replace(/\s*\(Sintético\)\s*$/i, '').trim() || det.nombre_legible;
   });
 
   readonly avisoModeloActual = computed(() => {
     const det = this.detalleCatalogo();
-    return det ? obtenerAvisoContextualModelo(det.tipo_categoria) : null;
+    if (!det) return null;
+    if (det.tipo_categoria === 'clinico') {
+      return null;
+    }
+    return obtenerAvisoContextualModelo(det.tipo_categoria);
   });
 
   readonly anuncioEstado = computed<string>(() => {
@@ -480,8 +489,21 @@ export class AdminModelos implements OnInit {
       });
   }
 
+  @HostListener('document:click', ['$event'])
+  onClicDocumento(evento: MouseEvent): void {
+    if (!this.ayudaVistaAbierta()) return;
+    const target = evento.target as HTMLElement | null;
+    if (!target || !this.hostEl.nativeElement.contains(target) || !target.closest('.ayuda-vista-wrap')) {
+      this.ayudaVistaAbierta.set(false);
+    }
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.ayudaVistaAbierta()) {
+      this.ayudaVistaAbierta.set(false);
+      return;
+    }
     if (this.inspectorAbierto()) {
       this.cerrarInspector();
       return;
@@ -524,6 +546,9 @@ export class AdminModelos implements OnInit {
     if (tab !== 'estructura' && this.modoEnfoqueGrafo()) {
       this.modoEnfoqueGrafo.set(false);
     }
+    if (tab === 'estructura' && !this.inspectorAbierto()) {
+      this.nodoSeleccionadoId.set(null);
+    }
     this.tabActiva.set(tab);
     if (tab === 'cpds') {
       if (!this.nodoSeleccionadoId() && det) {
@@ -546,6 +571,9 @@ export class AdminModelos implements OnInit {
   abrirCpdDesdeInspector(nodoId: string): void {
     const det = this.detalleCatalogo();
     if (!det || !det.permite_cpd) return;
+    if (this.modoEnfoqueGrafo()) {
+      this.modoEnfoqueGrafo.set(false);
+    }
     this.nodoSeleccionadoId.set(nodoId);
     this.tabActiva.set('cpds');
     this.cargarCpdActual();
@@ -652,12 +680,12 @@ export class AdminModelos implements OnInit {
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(idModelo);
-        this.identificadorCopiadoMsg.set(`Identificador copiado: ${idModelo}`);
+        this.identificadorCopiadoMsg.set('Copiado');
       } else {
-        this.identificadorCopiadoMsg.set(`Identificador: ${idModelo}`);
+        this.identificadorCopiadoMsg.set(idModelo);
       }
     } catch {
-      this.identificadorCopiadoMsg.set(`Identificador: ${idModelo}`);
+      this.identificadorCopiadoMsg.set(idModelo);
     }
   }
 }

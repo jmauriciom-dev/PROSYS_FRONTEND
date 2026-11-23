@@ -1,134 +1,163 @@
-<div class="sim-nc-layout">
-  <section class="sim-nc-panel">
-    <header class="sim-nc-head">
-      <div class="aviso-contexto-nc" role="note">
-        <p class="aviso-nc-texto">
-          <strong>Simulación administrativa:</strong>
-          no crea consulta, no modifica historial, no modifica el archivo PKL y no constituye diagnóstico.
-        </p>
-        <details class="ver-limitaciones-nc">
-          <summary>Ver limitaciones</summary>
-          <ul>
-            @for (lim of detalle().limitaciones; track lim) {
-              <li>{{ lim }}</li>
-            }
-          </ul>
-        </details>
-      </div>
-      <h3>Simulación administrativa</h3>
-      <p>
-        Ejecuta inferencia bayesiana directa en memoria para <strong>{{ detalle().nombre_legible }}</strong>.
-      </p>
-    </header>
-
-    <form class="simulador-form" [formGroup]="formulario" (ngSubmit)="ejecutar()">
-      <div class="controles-grid">
-        @for (nodo of nodosEvidencia(); track nodo.id) {
-          <div class="campo-sim">
-            <label [for]="'sim-' + nodo.id">
-              {{ nodo.nombre_legible }}
-              <code>{{ nodo.id }}</code>
-            </label>
-            <select [id]="'sim-' + nodo.id" [formControlName]="nodo.id">
-              <option value="">Sin evidencia observada</option>
-              @for (estado of nodo.estados; track estado) {
-                <option [value]="estado">{{ estado }}</option>
-              }
-            </select>
-          </div>
+<div class="sim-nc-wrapper">
+  <div class="sim-nc-nota" [class.sintetico]="esSintetico()" role="note">
+    <div class="sim-nc-nota-linea">
+      <i class="fa-solid fa-flask" aria-hidden="true"></i>
+      <span>
+        <strong>Simulación administrativa:</strong>
+        @if (esSintetico()) {
+          inferencia en memoria sobre una red entrenada con datos sintéticos. No constituye evaluación médica ni tiene validez clínica.
+        } @else {
+          no crea consulta, no modifica historial, no altera el archivo PKL y no tiene uso médico individual.
         }
-      </div>
-
-      <div class="acciones-sim">
-        <button type="submit" class="btn-simular" [disabled]="simulando()">
-          <i class="fa-solid fa-play" aria-hidden="true"></i>
-          {{ simulando() ? 'Calculando...' : 'Ejecutar simulación experimental' }}
-        </button>
-        <button type="button" class="btn-limpiar" [disabled]="simulando()" (click)="limpiar()">
-          Limpiar variables
-        </button>
-      </div>
-    </form>
-
-    @if (error()) {
-      <div class="sim-error" role="alert">{{ error() }}</div>
+      </span>
+    </div>
+    @if (detalle().limitaciones.length > 0) {
+      <details class="ver-limitaciones-nc">
+        <summary>Ver limitaciones</summary>
+        <ul>
+          @for (lim of detalle().limitaciones; track lim) {
+            <li>{{ lim }}</li>
+          }
+        </ul>
+      </details>
     }
-  </section>
+  </div>
 
-  @if (simulacion(); as sim) {
-    <section class="sim-nc-resultado" aria-live="polite">
-      <div class="res-top">
-        <div>
-          <span class="res-etiqueta">Probabilidad estimada ({{ sim.objetivo }})</span>
-          <h4>{{ sim.probabilidad_porcentaje | number: '1.3-3' }}%</h4>
-          <small>Probabilidad cruda: {{ sim.probabilidad_presencia | number: '1.6-6' }}</small>
-        </div>
-        <span class="badge-neutro">Resultado experimental (no clínico)</span>
-      </div>
+  <div class="sim-nc-layout">
+    <section class="sim-nc-panel">
+      <header class="sim-nc-head">
+        <h3>Variables de entrada · {{ detalle().nombre_legible }}</h3>
+        <p>Fija valores experimentales o deja variables sin observar para inferencia marginal.</p>
+      </header>
 
-      <div class="res-kpis">
-        <div class="res-kpi">
-          <span>Prevalencia referencia</span>
-          <strong>
-            {{
-              sim.prevalencia_referencia !== null && sim.prevalencia_referencia !== undefined
-                ? ((sim.prevalencia_referencia * 100) | number: '1.3-3') + '%'
-                : 'N/D'
-            }}
-          </strong>
-        </div>
-        <div class="res-kpi">
-          <span>Ratio / prevalencia</span>
-          <strong>
-            {{
-              sim.ratio_sobre_prevalencia !== null && sim.ratio_sobre_prevalencia !== undefined
-                ? (sim.ratio_sobre_prevalencia | number: '1.2-2') + 'x'
-                : 'N/D'
-            }}
-          </strong>
-        </div>
-        <div class="res-kpi">
-          <span>Duración</span>
-          <strong>{{ sim.duracion_ms | number: '1.1-1' }} ms</strong>
-        </div>
-      </div>
-
-      <div class="evidencias-resumen">
-        <div>
-          <h5>Evidencias utilizadas ({{ evidenciasUtilizadasLista().length }})</h5>
-          @if (evidenciasUtilizadasLista().length > 0) {
-            <ul>
-              @for (item of evidenciasUtilizadasLista(); track item.variable) {
-                <li><code>{{ item.variable }}</code> = <strong>{{ item.valor }}</strong></li>
-              }
-            </ul>
-          } @else {
-            <p class="texto-vacio">Distribución marginal sin evidencias fijadas.</p>
+      <form class="simulador-form" [formGroup]="formulario" (ngSubmit)="ejecutar()">
+        <div class="controles-grid">
+          @for (nodo of nodosEvidencia(); track nodo.id) {
+            <div class="campo-sim">
+              <label [for]="'sim-' + nodo.id">
+                <span class="label-nombre">
+                  <span class="cat-dot" [style.background]="colorCategoria(nodo.categoria)" aria-hidden="true"></span>
+                  {{ nodo.nombre_legible }}
+                </span>
+                <code>{{ nodo.id }}</code>
+              </label>
+              <select [id]="'sim-' + nodo.id" [formControlName]="nodo.id">
+                <option value="">Sin evidencia observada</option>
+                @for (estado of nodo.estados; track estado) {
+                  <option [value]="estado">{{ estado }}</option>
+                }
+              </select>
+            </div>
           }
         </div>
 
-        @if (evidenciasDescartadasLista().length > 0) {
+        <div class="acciones-sim">
+          <button type="submit" class="btn-simular" [disabled]="simulando()">
+            <i class="fa-solid fa-play" aria-hidden="true"></i>
+            {{ simulando() ? 'Calculando…' : 'Ejecutar simulación experimental' }}
+          </button>
+          <button type="button" class="btn-limpiar" [disabled]="simulando()" (click)="limpiar()">
+            Limpiar variables
+          </button>
+        </div>
+      </form>
+
+      @if (error()) {
+        <div class="sim-error" role="alert">{{ error() }}</div>
+      }
+    </section>
+
+    <aside class="sim-nc-resultado" aria-live="polite">
+      @if (simulacion(); as sim) {
+        <div class="res-top">
           <div>
-            <h5>Evidencias descartadas ({{ evidenciasDescartadasLista().length }})</h5>
-            <ul>
-              @for (item of evidenciasDescartadasLista(); track item.variable) {
-                <li><code>{{ item.variable }}</code>: {{ item.valor }}</li>
-              }
-            </ul>
+            <span class="res-etiqueta">Probabilidad estimada ({{ sim.objetivo }})</span>
+            <h4>{{ sim.probabilidad_porcentaje | number: '1.3-3' }}%</h4>
+            <small>Valor crudo: {{ sim.probabilidad_presencia | number: '1.6-6' }}</small>
+          </div>
+          <span class="badge-neutro">
+            {{ esSintetico() ? 'Experimental en mejora (no clínico)' : 'Resultado experimental (no clínico)' }}
+          </span>
+        </div>
+
+        <div class="barra-track" aria-hidden="true">
+          <div class="barra-fill" [style.width.%]="porcentajeBarra(sim.probabilidad_porcentaje)"></div>
+        </div>
+
+        <div class="res-kpis">
+          <div class="res-kpi">
+            <span>Prevalencia referencia</span>
+            <strong>
+              {{
+                sim.prevalencia_referencia !== null && sim.prevalencia_referencia !== undefined
+                  ? ((sim.prevalencia_referencia * 100) | number: '1.3-3') + '%'
+                  : 'N/D'
+              }}
+            </strong>
+          </div>
+          <div class="res-kpi">
+            <span>Ratio / prevalencia</span>
+            <strong>
+              {{
+                sim.ratio_sobre_prevalencia !== null && sim.ratio_sobre_prevalencia !== undefined
+                  ? (sim.ratio_sobre_prevalencia | number: '1.2-2') + 'x'
+                  : 'N/D'
+              }}
+            </strong>
+          </div>
+          <div class="res-kpi">
+            <span>Duración</span>
+            <strong>{{ sim.duracion_ms | number: '1.1-1' }} ms</strong>
+          </div>
+        </div>
+
+        <div class="evidencias-resumen">
+          <div>
+            <h5>Evidencias utilizadas ({{ evidenciasUtilizadasLista().length }})</h5>
+            @if (evidenciasUtilizadasLista().length > 0) {
+              <div class="chips-ev">
+                @for (item of evidenciasUtilizadasLista(); track item.variable) {
+                  <span class="chip-ev">{{ item.variable }} = {{ item.valor }}</span>
+                }
+              </div>
+            } @else {
+              <p class="texto-vacio">Distribución marginal sin evidencias fijadas.</p>
+            }
+          </div>
+
+          @if (evidenciasDescartadasLista().length > 0) {
+            <div>
+              <h5>Evidencias descartadas ({{ evidenciasDescartadasLista().length }})</h5>
+              <ul>
+                @for (item of evidenciasDescartadasLista(); track item.variable) {
+                  <li><code>{{ item.variable }}</code>: {{ item.valor }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        @if (sim.avisos_simulacion.length > 0) {
+          <div class="avisos-sim" role="note">
+            @for (aviso of sim.avisos_simulacion; track aviso) {
+              <span>· {{ aviso }}</span>
+            }
           </div>
         }
-      </div>
 
-      <div class="avisos-sim" role="note">
-        @for (aviso of sim.avisos_simulacion; track aviso) {
-          <span>· {{ aviso }}</span>
-        }
-      </div>
-
-      <button type="button" class="btn-grafo" (click)="verEnGrafo.emit()">
-        <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
-        Ver en el grafo
-      </button>
-    </section>
-  }
+        <button type="button" class="btn-grafo" (click)="verEnGrafo.emit()">
+          <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
+          Ver impacto en el grafo
+        </button>
+      } @else {
+        <div class="resultado-vacio">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          <h4>Simulación técnica disponible</h4>
+          <p>
+            Ejecuta una prueba en memoria para inspeccionar cómo cambia la distribución marginal del nodo objetivo según las variables seleccionadas.
+          </p>
+        </div>
+      }
+    </aside>
+  </div>
 </div>

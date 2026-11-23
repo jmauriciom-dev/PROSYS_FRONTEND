@@ -1,11 +1,12 @@
 <section class="cpd-panel" aria-label="Tabla de probabilidad condicional">
-  <header class="cpd-titulo-bloque">
-    <h3>Tabla de probabilidad condicional (CPD)</h3>
-  </header>
+  <div class="cpd-cabecera">
+    <div>
+      <h3>Tabla de probabilidad condicional (CPD)</h3>
+      <p class="cpd-sub">Selecciona una variable de la red para consultar su distribución condicional exacta.</p>
+    </div>
 
-  <div class="cpd-controles">
     <div class="selector-nodo-grupo">
-      <label for="select-nodo-cpd">1. Nodo seleccionado:</label>
+      <label for="select-nodo-cpd" class="visually-hidden">Nodo seleccionado</label>
       <select
         id="select-nodo-cpd"
         class="select-cpd"
@@ -14,11 +15,26 @@
       >
         @for (nodo of nodos(); track nodo.id) {
           <option [value]="nodo.id">
-            {{ nodo.nombre_legible }} ({{ nodo.id }}) — dim {{ nodo.dimensiones_cpd }}D
+            {{ nodo.nombre_legible }} ({{ nodo.id }}) — {{ nodo.dimensiones_cpd }}D
           </option>
         }
       </select>
     </div>
+  </div>
+
+  <div class="nodos-strip" role="group" aria-label="Acceso rápido a nodos">
+    @for (nodo of nodos(); track nodo.id) {
+      <button
+        type="button"
+        class="nodo-pill"
+        [class.activo]="nodo.id === nodoSeleccionado()"
+        [attr.aria-pressed]="nodo.id === nodoSeleccionado()"
+        (click)="elegirNodoPill(nodo.id)"
+      >
+        <span class="pill-dot" [style.background]="colorCategoria(nodo.categoria)" aria-hidden="true"></span>
+        <span>{{ nodo.nombre_legible }}</span>
+      </button>
+    }
   </div>
 
   @if (cargando()) {
@@ -39,12 +55,12 @@
         <dd>{{ tabla.filas_estados.join(' · ') }}</dd>
       </div>
       <div>
-        <dt class="meta-label">Variables condicionantes</dt>
+        <dt class="meta-label">Condicionada por</dt>
         <dd>
           {{
             tabla.variables_evidencia.length > 0
               ? tabla.variables_evidencia.join(', ')
-              : 'Ninguna (probabilidad a priori)'
+              : 'Ninguna (distribución a priori)'
           }}
         </dd>
       </div>
@@ -103,8 +119,9 @@
                 <span class="estado-fila-pill">{{ estadoFila }}</span>
               </th>
               @for (col of columnasVisibles(); track col.etiqueta) {
-                <td class="celda-prob">
-                  {{ (col.probabilidades[idx] ?? 0) | number: '1.4-6' }}
+                @let prob = col.probabilidades[idx] ?? 0;
+                <td class="celda-prob" [style.background]="fondoCeldaProb(prob)">
+                  {{ prob | number: '1.4-6' }}
                 </td>
               }
             </tr>
@@ -125,7 +142,10 @@
         </button>
       </div>
       @if (mensajeCopia()) {
-        <p class="msg-copia" role="status">{{ mensajeCopia() }}</p>
+        <p class="msg-copia" role="status">
+          <i class="fa-solid fa-check" aria-hidden="true"></i>
+          {{ mensajeCopia() }}
+        </p>
       }
     </div>
   } @else {

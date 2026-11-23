@@ -1,137 +1,281 @@
-<div class="grafo-wrapper">
-  <p class="explicacion-estructura">
-    Cada nodo representa una variable. Las flechas indican dependencias probabilísticas del modelo, no relaciones causales.
-  </p>
-
-  <div class="banda-flujo" aria-label="Flujo conceptual del modelo">
-    <span class="flujo-paso">Entradas</span>
-    <span class="flujo-flecha" aria-hidden="true">→</span>
-    <span class="flujo-paso">Red probabilística</span>
-    <span class="flujo-flecha" aria-hidden="true">→</span>
-    <span class="flujo-paso">Resultado</span>
-  </div>
-
-  <div class="grafo-toolbar">
-    <div class="toolbar-grupo" role="group" aria-label="Controles de cámara del grafo">
-      <button type="button" class="tool-btn" (click)="ajustar()">Ajustar</button>
-      <button type="button" class="tool-btn" (click)="centrar()">Centrar</button>
-      <button type="button" class="tool-btn" (click)="zoomOut()" aria-label="Alejar grafo">Zoom -</button>
-      <button type="button" class="tool-btn" (click)="zoomIn()" aria-label="Acercar grafo">Zoom +</button>
-    </div>
-
-    <div class="toolbar-layout">
-      <label for="grafo-layout-select">Layout:</label>
-      <select
-        id="grafo-layout-select"
-        class="select-layout"
-        [value]="layoutActual()"
-        (change)="onLayoutSelect($event)"
-      >
-        <option value="breadthfirst">Jerárquico</option>
-        <option value="cose">Automático</option>
-        <option value="circle">Circular</option>
-      </select>
-      <button
-        type="button"
-        class="tool-btn btn-enfoque-grafo"
-        [class.activo]="modoEnfoque()"
-        [attr.aria-pressed]="modoEnfoque()"
-        [attr.aria-label]="modoEnfoque() ? 'Salir de enfoque' : 'Expandir grafo'"
-        (click)="alternarEnfoque.emit()"
-      >
-        <i [class]="modoEnfoque() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'" aria-hidden="true"></i>
-        {{ modoEnfoque() ? 'Salir de enfoque' : 'Expandir grafo' }}
-      </button>
-    </div>
-  </div>
-
-  <div class="grafo-leyenda" aria-label="Leyenda de categorías del grafo">
-    <span class="leyenda-item" title="Código interno: [OBJ]"><span class="punto p-obj"></span> Objetivo</span>
-    <span class="leyenda-item" title="Código interno: [DEM]"><span class="punto p-dem"></span> Demográfica</span>
-    <span class="leyenda-item" title="Código interno: [SIN]"><span class="punto p-sin"></span> Síntoma</span>
-    <span class="leyenda-item" title="Código interno: [SIG]"><span class="punto p-sig"></span> Signo vital</span>
-    <span class="leyenda-item" title="Código interno: [ANT]"><span class="punto p-ant"></span> Antecedente</span>
-    <span class="leyenda-item" title="Código interno: [OTR]"><span class="punto p-otr"></span> Otra</span>
-    @if (simulacion()) {
-      <span class="leyenda-sep">|</span>
-      <span class="leyenda-item"><span class="borde-sim b-ok"></span> Evidencia usada</span>
-      <span class="leyenda-item"><span class="borde-sim b-desc"></span> Descartada</span>
-      <span class="leyenda-item"><span class="borde-sim b-sin"></span> Sin evidencia</span>
-    }
-  </div>
-
-  <div
-    #cyContainer
-    class="cy-canvas"
-    [class.red-compacta]="esRedCompacta()"
-    [class.modo-enfoque]="modoEnfoque()"
-    role="region"
-    [attr.aria-label]="'Grafo bayesiano interactivo de ' + detalle().nombre_legible"
-  ></div>
-
-  <div class="accesible-panel">
-    <div class="accesible-header">
-      <div>
-        <h4>Descripción textual de la red</h4>
-        <p class="accesible-sub">Alternativa accesible al gráfico interactivo.</p>
+<div class="grafo-studio" [class.enfoque-activo]="modoEnfoque()">
+  <div class="canvas-stage">
+    <!-- Barra superior integrada del lienzo (nunca tapa nodos ni inspector) -->
+    <div class="hud-superior">
+      <div class="hud-clave" role="group" aria-label="Categorías presentes en la red">
+        @for (cat of categoriasPresentes(); track cat.categoria) {
+          <button
+            type="button"
+            class="clave-chip"
+            [class.activo]="categoriaResaltada() === cat.categoria"
+            [attr.aria-pressed]="categoriaResaltada() === cat.categoria"
+            [title]="'Resaltar nodos de tipo ' + cat.etiqueta"
+            (click)="alternarCategoriaSpotlight(cat.categoria)"
+          >
+            <span
+              class="clave-forma"
+              [attr.data-cat]="cat.categoria"
+              [style.background]="cat.categoria === 'objetivo' ? cat.acento : cat.fondoGradiente"
+              [style.border-color]="cat.borde"
+              aria-hidden="true"
+            ></span>
+            <span>{{ cat.etiqueta }}</span>
+          </button>
+        }
+        @if (simulacion()) {
+          <span class="clave-sim-tag">
+            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+            Simulación
+          </span>
+        }
       </div>
-      <button
-        type="button"
-        class="btn-toggle-lista"
-        [attr.aria-expanded]="mostrarListaAccesible()"
-        (click)="mostrarListaAccesible.set(!mostrarListaAccesible())"
-      >
-        {{ mostrarListaAccesible() ? 'Ocultar descripción' : 'Mostrar descripción' }}
-      </button>
+
+      <div class="hud-acciones" role="toolbar" aria-label="Controles de visualización de la red">
+        <div class="hud-popover-wrap">
+          <button
+            type="button"
+            class="hud-btn"
+            [class.activo]="menuOrganizarAbierto()"
+            [attr.aria-expanded]="menuOrganizarAbierto()"
+            aria-haspopup="menu"
+            (click)="alternarMenuOrganizar()"
+          >
+            <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
+            <span>Organizar</span>
+            <span class="hud-subvalor">{{ etiquetaLayoutActivo() }}</span>
+            <i class="fa-solid fa-chevron-down hud-caret" aria-hidden="true"></i>
+          </button>
+
+          @if (menuOrganizarAbierto()) {
+            <div class="hud-popover popover-layout" role="menu" aria-label="Organización de la red">
+              @for (op of opcionesLayout; track op.valor) {
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  class="popover-item"
+                  [class.seleccionado]="layoutActual() === op.valor"
+                  [attr.aria-checked]="layoutActual() === op.valor"
+                  [attr.data-layout]="op.valor"
+                  (click)="cambiarLayout(op.valor)"
+                >
+                  <i [class]="op.icono + ' popover-icono'" aria-hidden="true"></i>
+                  <span class="popover-texto">
+                    <strong>{{ op.etiqueta }}</strong>
+                    <small>{{ op.descripcion }}</small>
+                  </span>
+                  @if (layoutActual() === op.valor) {
+                    <i class="fa-solid fa-check popover-check" aria-hidden="true"></i>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="hud-btn"
+          title="Restablecer vista y encuadre"
+          aria-label="Restablecer vista"
+          (click)="reiniciarVista()"
+        >
+          <i class="fa-solid fa-arrows-to-circle" aria-hidden="true"></i>
+          <span class="hud-label-desktop">Restablecer</span>
+        </button>
+
+        @if (!modoEnfoque()) {
+          <button
+            type="button"
+            class="hud-btn btn-enfoque-grafo"
+            aria-pressed="false"
+            aria-label="Modo enfoque"
+            (click)="alternarEnfoque.emit()"
+          >
+            <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            <span>Enfoque</span>
+          </button>
+        }
+
+        <div class="hud-popover-wrap">
+          <button
+            type="button"
+            class="hud-btn hud-btn-mas"
+            [class.activo]="menuOpcionesAbierto() || mostrarAcercaDe()"
+            [attr.aria-expanded]="menuOpcionesAbierto()"
+            aria-haspopup="menu"
+            aria-label="Más opciones de vista"
+            title="Más opciones"
+            (click)="alternarMenuOpciones()"
+          >
+            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+          </button>
+
+          @if (menuOpcionesAbierto()) {
+            <div class="hud-popover popover-opciones" role="menu" aria-label="Más opciones de la red">
+              <div class="popover-zoom-row" role="group" aria-label="Zoom de la red">
+                <button type="button" class="zoom-mini-btn" aria-label="Alejar grafo" (click)="zoomOut()">
+                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                </button>
+                <span class="zoom-porcentaje">{{ nivelZoomPorcentaje() }}%</span>
+                <button type="button" class="zoom-mini-btn" aria-label="Acercar grafo" (click)="zoomIn()">
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+              </div>
+              <button type="button" role="menuitem" class="popover-item simple" (click)="ajustar(); cerrarMenusFlotantes()">
+                <i class="fa-solid fa-maximize popover-icono" aria-hidden="true"></i>
+                <span>Ajustar al lienzo</span>
+              </button>
+              <button type="button" role="menuitem" class="popover-item simple" (click)="centrar()">
+                <i class="fa-solid fa-crosshairs popover-icono" aria-hidden="true"></i>
+                <span>Centrar red</span>
+              </button>
+              <div class="popover-sep" role="separator"></div>
+              <button type="button" role="menuitem" class="popover-item simple" (click)="alternarDescripcionTextual()">
+                <i class="fa-solid fa-list-ul popover-icono" aria-hidden="true"></i>
+                <span>{{ mostrarListaAccesible() ? 'Ocultar vista textual' : 'Alternativa textual' }}</span>
+              </button>
+              <button type="button" role="menuitem" class="popover-item simple" (click)="abrirAcercaDe()">
+                <i class="fa-solid fa-circle-question popover-icono" aria-hidden="true"></i>
+                <span>Acerca de esta vista</span>
+              </button>
+            </div>
+          }
+
+          @if (mostrarAcercaDe()) {
+            <div class="hud-popover popover-acerca" role="dialog" aria-label="Acerca de esta vista">
+              <div class="acerca-top">
+                <strong>Lectura de la red bayesiana</strong>
+                <button type="button" class="acerca-cerrar" aria-label="Cerrar ayuda" (click)="mostrarAcercaDe.set(false)">
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p>
+                Cada nodo representa una variable y cada flecha indica una dependencia probabilística del modelo entrenado, no causalidad clínica.
+              </p>
+              <ul>
+                <li><span class="guia-linea entrante"></span> <strong>Azul:</strong> dependencias entrantes al nodo.</li>
+                <li><span class="guia-linea saliente"></span> <strong>Turquesa:</strong> dependencias salientes desde el nodo.</li>
+              </ul>
+              <p class="acerca-tip">Usa la rueda del mouse o pellizca para acercar; arrastra para desplazar.</p>
+            </div>
+          }
+        </div>
+      </div>
     </div>
 
-    @if (mostrarListaAccesible()) {
-      <div class="accesible-cuerpo">
+    <!-- Área exclusiva del lienzo Cytoscape + inspector flotante contextual -->
+    <div class="canvas-body">
+      <div
+        #cyContainer
+        class="cy-canvas"
+        [class.red-compacta]="esRedCompacta()"
+        [class.red-grande]="esRedGrande()"
+        [class.modo-enfoque]="modoEnfoque()"
+        role="region"
+        [attr.aria-label]="'Grafo bayesiano interactivo de ' + detalle().nombre_legible"
+      ></div>
+      <ng-content select="[grafo-inspector]" />
+    </div>
+
+    <!-- Barra inferior integrada del lienzo -->
+    <div class="hud-inferior">
+      <div class="hud-inferior-izq">
+        @if (categoriaResaltada()) {
+          <button type="button" class="pill-filtro-activo" (click)="categoriaResaltada.set(null)">
+            <span>Filtro de categoría activo</span>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        } @else if (!nodoSeleccionado()) {
+          <span class="hud-pista">
+            <i class="fa-regular fa-hand-pointer" aria-hidden="true"></i>
+            Haz clic en un nodo para inspeccionar estados y relaciones
+          </span>
+        }
+      </div>
+
+      <div class="hud-inferior-der">
+        @if (esRedGrande() || nivelZoomPorcentaje() !== 100) {
+          <span class="zoom-indicador" aria-label="Nivel de zoom actual">{{ nivelZoomPorcentaje() }}%</span>
+        }
+        <button
+          type="button"
+          class="btn-toggle-lista"
+          [class.activo]="mostrarListaAccesible()"
+          [attr.aria-expanded]="mostrarListaAccesible()"
+          aria-controls="descripcion-textual-red"
+          (click)="mostrarListaAccesible.set(!mostrarListaAccesible())"
+        >
+          <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+          {{ mostrarListaAccesible() ? 'Ocultar vista textual' : 'Descripción textual' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (mostrarListaAccesible()) {
+    <section id="descripcion-textual-red" class="accesible-panel" aria-label="Descripción textual de la red">
+      <div class="accesible-header">
+        <div>
+          <h4>Descripción textual de la red</h4>
+          <p class="accesible-sub">
+            {{ detalle().nodos.length }} variables y {{ detalle().aristas.length }} dependencias dirigidas. Alternativa navegable por teclado.
+          </p>
+        </div>
         <div class="filtro-texto-nodo">
           <label for="buscar-nodo-texto" class="visually-hidden">Filtrar variables en descripción</label>
           <input
             id="buscar-nodo-texto"
             type="search"
             class="input-nodo-texto"
-            placeholder="Filtrar variable por nombre o código"
+            placeholder="Filtrar variable por nombre o código…"
             [value]="filtroTextoNodo()"
             (input)="onFiltroTextoInput($event)"
           />
         </div>
-
-        <h5 class="subtitulo-accesible">Variables ({{ nodosListaAccesible().length }})</h5>
-        <ul class="lista-nodos">
-          @for (nodo of nodosListaAccesible(); track nodo.id) {
-            <li>
-              <button
-                type="button"
-                class="nodo-link"
-                [class.seleccionado]="nodo.id === nodoSeleccionado()"
-                (click)="elegirDesdeLista(nodo)"
-              >
-                <strong>{{ nodo.nombre_legible }}</strong>
-                <code>{{ nodo.id }}</code>
-                <span class="cat-tag">{{ nodo.etiqueta_categoria }}</span>
-                @if (simulacion()) {
-                  <span class="sim-tag">{{ etiquetaEstadoSimulacion(nodo.id) }}</span>
-                }
-              </button>
-            </li>
-          }
-        </ul>
-
-        <h5 class="subtitulo-accesible">Relaciones ({{ detalle().aristas.length }})</h5>
-        <ul class="lista-aristas">
-          @for (arista of detalle().aristas; track arista.id) {
-            <li>
-              <span>{{ arista.origen_legible }}</span>
-              <span aria-hidden="true">→</span>
-              <span>{{ arista.destino_legible }}</span>
-              <code>({{ arista.origen }} → {{ arista.destino }})</code>
-            </li>
-          }
-        </ul>
       </div>
-    }
-  </div>
+
+      <div class="accesible-columnas">
+        <div>
+          <h5 class="subtitulo-accesible">Variables ({{ nodosListaAccesible().length }})</h5>
+          <ul class="lista-nodos">
+            @for (nodo of nodosListaAccesible(); track nodo.id) {
+              <li>
+                <button
+                  type="button"
+                  class="nodo-link"
+                  [class.seleccionado]="nodo.id === nodoSeleccionado()"
+                  (click)="elegirDesdeLista(nodo)"
+                >
+                  <span class="nodo-link-principal">
+                    <strong>{{ nodo.nombre_legible }}</strong>
+                    <code>{{ nodo.id }}</code>
+                  </span>
+                  <span class="nodo-link-tags">
+                    <span class="cat-tag">{{ nodo.etiqueta_categoria }} · {{ nodo.cardinalidad }} est.</span>
+                    @if (simulacion()) {
+                      <span class="sim-tag">{{ etiquetaEstadoSimulacion(nodo.id) }}</span>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h5 class="subtitulo-accesible">Relaciones dirigidas ({{ detalle().aristas.length }})</h5>
+          <ul class="lista-aristas">
+            @for (arista of detalle().aristas; track arista.id) {
+              <li>
+                <span>{{ arista.origen_legible }}</span>
+                <span class="arista-flecha" aria-hidden="true">→</span>
+                <span>{{ arista.destino_legible }}</span>
+                <code>{{ arista.origen }} → {{ arista.destino }}</code>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  }
 </div>

@@ -6,9 +6,10 @@
     aria-controls="navegador-modelos-contenido"
     (click)="drawerMovilAbierto.set(!drawerMovilAbierto())"
   >
-    <span>
+    <span class="mobile-selector-info">
       <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-      Seleccionar modelo: <strong>{{ modeloActivoNombre() }}</strong>
+      <span class="mobile-selector-label">Modelo:</span>
+      <strong>{{ modeloActivoNombre() }}</strong>
     </span>
     <i
       [class]="drawerMovilAbierto() ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'"
@@ -22,45 +23,49 @@
     [class.abierto-movil]="drawerMovilAbierto()"
     aria-label="Navegador de modelos probabilísticos"
   >
-    <div class="buscador-box">
-      <label for="buscar-modelo-input" class="visually-hidden">Buscar modelo</label>
-      <div class="input-busqueda-wrap">
-        <i class="fa-solid fa-magnifying-glass icono-buscar" aria-hidden="true"></i>
-        <input
-          id="buscar-modelo-input"
-          type="search"
-          class="input-buscar"
-          placeholder="Buscar modelo"
-          [value]="busqueda()"
-          (input)="onBuscarInput($event)"
-        />
-        @if (busqueda().trim().length > 0) {
-          <button
-            type="button"
-            class="btn-limpiar-busqueda"
-            aria-label="Limpiar búsqueda"
-            title="Limpiar búsqueda"
-            (click)="limpiarBusqueda()"
-          >
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        }
+    <div class="nav-top">
+      <div class="buscador-box">
+        <label for="buscar-modelo-input" class="visually-hidden">Buscar modelo</label>
+        <div class="input-busqueda-wrap">
+          <i class="fa-solid fa-magnifying-glass icono-buscar" aria-hidden="true"></i>
+          <input
+            id="buscar-modelo-input"
+            type="search"
+            class="input-buscar"
+            placeholder="Buscar modelo…"
+            [value]="busqueda()"
+            (input)="onBuscarInput($event)"
+          />
+          @if (busqueda().trim().length > 0) {
+            <button
+              type="button"
+              class="btn-limpiar-busqueda"
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+              (click)="limpiarBusqueda()"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
       </div>
-    </div>
 
-    <div class="filtros-compactos" role="group" aria-label="Filtrar modelos por tipo">
-      @for (cat of filtrosOpciones; track cat.valor) {
-        <button
-          type="button"
-          class="filtro-btn"
-          [class.activo]="filtroCategoria() === cat.valor"
-          [attr.data-filtro]="cat.valor"
-          [attr.aria-pressed]="filtroCategoria() === cat.valor"
-          (click)="cambiarFiltro.emit(cat.valor)"
-        >
-          <span>{{ cat.etiqueta }}</span>
-          <span class="filtro-count">{{ conteosPorCategoria()[cat.valor] }}</span>
-        </button>
+      @if (filtrosVisibles().length > 1) {
+        <div class="filtros-compactos" role="group" aria-label="Filtrar modelos por tipo">
+          @for (cat of filtrosVisibles(); track cat.valor) {
+            <button
+              type="button"
+              class="filtro-btn"
+              [class.activo]="filtroCategoria() === cat.valor"
+              [attr.data-filtro]="cat.valor"
+              [attr.aria-pressed]="filtroCategoria() === cat.valor"
+              (click)="cambiarFiltro.emit(cat.valor)"
+            >
+              <span>{{ cat.etiqueta }}</span>
+              <span class="filtro-count">{{ conteosPorCategoria()[cat.valor] }}</span>
+            </button>
+          }
+        </div>
       }
     </div>
 
@@ -71,7 +76,11 @@
         @for (grupo of gruposVisibles(); track grupo.tipo) {
           <details class="grupo-section" open [attr.data-grupo]="grupo.tipo">
             <summary class="grupo-titulo">
-              <span>{{ grupo.titulo }} ({{ grupo.items.length }})</span>
+              <span class="grupo-titulo-izq">
+                <span class="grupo-dot" [attr.data-tipo]="grupo.tipo" aria-hidden="true"></span>
+                <span>{{ grupo.titulo }}</span>
+                <span class="grupo-num">{{ grupo.items.length }}</span>
+              </span>
               <i class="fa-solid fa-chevron-down grupo-chevron" aria-hidden="true"></i>
             </summary>
 
@@ -86,13 +95,20 @@
                   [attr.aria-current]="modelo.clave === modeloSeleccionado() ? 'true' : null"
                   (click)="elegir(modelo.clave)"
                 >
-                  <span class="marcador-tipo" [attr.data-tipo]="modelo.tipo_categoria" aria-hidden="true"></span>
                   <span class="modelo-info">
-                    <span class="modelo-nombre">{{ modelo.nombre }}</span>
-                    <span class="modelo-sub">
-                      {{ tipoLegible(modelo.tipo_categoria) }} · {{ estadoEstructural(modelo.tiene_pkl, modelo.validado) }}
+                    <span class="modelo-nombre">{{ nombreLimpio(modelo) }}</span>
+                    <span class="modelo-meta">
+                      {{ modelo.nodos }} var. · {{ modelo.aristas }} rel.
+                      @if (requiereAvisoEstructura(modelo)) {
+                        <span class="meta-alerta">
+                          · {{ !modelo.tiene_pkl ? 'Sin PKL' : 'Revisar' }}
+                        </span>
+                      }
                     </span>
                   </span>
+                  @if (modelo.clave === modeloSeleccionado()) {
+                    <i class="fa-solid fa-chevron-right activo-flecha" aria-hidden="true"></i>
+                  }
                 </button>
               }
             </div>

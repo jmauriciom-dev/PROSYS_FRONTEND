@@ -9,8 +9,10 @@ import {
 } from '@angular/core';
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
 import {
+  CategoriaNodo,
   DetalleEstructuraModeloAdmin,
   RespuestaSimulacionAdmin,
+  VISUAL_CATEGORIA_NODO,
 } from '../../../../core/models/admin-modelos';
 
 @Component({
@@ -62,6 +64,10 @@ export class SimuladorModeloComponent {
     });
   }
 
+  colorCategoria(cat: CategoriaNodo): string {
+    return (VISUAL_CATEGORIA_NODO[cat] ?? VISUAL_CATEGORIA_NODO.otra).acento;
+  }
+
   enviarSimulacion(): void {
     const raw = this.form.getRawValue();
     const evidencias: Record<string, string> = {};
@@ -82,5 +88,9 @@ export class SimuladorModeloComponent {
 
   porcentajeAusencia(sim: RespuestaSimulacionAdmin): number {
     return Math.max(0, sim.probabilidad_ausencia * 100);
+  }
+
+  porcentajeBarra(valor: number): number {
+    return Math.max(0, Math.min(100, valor));
   }
 }

@@ -1,101 +1,145 @@
-<section class="resumen-wrapper" aria-label="Resumen general del modelo seleccionado">
+<section class="resumen-editorial" aria-label="Resumen general del modelo seleccionado">
   @let det = detalle();
 
-  <div class="indicadores-rapidos" aria-label="Indicadores principales">
-    <div class="indicador-item">
-      <span class="ind-label">Variables</span>
-      <strong class="ind-valor">{{ det.numero_nodos }}</strong>
+  <!-- Propósito y acceso directo a la red -->
+  <div class="editorial-lead">
+    <div class="lead-cuerpo">
+      <span class="editorial-eyebrow">Propósito del modelo</span>
+      <p class="lead-texto">{{ queEstima() }}</p>
+      <div class="lead-meta">
+        <span><strong>Estado:</strong> {{ estadoResumen() }}</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span><strong>Origen:</strong> {{ fuentePoblacion() }}</span>
+        @if (contextoUmbral(); as notaUmbral) {
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{{ notaUmbral }}</span>
+        }
+      </div>
     </div>
-    <div class="indicador-item">
-      <span class="ind-label">Relaciones</span>
-      <strong class="ind-valor">{{ det.numero_aristas }}</strong>
+
+    @if (det.tipo_categoria !== 'conceptual') {
+      <button
+        type="button"
+        class="btn-explorar-red"
+        (click)="abrirEstructura.emit()"
+      >
+        <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
+        Explorar red interactiva
+      </button>
+    }
+  </div>
+
+  @if (det.tipo_categoria === 'conceptual') {
+    <div class="editorial-chips-conceptual">
+      <span>{{ det.diseno_conceptual?.pacientes_reales ?? 2 }} pacientes reales</span>
+      <span>Sin archivo PKL</span>
+      <span>Sin tablas CPD</span>
+      <span>Sin simulador</span>
     </div>
-    <div class="indicador-item">
-      <span class="ind-label">ROC-AUC</span>
-      <strong class="ind-valor">
-        {{ rocAuc() !== null ? (rocAuc()! | number: '1.4-4') : 'No disponible' }}
-      </strong>
+  }
+
+  <!-- Métricas esenciales con contexto metodológico explícito -->
+  <div class="bloque-metricas">
+    <div class="bloque-encabezado">
+      <h3>Métricas esenciales</h3>
+      <span class="nota-naturaleza">{{ naturalezaMetricas() }}</span>
     </div>
-    <div class="indicador-item">
-      <span class="ind-label">PR-AUC</span>
-      <strong class="ind-valor">
-        {{ prAuc() !== null ? (prAuc()! | number: '1.5-5') : 'No disponible' }}
-      </strong>
+
+    <div class="metricas-banda" aria-label="Indicadores principales">
+      <div class="metrica-celda">
+        <span class="metrica-etiqueta">Variables</span>
+        <strong class="metrica-valor">{{ det.numero_nodos }}</strong>
+        <small class="metrica-sub">1 objetivo · {{ det.numero_nodos > 0 ? det.numero_nodos - 1 : 0 }} entradas</small>
+      </div>
+      <div class="metrica-celda">
+        <span class="metrica-etiqueta">Relaciones</span>
+        <strong class="metrica-valor">{{ det.numero_aristas }}</strong>
+        <small class="metrica-sub">Dependencias dirigidas</small>
+      </div>
+      <div class="metrica-celda">
+        <span class="metrica-etiqueta">ROC-AUC</span>
+        <strong class="metrica-valor">
+          {{ rocAuc() !== null ? (rocAuc()! | number: '1.4-4') : 'No disponible' }}
+        </strong>
+        <small class="metrica-sub">
+          {{ det.tipo_categoria === 'sintetico_experimental' ? 'Evaluación sintética' : 'Discriminación global' }}
+        </small>
+      </div>
+      <div class="metrica-celda">
+        <span class="metrica-etiqueta">PR-AUC</span>
+        <strong class="metrica-valor">
+          {{ prAuc() !== null ? (prAuc()! | number: '1.5-5') : 'No disponible' }}
+        </strong>
+        <small class="metrica-sub">
+          {{ det.tipo_categoria === 'sintetico_experimental' ? 'Evaluación sintética' : 'Precisión-sensibilidad' }}
+        </small>
+      </div>
     </div>
   </div>
 
-  @if (det.tipo_categoria === 'epidemiologico' || det.tipo_categoria === 'experimental' || det.tipo_categoria === 'bloqueado' || det.tipo_categoria === 'sintetico_experimental') {
-    <div class="etiquetas-contexto">
-      @if (det.tipo_categoria === 'epidemiologico') {
-        <span class="etiqueta-fuente">Fuente: SUSALUD TEDEF 2025</span>
-      }
-      @if (det.tipo_categoria === 'experimental') {
-        <span class="etiqueta-fuente">Uso: inspección administrativa</span>
-      }
-      @if (det.tipo_categoria === 'sintetico_experimental') {
-        <span class="etiqueta-fuente">Origen: SINTETICO</span>
-        <span class="etiqueta-fuente">Uso clínico validado: {{ (det.uso_clinico_validado ?? false) ? 'true' : 'false' }}</span>
-        <span class="etiqueta-fuente">Generador v{{ det.version_generador || '1.0.0' }} · {{ det.cantidad_registros_sinteticos ?? 20000 }} registros</span>
-      }
-      @if (det.tipo_categoria === 'bloqueado') {
-        <span class="etiqueta-fuente bloqueo">No disponible para simulación</span>
-      }
-      @if (contextoUmbral(); as notaUmbral) {
-        <span class="etiqueta-fuente">{{ notaUmbral }}</span>
-      }
+  <!-- Variables agrupadas por categoría (coherentes con el grafo) -->
+  <div class="bloque-variables">
+    <div class="bloque-encabezado">
+      <h3>Principales variables</h3>
+      <span class="nota-naturaleza">Agrupadas según su rol clínico en la red</span>
     </div>
-  }
 
-  @if (det.tipo_categoria === 'conceptual') {
-    <div class="etiquetas-contexto">
-      <span class="etiqueta-fuente">{{ det.diseno_conceptual?.pacientes_reales ?? 2 }} pacientes reales</span>
-      <span class="etiqueta-fuente">Sin archivo PKL</span>
-      <span class="etiqueta-fuente">Sin tablas CPD</span>
-      <span class="etiqueta-fuente">Sin simulador</span>
-    </div>
-  }
+    @if (gruposVariables().length > 0) {
+      <div class="variables-grupos">
+        @for (grupo of gruposVariables(); track grupo.info.categoria) {
+          <div class="var-grupo">
+            <span class="var-grupo-titulo">
+              <span
+                class="var-dot"
+                [style.background]="grupo.info.acento"
+                aria-hidden="true"
+              ></span>
+              {{ grupo.info.etiquetaPlural }}
+            </span>
+            <div class="var-pills">
+              @for (nodo of grupo.nodos; track nodo.id) {
+                <span
+                  class="var-pill"
+                  [style.background]="grupo.info.fondoGradiente"
+                  [style.border-color]="grupo.info.borde"
+                  [style.color]="grupo.info.texto"
+                >
+                  {{ nodo.nombre_legible }}
+                  <small>{{ nodo.cardinalidad }}</small>
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (variablesConceptuales().length > 0) {
+      <div class="var-pills">
+        @for (v of variablesConceptuales(); track v) {
+          <code class="var-code-pill">{{ v }}</code>
+        }
+      </div>
+    } @else {
+      <p class="texto-vacio">Variables clínicas pendientes de registro en la cohorte.</p>
+    }
+  </div>
 
-  <dl class="ficha-preguntas">
-    <div class="pregunta-fila">
-      <dt>Qué estima</dt>
-      <dd>{{ queEstima() }}</dd>
+  <!-- Limitación principal y guía de interpretación -->
+  <div class="bloque-cierre">
+    <div class="limitacion-nota" role="note">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <div>
+        <strong>Limitación principal:</strong>
+        <span>{{ limitacionPrincipal() }}</span>
+      </div>
     </div>
-    <div class="pregunta-fila">
-      <dt>Entradas principales</dt>
-      <dd>{{ entradasPrincipales() }}</dd>
-    </div>
-    <div class="pregunta-fila">
-      <dt>Población o fuente y resultado</dt>
-      <dd>{{ fuentePoblacion() }}</dd>
-    </div>
-    <div class="pregunta-fila">
-      <dt>Estado</dt>
-      <dd>{{ estadoResumen() }}</dd>
-    </div>
-    <div class="pregunta-fila">
-      <dt>Limitación principal</dt>
-      <dd>{{ limitacionPrincipal() }}</dd>
-    </div>
-  </dl>
 
-  <details class="ayuda-metricas">
-    <summary>¿Cómo interpretar estas métricas?</summary>
-    <div class="ayuda-contenido">
-      <p>
-        <strong>ROC-AUC:</strong> mide la capacidad de discriminación global entre casos con y sin el evento.
-      </p>
-      <p>
-        <strong>PR-AUC:</strong> resume el equilibrio entre precisión y sensibilidad; en enfermedades infrecuentes debe compararse siempre con la prevalencia de referencia de la cohorte.
-      </p>
-      <p>
-        <strong>Brier score:</strong> evalúa el error cuadrático medio entre las probabilidades estimadas y los eventos observados.
-      </p>
-      <p>
-        <strong>Prevalencia:</strong> proporción basal de casos positivos observados en la partición analizada.
-      </p>
-      <p>
-        <strong>Calibración:</strong> grado de coincidencia entre la probabilidad estimada por la red y la frecuencia empírica real observada.
-      </p>
-    </div>
-  </details>
+    <details class="ayuda-metricas">
+      <summary>¿Cómo interpretar estas métricas?</summary>
+      <div class="ayuda-contenido">
+        <p><strong>ROC-AUC:</strong> capacidad de discriminación global entre casos con y sin el evento en la partición evaluada.</p>
+        <p><strong>PR-AUC:</strong> equilibrio entre precisión y sensibilidad; en condiciones poco frecuentes debe leerse junto a la prevalencia base.</p>
+        <p><strong>Brier score y calibración:</strong> miden qué tan cerca están las probabilidades estimadas de las frecuencias empíricas observadas.</p>
+      </div>
+    </details>
+  </div>
 </section>

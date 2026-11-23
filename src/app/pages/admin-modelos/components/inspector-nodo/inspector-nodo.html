@@ -4,32 +4,40 @@
   aria-label="Inspector del nodo seleccionado"
 >
   @if (nodo(); as actual) {
-    <section class="bloque-inspector">
-      <div class="inspector-barra-superior">
-        <span class="bloque-titulo">1. Identidad</span>
-        <button
-          type="button"
-          class="btn-cerrar-inspector"
-          aria-label="Cerrar inspector de nodo"
-          title="Cerrar inspector"
-          (click)="cerrar.emit()"
-        >
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
+    @let cat = visualCategoria();
+
+    <header class="inspector-top">
+      <span
+        class="cat-badge"
+        [class.objetivo]="actual.es_objetivo"
+        [style.background]="actual.es_objetivo ? cat.acento : cat.fondoGradiente"
+        [style.border-color]="cat.borde"
+        [style.color]="cat.texto"
+      >
+        <i [class]="cat.icono" aria-hidden="true"></i>
+        {{ actual.es_objetivo ? 'Nodo de resultado' : cat.etiqueta }}
+      </span>
+
+      <button
+        type="button"
+        class="btn-cerrar-inspector"
+        aria-label="Cerrar inspector de nodo"
+        title="Cerrar (Esc)"
+        (click)="cerrar.emit()"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="inspector-identidad">
+      <h3>{{ actual.nombre_legible }}</h3>
+      <div class="identidad-sub">
+        <code class="codigo-tecnico">{{ actual.nombre_tecnico }}</code>
+        <span class="rol-texto">
+          {{ actual.es_objetivo ? 'Variable objetivo' : 'Variable de entrada' }}
+        </span>
       </div>
-      <header class="inspector-header">
-        <div>
-          <h3>{{ actual.nombre_legible }}</h3>
-          <code class="codigo-tecnico">{{ actual.nombre_tecnico }}</code>
-        </div>
-        <div class="identidad-meta">
-          <span class="rol-pill" [class.objetivo]="actual.es_objetivo">
-            {{ actual.es_objetivo ? 'Nodo de resultado' : 'Variable de entrada' }}
-          </span>
-          <span class="categoria-texto">{{ actual.etiqueta_categoria }}</span>
-        </div>
-      </header>
-    </section>
+    </div>
 
     @if (estadoSimulacion(); as estadoSim) {
       <div class="sim-banner" [class]="estadoSim.tipo">
@@ -37,13 +45,65 @@
       </div>
     }
 
-    <section class="bloque-inspector">
-      <span class="bloque-titulo">2. Estados</span>
+    <section class="inspector-seccion">
+      <h4 class="seccion-label">Estados posibles ({{ actual.estados.length }})</h4>
       <div class="chips-wrap">
         @for (estado of actual.estados; track estado) {
           <span class="estado-chip">{{ estado }}</span>
         }
       </div>
+    </section>
+
+    <section class="inspector-seccion">
+      <div class="rel-bloque">
+        <h4 class="seccion-label">
+          <span class="rel-punto entrante" aria-hidden="true"></span>
+          Entrantes · Padres ({{ actual.padres.length }})
+        </h4>
+        @if (actual.padres.length > 0) {
+          <div class="rel-lista">
+            @for (padreId of actual.padres; track padreId) {
+              <button
+                type="button"
+                class="rel-btn entrante"
+                (click)="seleccionarRelacionado.emit(padreId)"
+              >
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>{{ nombreLegible(padreId) }}</span>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="vacio-texto">Sin dependencias entrantes (nodo raíz)</p>
+        }
+      </div>
+
+      <div class="rel-bloque">
+        <h4 class="seccion-label">
+          <span class="rel-punto saliente" aria-hidden="true"></span>
+          Salientes · Hijos ({{ actual.hijos.length }})
+        </h4>
+        @if (actual.hijos.length > 0) {
+          <div class="rel-lista">
+            @for (hijoId of actual.hijos; track hijoId) {
+              <button
+                type="button"
+                class="rel-btn saliente"
+                (click)="seleccionarRelacionado.emit(hijoId)"
+              >
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <span>{{ nombreLegible(hijoId) }}</span>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="vacio-texto">Sin dependencias salientes (nodo hoja)</p>
+        }
+      </div>
+    </section>
+
+    <details class="inspector-tecnico">
+      <summary>Detalles técnicos del nodo</summary>
       <dl class="metricas-compactas">
         <div>
           <dt>Cardinalidad</dt>
@@ -54,52 +114,9 @@
           <dd>{{ actual.dimensiones_cpd }}</dd>
         </div>
       </dl>
-    </section>
+    </details>
 
-    <section class="bloque-inspector">
-      <span class="bloque-titulo">3. Relaciones</span>
-
-      <div class="rel-grupo">
-        <h4>Padres ({{ actual.padres.length }})</h4>
-        @if (actual.padres.length > 0) {
-          <div class="chips-wrap">
-            @for (padreId of actual.padres; track padreId) {
-              <button
-                type="button"
-                class="rel-btn"
-                (click)="seleccionarRelacionado.emit(padreId)"
-              >
-                {{ nombreLegible(padreId) }} <code>{{ padreId }}</code>
-              </button>
-            }
-          </div>
-        } @else {
-          <p class="vacio-texto">Ninguno (nodo raíz)</p>
-        }
-      </div>
-
-      <div class="rel-grupo">
-        <h4>Hijos ({{ actual.hijos.length }})</h4>
-        @if (actual.hijos.length > 0) {
-          <div class="chips-wrap">
-            @for (hijoId of actual.hijos; track hijoId) {
-              <button
-                type="button"
-                class="rel-btn"
-                (click)="seleccionarRelacionado.emit(hijoId)"
-              >
-                {{ nombreLegible(hijoId) }} <code>{{ hijoId }}</code>
-              </button>
-            }
-          </div>
-        } @else {
-          <p class="vacio-texto">Ninguno (nodo hoja)</p>
-        }
-      </div>
-    </section>
-
-    <section class="bloque-inspector acciones-inspector">
-      <span class="bloque-titulo">4. Acciones</span>
+    <footer class="inspector-pie">
       <button
         type="button"
         class="btn-ver-cpd"
@@ -108,15 +125,6 @@
         <i class="fa-solid fa-table" aria-hidden="true"></i>
         Ver tabla de probabilidad
       </button>
-    </section>
-  } @else {
-    <div class="inspector-vacio">
-      <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
-      <h3>Inspector de nodo</h3>
-      <p>
-        Selecciona cualquier nodo en el grafo o en la descripción textual para consultar su función,
-        estados aceptados, relaciones y tabla de probabilidad.
-      </p>
-    </div>
+    </footer>
   }
 </aside>
