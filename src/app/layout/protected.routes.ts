@@ -20,6 +20,13 @@ export const PROTECTED_ROUTES: Routes = [
           ),
       },
       {
+        path: 'anatomia-respiratoria',
+        loadComponent: () =>
+          import('../pages/anatomia-respiratoria/anatomia-respiratoria').then(
+            (modulo) => modulo.AnatomiaRespiratoria,
+          ),
+      },
+      {
         path: 'consulta',
         loadComponent: () =>
           import('../pages/registro-consulta/registro-consulta').then(
