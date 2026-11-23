@@ -4,12 +4,12 @@
       <span class="eyebrow"><i class="fa-solid fa-book-medical" aria-hidden="true"></i> BIBLIOTECA CLÍNICA</span>
       <h1 id="catalogo-titulo">Catálogo respiratorio <em>CIE-10</em></h1>
       <p>Explora las afecciones contempladas por ProSys, sus códigos y una explicación clara de cada una.</p>
-      <div class="hero-tags"><span>14 afecciones en alcance</span><span>{{ integrados }} modelos integrados</span><span>{{ afecciones.length - integrados }} en preparación</span></div>
+      <div class="hero-tags"><span>14 afecciones en alcance</span><span>{{ integrados }} modelos principales</span><span>{{ afecciones.length - integrados }} experimentales</span></div>
     </div>
     <div class="hero-art" aria-hidden="true"><span class="ring ring-one"></span><span class="ring ring-two"></span><i class="fa-solid fa-lungs"></i></div>
   </header>
 
-  <div class="notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><p>ProSys ofrece <strong>estimaciones de apoyo</strong>; la interpretación y el diagnóstico corresponden al profesional. Los modelos marcados «En preparación» forman parte del alcance previsto y aún no están disponibles en la inferencia actual.</p></div>
+  <div class="notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><p>ProSys ofrece <strong>estimaciones de apoyo</strong>; la interpretación y el diagnóstico corresponden al profesional. Los diez modelos marcados «Experimental en mejora» ya existen, pero fueron entrenados con datos sintéticos, se muestran separados del ranking principal y no están validados para uso clínico.</p></div>
 
   <section class="explorer" aria-labelledby="explorador-titulo">
     <div class="section-heading"><div><span class="section-kicker">EXPLORADOR</span><h2 id="explorador-titulo">Encuentra una afección</h2></div><span class="results-count">{{ filtradas().length }} resultados</span></div>
@@ -18,7 +18,7 @@
       <div class="status-filter" role="group" aria-label="Filtrar por estado del modelo">
         <button type="button" [class.active]="estado() === 'todos'" [attr.aria-pressed]="estado() === 'todos'" (click)="estado.set('todos')">Todos</button>
         <button type="button" [class.active]="estado() === 'integrado'" [attr.aria-pressed]="estado() === 'integrado'" (click)="estado.set('integrado')">Integrados</button>
-        <button type="button" [class.active]="estado() === 'preparacion'" [attr.aria-pressed]="estado() === 'preparacion'" (click)="estado.set('preparacion')">En preparación</button>
+        <button type="button" [class.active]="estado() === 'experimental'" [attr.aria-pressed]="estado() === 'experimental'" (click)="estado.set('experimental')">Experimentales</button>
       </div>
     </div>
     <div class="group-filters" role="group" aria-label="Filtrar por grupo">
@@ -30,7 +30,7 @@
         @for (afeccion of filtradas(); track afeccion.id) {
           <button type="button" class="disease-card" [class.selected]="seleccionada()?.id === afeccion.id" [attr.aria-pressed]="seleccionada()?.id === afeccion.id" (click)="idSeleccionado.set(afeccion.id)">
             <span class="code">{{ afeccion.codigo }}</span><span class="disease-copy"><strong>{{ afeccion.nombre }}</strong><small>{{ afeccion.grupo }} · {{ afeccion.zona }}</small></span>
-            <span class="model-dot" [class.pending]="afeccion.estado === 'preparacion'" [attr.aria-label]="afeccion.estado === 'integrado' ? 'Modelo integrado' : 'Modelo en preparación'"></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span class="model-dot" [class.pending]="afeccion.estado === 'experimental'" [attr.aria-label]="afeccion.estado === 'integrado' ? 'Modelo principal' : 'Modelo experimental en mejora'"></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           </button>
         } @empty {
           <div class="empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><strong>Sin coincidencias</strong><p>Prueba otro nombre, código o filtro.</p><button type="button" (click)="limpiar()">Limpiar filtros</button></div>
@@ -38,7 +38,7 @@
       </div>
       @if (seleccionada(); as afeccion) {
         <article class="detail" aria-live="polite" [attr.aria-labelledby]="'titulo-' + afeccion.id">
-          <div class="detail-head"><span class="detail-code">CIE-10 · {{ afeccion.codigo }}</span><span class="state" [class.pending]="afeccion.estado === 'preparacion'"><span></span>{{ afeccion.estado === 'integrado' ? 'Modelo integrado' : 'En preparación' }}</span></div>
+          <div class="detail-head"><span class="detail-code">CIE-10 · {{ afeccion.codigo }}</span><span class="state" [class.pending]="afeccion.estado === 'experimental'"><span></span>{{ afeccion.estado === 'integrado' ? 'Modelo principal' : 'Experimental en mejora' }}</span></div>
           <div class="detail-icon"><i class="fa-solid fa-lungs" aria-hidden="true"></i></div>
           <span class="detail-group">{{ afeccion.grupo }} / {{ afeccion.zona }}</span>
           <h3 [id]="'titulo-' + afeccion.id">{{ afeccion.nombre }}</h3>
