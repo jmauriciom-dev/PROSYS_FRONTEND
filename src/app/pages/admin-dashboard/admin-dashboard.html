@@ -1,12 +1,26 @@
 <section class="admin-dash">
 
   <div class="saludo">
-    <div class="saludo-icono"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-    <div>
-      <h2>¡Hola, Administrador!</h2>
-      <p>Aquí tienes un resumen del estado del sistema y la gestión de usuarios.</p>
-    </div>
+  <div class="saludo-icono">
+    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
   </div>
+
+  <div class="saludo-copy">
+    <h2>¡Hola, Administrador!</h2>
+    <p>Accesos, solicitudes y actividad del sistema en un solo lugar.</p>
+  </div>
+
+  <div class="saludo-marca">
+    <span>Sistema inteligente<br />para el análisis de casos respiratorios</span>
+  </div>
+
+  <img
+    class="saludo-pulmones"
+    src="prosys-dashboard/pulmones.png"
+    alt=""
+    aria-hidden="true"
+  />
+</div>
 
   @if (error()) {
     <div class="dash-error">
@@ -20,11 +34,11 @@
     <a class="ind ind-total" routerLink="/usuarios" [queryParams]="{ estado: 'todos' }">
       <div class="ind-icono"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
       <div class="ind-datos">
-        <span class="ind-titulo">Total de usuarios</span>
+        <span class="ind-titulo">Especialistas registrados</span>
         <strong>{{ conteo().total }}</strong>
       </div>
       <i class="fa-solid fa-arrow-right ind-flecha" aria-hidden="true"></i>
-      <span class="ind-desc">Cuentas registradas en el sistema.</span>
+      <span class="ind-desc">Cuentas de especialista en el sistema.</span>
     </a>
 
     <a class="ind ind-pendiente" routerLink="/usuarios" [queryParams]="{ estado: 'pendiente' }">
@@ -34,7 +48,7 @@
         <strong>{{ conteo().pendiente }}</strong>
       </div>
       <i class="fa-solid fa-arrow-right ind-flecha" aria-hidden="true"></i>
-      <span class="ind-desc">Solicitudes que esperan revisión.</span>
+      <span class="ind-desc">{{ conteo().pendiente ? 'Requieren tu revisión' : 'No hay solicitudes pendientes' }}.</span>
     </a>
 
     <a class="ind ind-aprobado" routerLink="/usuarios" [queryParams]="{ estado: 'aprobado' }">
@@ -129,9 +143,12 @@
               @for (u of recientes(); track u.id_usuario) {
                 <tr>
                   <td>
-                    <div class="persona-datos">
-                      <span class="persona-nombre">{{ nombreCompleto(u) }}</span>
-                      <span class="persona-correo">{{ u.email }}</span>
+                    <div class="persona-fila">
+                      <span class="avatar-persona" aria-hidden="true">{{ iniciales(u) }}</span>
+                      <span class="persona-datos">
+                        <span class="persona-nombre">{{ nombreCompleto(u) }}</span>
+                        <span class="persona-correo">{{ u.email }}</span>
+                      </span>
                     </div>
                   </td>
                   <td>{{ fechaHora(u.fecha_registro) }}</td>
@@ -184,13 +201,13 @@
               @for (a of actividad(); track a.id_auditoria) {
                 <tr>
                   <td>{{ fechaHora(a.fecha) }}</td>
-                  <td>{{ a.admin_email || '—' }}</td>
+                  <td><span class="admin-actor"><span class="avatar-admin" aria-hidden="true">A</span>{{ a.admin_email || '—' }}</span></td>
                   <td>
                     <span [class]="'chip chip-' + a.accion">
-                      {{ a.accion === 'aprobado' ? 'Aprobación' : 'Rechazo' }}
+                      {{ accionEtiqueta(a.accion) }}
                     </span>
                   </td>
-                  <td>{{ a.afectado_nombre || a.afectado_email }}</td>
+                  <td><div class="activity-person"><span class="avatar-activity" aria-hidden="true">{{ inicialesNombre(a.afectado_nombre || a.afectado_email || '?') }}</span><div class="activity-target"><strong>{{ a.afectado_nombre || a.afectado_email }}</strong>@if (a.detalle) { <span>{{ a.detalle }}</span> }</div></div></td>
                 </tr>
               }
             </tbody>

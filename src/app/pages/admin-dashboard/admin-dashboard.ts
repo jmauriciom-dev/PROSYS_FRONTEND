@@ -88,6 +88,16 @@ export class AdminDashboard {
     return `${u.nombres ?? ''} ${u.apellidos ?? ''}`.trim() || 'Sin nombre';
   }
 
+  iniciales(u: UsuarioAdmin): string {
+    const nombre = this.nombreCompleto(u);
+    if (nombre === 'Sin nombre') return (u.email || '?').slice(0, 1).toUpperCase();
+    return nombre.split(/\s+/).slice(0, 2).map((parte) => parte[0].toUpperCase()).join('');
+  }
+
+  inicialesNombre(nombre: string): string {
+    return nombre.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((parte) => parte[0].toUpperCase()).join('') || '?';
+  }
+
   fechaHora(iso: string | null): string {
     if (!iso) return '—';
     return new Date(iso).toLocaleString('es-PE', {
@@ -97,5 +107,15 @@ export class AdminDashboard {
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  accionEtiqueta(accion: string): string {
+    const etiquetas: Record<string, string> = {
+      aprobado: 'Aprobación',
+      rechazado: 'Rechazo',
+      cambio_rol: 'Cambio de rol',
+      password_reset: 'Restablecimiento',
+    };
+    return etiquetas[accion] ?? accion.replaceAll('_', ' ');
   }
 }

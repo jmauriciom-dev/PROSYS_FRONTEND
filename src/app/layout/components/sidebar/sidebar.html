@@ -1,6 +1,7 @@
 <aside
   id="prosys-sidebar"
   class="sidebar"
+  [class.admin-sidebar-admin]="esAdmin()"
   [class.collapsed]="isCollapsed()"
   [class.tooltip-suspendido]="tooltipSuspendido()"
   [class.sidebar-drawer-open]="mobileOpen()"
@@ -17,7 +18,7 @@
         width="34"
         height="34"
       />
-      <span class="sidebar-brand-text" [class.visually-hidden]="isCollapsed()" styles="size: 15px;">
+      <span class="sidebar-brand-text" [class.visually-hidden]="isCollapsed()">
         ProSys
       </span>
     </div>
@@ -52,7 +53,11 @@
 
   <nav id="prosys-sidebar-nav" class="menu" aria-label="Navegación principal">
     @for (seccion of seccionesMenu(); track seccion.id) {
-      <div class="sidebar-section" role="group" [attr.aria-labelledby]="'sec-' + seccion.id">
+      <div
+        class="sidebar-section"
+        role="group"
+        [attr.aria-labelledby]="'sec-' + seccion.id"
+      >
         <h3
           [id]="'sec-' + seccion.id"
           class="sidebar-section-title title-menu"
@@ -77,12 +82,19 @@
             <span class="sidebar-link-icon" aria-hidden="true">
               <i [class]="item.icono"></i>
             </span>
-            <span class="sidebar-link-label" [class.visually-hidden]="isCollapsed()">
+            <span
+              class="sidebar-link-label"
+              [class.visually-hidden]="isCollapsed()"
+            >
               {{ item.etiqueta }}
             </span>
 
             @if (mostrarTooltips()) {
-              <span class="sidebar-tooltip" [id]="'tooltip-' + item.id" role="tooltip">
+              <span
+                class="sidebar-tooltip"
+                [id]="'tooltip-' + item.id"
+                role="tooltip"
+              >
                 {{ item.etiqueta }}
               </span>
             }

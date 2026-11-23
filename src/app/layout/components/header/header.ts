@@ -58,6 +58,14 @@ export class Header {
   cerrarConEscape() {
     this.menuAbierto.set(false);
   }
+
+  inicialesCuenta(): string {
+    const cuenta = this.cuenta();
+    const nombre = `${cuenta?.nombres ?? ''} ${cuenta?.apellidos ?? ''}`.trim();
+    return nombre
+      ? nombre.split(/\s+/).slice(0, 2).map((parte) => parte[0].toUpperCase()).join('')
+      : cuenta?.email?.slice(0, 1).toUpperCase() || 'A';
+  }
     abrirCambioPassword() {
     this.menuAbierto.set(false);
     this.passActual.set('');

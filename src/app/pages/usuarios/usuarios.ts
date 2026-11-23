@@ -1,13 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { AuthService } from '../../core/auth.service';
 import { AdminService, EstadoUsuario, UsuarioAdmin } from '../../core/admin.service';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  HostListener,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
 
 type Filtro = EstadoUsuario | 'todos';
 
@@ -17,31 +11,39 @@ type Filtro = EstadoUsuario | 'todos';
   imports: [],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Usuarios {
-  private admin = inject(AdminService);
+  private readonly admin = inject(AdminService);
+  private readonly auth = inject(AuthService);
 
-  usuarios = signal<UsuarioAdmin[]>([]);
-  filtro = signal<Filtro>('pendiente');
-  busqueda = signal('');
-  cargando = signal(true);
-  error = signal('');
-  procesando = signal<number | null>(null);
-  mostrarCrearEstudiante = signal(false);
-  correoEstudiante = signal('');
-  claveEstudiante = signal('');
-  creandoEstudiante = signal(false);
-  errorCrearEstudiante = signal('');
-  // Confirmación pendiente (null = ventana cerrada)
-  pendiente = signal<{ usuario: UsuarioAdmin; estado: 'aprobado' | 'rechazado' } | null>(null);
-  // Ventanita "Restablecer contraseña"
-  restableciendo = signal<UsuarioAdmin | null>(null);
-  passTemporal = signal('');
-  verTemporal = signal(false);
-  restError = signal('');
-  restExito = signal('');
-  restEnviando = signal(false);
+  readonly usuarios = signal<UsuarioAdmin[]>([]);
+  readonly filtro = signal<Filtro>('pendiente');
+  readonly busqueda = signal('');
+  readonly cargando = signal(true);
+  readonly error = signal('');
+  readonly procesando = signal<number | null>(null);
+  readonly pendiente = signal<{ usuario: UsuarioAdmin; estado: 'aprobado' | 'rechazado' } | null>(
+    null,
+  );
+  readonly detalleUsuario = signal<UsuarioAdmin | null>(null);
+  readonly gestionRoles = signal<UsuarioAdmin | null>(null);
+  readonly usuarioActualId = signal<number | null>(null);
+  readonly rolesProcesando = signal(false);
+
+  // Crear cuenta de estudiante (main)
+  readonly mostrarCrearEstudiante = signal(false);
+  readonly correoEstudiante = signal('');
+  readonly claveEstudiante = signal('');
+  readonly creandoEstudiante = signal(false);
+  readonly errorCrearEstudiante = signal('');
+
+  // Restablecer contraseña (main)
+  readonly restableciendo = signal<UsuarioAdmin | null>(null);
+  readonly passTemporal = signal('');
+  readonly verTemporal = signal(false);
+  readonly restError = signal('');
+  readonly restExito = signal('');
+  readonly restEnviando = signal(false);
 
   readonly filtros: { valor: Filtro; texto: string }[] = [
     { valor: 'pendiente', texto: 'Pendientes' },
@@ -50,7 +52,7 @@ export class Usuarios {
     { valor: 'todos', texto: 'Todos' },
   ];
 
-  conteo = computed(() => {
+  readonly conteo = computed(() => {
     const lista = this.usuarios();
     return {
       pendiente: lista.filter((u) => u.estado === 'pendiente').length,
@@ -60,29 +62,39 @@ export class Usuarios {
     };
   });
 
-  visibles = computed(() => {
+  readonly visibles = computed(() => {
     const f = this.filtro();
     const q = this.busqueda().trim().toLowerCase();
     return this.usuarios().filter((u) => {
       if (f !== 'todos' && u.estado !== f) return false;
       if (!q) return true;
-      const texto = [this.nombreCompleto(u), u.email, u.num_dni, u.celular, u.colegiatura]
+      return [
+        this.nombreCompleto(u),
+        u.email,
+        u.num_dni,
+        u.celular,
+        u.colegiatura,
+        this.rolesTexto(u),
+      ]
         .join(' ')
-        .toLowerCase();
-      return texto.includes(q);
+        .toLowerCase()
+        .includes(q);
     });
   });
 
   constructor() {
+    this.auth
+      .miCuenta()
+      .subscribe({ next: (cuenta) => this.usuarioActualId.set(cuenta.id_usuario) });
     this.cargar();
   }
 
-  cargar() {
+  cargar(): void {
     this.cargando.set(true);
     this.error.set('');
     this.admin.listarUsuarios().subscribe({
       next: (lista) => {
-        this.usuarios.set(lista.filter((u) => u.rol !== 'admin'));
+        this.usuarios.set(lista);
         this.cargando.set(false);
       },
       error: (err: HttpErrorResponse) => {
@@ -92,7 +104,7 @@ export class Usuarios {
     });
   }
 
-  crearEstudiante() {
+  crearEstudiante(): void {
     const email = this.correoEstudiante().trim().toLowerCase();
     const clave = this.claveEstudiante();
     this.errorCrearEstudiante.set('');
@@ -117,26 +129,66 @@ export class Usuarios {
     });
   }
 
-  aceptar(u: UsuarioAdmin) {
-    this.pendiente.set({ usuario: u, estado: 'aprobado' });
+  aceptar(usuario: UsuarioAdmin): void {
+    this.pendiente.set({ usuario, estado: 'aprobado' });
+  }
+  rechazar(usuario: UsuarioAdmin): void {
+    this.pendiente.set({ usuario, estado: 'rechazado' });
   }
 
-  rechazar(u: UsuarioAdmin) {
-    this.pendiente.set({ usuario: u, estado: 'rechazado' });
+  confirmar(): void {
+    const accion = this.pendiente();
+    if (accion) this.cambiarEstado(accion.usuario, accion.estado);
   }
 
-  confirmar() {
-    const p = this.pendiente();
-    if (!p) return;
-    this.cambiar(p.usuario, p.estado);
+  cancelar(): void {
+    if (this.procesando() === null) this.pendiente.set(null);
   }
 
-  cancelar() {
-    if (this.procesando() === null) {
-      this.pendiente.set(null);
-    }
+  abrirRoles(usuario: UsuarioAdmin): void {
+    this.gestionRoles.set(usuario);
+    this.error.set('');
   }
-  abrirRestablecer(u: UsuarioAdmin) {
+  cerrarRoles(): void {
+    if (!this.rolesProcesando()) this.gestionRoles.set(null);
+  }
+  abrirDetalle(usuario: UsuarioAdmin): void {
+    this.detalleUsuario.set(usuario);
+  }
+  cerrarDetalle(): void {
+    this.detalleUsuario.set(null);
+  }
+
+  tieneRol(usuario: UsuarioAdmin, rol: 'admin' | 'especialista'): boolean {
+    return usuario.roles?.includes(rol) ?? usuario.rol === rol;
+  }
+
+  cambiarRol(rol: 'admin' | 'especialista', accion: 'agregar' | 'quitar'): void {
+    const usuario = this.gestionRoles();
+    if (!usuario) return;
+    this.rolesProcesando.set(true);
+    this.error.set('');
+    this.admin.cambiarRol(usuario.id_usuario, rol, accion).subscribe({
+      next: (actualizado) => {
+        this.usuarios.update((lista) =>
+          lista.map((u) => (u.id_usuario === actualizado.id_usuario ? actualizado : u)),
+        );
+        this.gestionRoles.set(actualizado);
+        this.rolesProcesando.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.rolesProcesando.set(false);
+        this.error.set(
+          this.mensaje(
+            err,
+            'No se pudo actualizar el rol. Confirma que el backend actualizado ya esté desplegado.',
+          ),
+        );
+      },
+    });
+  }
+
+  abrirRestablecer(u: UsuarioAdmin): void {
     this.passTemporal.set('');
     this.verTemporal.set(false);
     this.restError.set('');
@@ -144,13 +196,11 @@ export class Usuarios {
     this.restableciendo.set(u);
   }
 
-  cerrarRestablecer() {
-    if (!this.restEnviando()) {
-      this.restableciendo.set(null);
-    }
+  cerrarRestablecer(): void {
+    if (!this.restEnviando()) this.restableciendo.set(null);
   }
 
-  guardarRestablecer() {
+  guardarRestablecer(): void {
     const u = this.restableciendo();
     if (!u) return;
 
@@ -176,30 +226,65 @@ export class Usuarios {
       },
     });
   }
+
   fechaRegistro(iso: string | null): string {
     if (!iso) return '—';
     return new Date(iso).toLocaleString('es-PE', {
       day: '2-digit',
-      month: '2-digit',
+      month: 'short',
       year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
     });
   }
 
+  nombreCompleto(usuario: UsuarioAdmin): string {
+    const n = `${usuario.nombres ?? ''} ${usuario.apellidos ?? ''}`.trim();
+    return (
+      n ||
+      (usuario.rol === 'estudiante'
+        ? 'Estudiante'
+        : usuario.rol === 'admin'
+          ? 'Administrador'
+          : 'Sin nombre')
+    );
+  }
+
+  iniciales(usuario: UsuarioAdmin): string {
+    const nombre = `${usuario.nombres ?? ''} ${usuario.apellidos ?? ''}`.trim();
+    return nombre
+      ? nombre
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((parte) => parte[0].toUpperCase())
+          .join('')
+      : (usuario.email ?? '?')[0].toUpperCase();
+  }
+
+  rolesTexto(usuario: UsuarioAdmin): string {
+    const roles = usuario.roles?.length ? usuario.roles : usuario.rol ? [usuario.rol] : [];
+    return (
+      roles
+        .map((rol) =>
+          rol === 'admin' ? 'Administrador' : rol === 'estudiante' ? 'Estudiante' : 'Especialista',
+        )
+        .join(', ') || 'Sin rol'
+    );
+  }
+
   @HostListener('document:keydown.escape')
-  cerrarConEscape() {
+  cerrarConEscape(): void {
     this.cancelar();
+    this.cerrarDetalle();
+    this.cerrarRoles();
     this.cerrarRestablecer();
   }
 
-  private cambiar(u: UsuarioAdmin, estado: 'aprobado' | 'rechazado') {
-    this.procesando.set(u.id_usuario);
+  private cambiarEstado(usuario: UsuarioAdmin, estado: 'aprobado' | 'rechazado'): void {
+    this.procesando.set(usuario.id_usuario);
     this.error.set('');
-    this.admin.cambiarEstado(u.id_usuario, estado).subscribe({
+    this.admin.cambiarEstado(usuario.id_usuario, estado).subscribe({
       next: (actualizado) => {
-        this.usuarios.update((l) =>
-          l.map((x) => (x.id_usuario === actualizado.id_usuario ? actualizado : x)),
+        this.usuarios.update((lista) =>
+          lista.map((u) => (u.id_usuario === actualizado.id_usuario ? actualizado : u)),
         );
         this.procesando.set(null);
         this.pendiente.set(null);
@@ -210,21 +295,6 @@ export class Usuarios {
         this.error.set(this.mensaje(err, 'No se pudo cambiar el estado'));
       },
     });
-  }
-
-  nombreCompleto(u: UsuarioAdmin): string {
-    const n = `${u.nombres ?? ''} ${u.apellidos ?? ''}`.trim();
-    return n || (u.rol === 'estudiante' ? 'Estudiante' : u.rol === 'admin' ? 'Administrador' : 'Sin nombre');
-  }
-
-  iniciales(u: UsuarioAdmin): string {
-    const n = `${u.nombres ?? ''} ${u.apellidos ?? ''}`.trim();
-    if (!n) return (u.email ?? '?').charAt(0).toUpperCase();
-    return n
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p.charAt(0).toUpperCase())
-      .join('');
   }
 
   private mensaje(err: HttpErrorResponse, defecto: string): string {
