@@ -257,4 +257,14 @@ export class Historial {
       { nombre: 'Asma', valor: resp.asma ?? 'DESCONOCIDO' },
     ];
   }
+
+  resultadosExperimentalesSeparados(detalle: DetalleConsultaHistorial) {
+    return (detalle.resultados_experimentales || []).filter(
+      (item) => Boolean(item && item.modelo_id),
+    );
+  }
+
+  porcentajeCompletitudExp(completitud: number): number {
+    return Math.round((completitud ?? 0) * 100);
+  }
 }

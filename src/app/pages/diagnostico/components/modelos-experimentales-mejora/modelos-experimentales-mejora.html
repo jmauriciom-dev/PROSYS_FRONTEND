@@ -1,0 +1,148 @@
+<section
+  class="seccion seccion-experimentales"
+  aria-labelledby="titulo-modelos-mejora"
+>
+  <div class="exp-cabecera">
+    <div>
+      <span class="titulo-secundario">Evaluación complementaria independiente</span>
+      <h2 id="titulo-modelos-mejora">Modelos experimentales en mejora</h2>
+    </div>
+
+    <div class="exp-filtros" role="group" aria-label="Filtrar modelos en mejora por completitud">
+      <button
+        type="button"
+        class="filtro-btn"
+        [class.activo]="filtro() === 'todos'"
+        (click)="cambiarFiltro.emit('todos')"
+      >
+        Todos ({{ conteos().todos }})
+      </button>
+      <button
+        type="button"
+        class="filtro-btn"
+        [class.activo]="filtro() === 'interpretables'"
+        (click)="cambiarFiltro.emit('interpretables')"
+      >
+        Interpretables ({{ conteos().interpretables }})
+      </button>
+      <button
+        type="button"
+        class="filtro-btn"
+        [class.activo]="filtro() === 'incompletos'"
+        (click)="cambiarFiltro.emit('incompletos')"
+      >
+        Incompletos ({{ conteos().incompletos }})
+      </button>
+      <button
+        type="button"
+        class="filtro-btn"
+        [class.activo]="filtro() === 'informacion_insuficiente'"
+        (click)="cambiarFiltro.emit('informacion_insuficiente')"
+      >
+        Información insuficiente ({{ conteos().informacion_insuficiente }})
+      </button>
+    </div>
+  </div>
+
+  <p class="exp-advertencia-unica" role="note">
+    {{ advertencia() }}
+  </p>
+
+  @if (modelos().length === 0) {
+    <p class="exp-vacio">
+      No hay modelos en mejora que coincidan con el filtro seleccionado.
+    </p>
+  } @else {
+    <div class="exp-grid">
+      @for (modelo of modelos(); track modelo.modelo_id) {
+        @let insuficiente = esInsuficiente(modelo);
+        @let pctComp = porcentajeCompletitud(modelo);
+        <article
+          class="exp-card"
+          [class.interpretable]="!insuficiente && modelo.completitud_evidencias >= 0.8"
+          [class.incompleto]="!insuficiente && modelo.completitud_evidencias < 0.8"
+          [class.insuficiente]="insuficiente"
+        >
+          <div class="exp-card-head">
+            <h3>{{ modelo.nombre }}</h3>
+            <span class="badge-mejora">Experimental en mejora</span>
+          </div>
+
+          <div class="exp-metricas-linea">
+            @if (insuficiente) {
+              <p class="exp-msg-insuficiente">
+                Información insuficiente para interpretar este modelo.
+              </p>
+            } @else {
+              <div class="exp-prob-bloque">
+                <strong class="exp-prob">{{ modelo.probabilidad_porcentaje }} %</strong>
+                <span class="exp-nivel-tag">
+                  {{
+                    modelo.completitud_evidencias >= 0.8
+                      ? 'Resultado interpretable'
+                      : 'Evidencia incompleta'
+                  }}
+                </span>
+              </div>
+            }
+
+            <div class="exp-completitud">
+              <span>Completitud: <strong>{{ pctComp }} %</strong></span>
+              <div class="exp-barra" aria-hidden="true">
+                <div class="exp-barra-fill" [style.width.%]="pctComp"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="exp-explicacion">{{ modelo.explicacion_breve }}</p>
+
+          <div class="exp-conteos">
+            <span>Usadas: <strong>{{ evidenciasUtilizadas(modelo).length }}</strong></span>
+            <span>Faltantes: <strong>{{ modelo.evidencias_faltantes.length }}</strong></span>
+          </div>
+
+          <div class="exp-card-pie">
+            <button
+              type="button"
+              class="btn-ver-detalles"
+              [attr.aria-expanded]="detalleAbierto(modelo.modelo_id)"
+              (click)="alternarDetalle.emit(modelo.modelo_id)"
+            >
+              {{ detalleAbierto(modelo.modelo_id) ? 'Ocultar detalles' : 'Ver detalles' }}
+            </button>
+          </div>
+
+          @if (detalleAbierto(modelo.modelo_id)) {
+            <div class="exp-detalles">
+              <div>
+                <h4>Evidencias utilizadas ({{ evidenciasUtilizadas(modelo).length }})</h4>
+                @if (evidenciasUtilizadas(modelo).length > 0) {
+                  <ul class="exp-lista">
+                    @for (ev of evidenciasUtilizadas(modelo); track ev.variable) {
+                      <li><span>{{ ev.variable }}:</span> <strong>{{ ev.valor }}</strong></li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="exp-subvacio">Ninguna evidencia válida registrada.</p>
+                }
+              </div>
+
+              <div>
+                <h4>Información faltante ({{ modelo.evidencias_faltantes.length }})</h4>
+                @if (evidenciasFaltantes(modelo).length > 0) {
+                  <ul class="exp-lista">
+                    @for (falta of evidenciasFaltantes(modelo); track falta) {
+                      <li>{{ falta }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="exp-subvacio">Sin variables faltantes.</p>
+                }
+              </div>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

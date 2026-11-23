@@ -50,6 +50,12 @@
         <div><dt>Estimador / estrategia</dt><dd>{{ textoONoDisponible(mod.estimador) }} / {{ textoONoDisponible(mod.prior) }}</dd></div>
         <div><dt>Semilla / proporción prueba</dt><dd>{{ textoONoDisponible(mod.semilla_utilizada) }} / {{ mod.proporcion_prueba !== null ? (mod.proporcion_prueba * 100 | number: '1.0-1') + '%' : textoNoDisponible }}</dd></div>
         <div><dt>Fecha de entrenamiento</dt><dd>{{ textoONoDisponible(mod.fecha_entrenamiento) }}</dd></div>
+        @if (metadatosSinteticosAdmin(); as metaSint) {
+          <div><dt>Origen de datos</dt><dd><code>{{ metaSint.origen_datos }}</code></dd></div>
+          <div><dt>Uso clínico validado / validación clínica</dt><dd><code>{{ metaSint.uso_clinico_validado }}</code> / <code>{{ metaSint.validacion_clinica }}</code></dd></div>
+          <div><dt>Versión del generador</dt><dd><code>{{ metaSint.version_generador }}</code></dd></div>
+          <div><dt>Registros sintéticos</dt><dd>{{ metaSint.cantidad_registros_sinteticos | number }}</dd></div>
+        }
       </dl>
     </article>
 
@@ -83,6 +89,13 @@
         </dl>
       } @else {
         <dl class="ficha-dl">
+          @if (metadatosSinteticosAdmin(); as metaSint) {
+            <div class="fila-completa">
+              <dt>Advertencia de cohorte sintética</dt>
+              <dd><strong>{{ metaSint.banner_sintetico }}</strong></dd>
+            </div>
+            <div><dt>PR-AUC sintético</dt><dd>{{ formatearNumero(metaSint.pr_auc, 4) }}</dd></div>
+          }
           <div><dt>ROC-AUC</dt><dd>{{ formatearNumero(mod.metricas.roc_auc, 4) }}</dd></div>
           <div><dt>Brier Score</dt><dd>{{ formatearNumero(mod.metricas.brier_score, 4) }}</dd></div>
           <div><dt>Log Loss</dt><dd>{{ formatearNumero(mod.metricas.log_loss, 4) }}</dd></div>

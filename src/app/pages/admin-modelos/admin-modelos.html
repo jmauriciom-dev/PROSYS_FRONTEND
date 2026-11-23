@@ -146,7 +146,22 @@
               </div>
             </header>
 
-            @if (avisoModeloActual(); as aviso) {
+            @if (detCat.tipo_categoria === 'sintetico_experimental') {
+              <div class="banner-sintetico-admin" role="alert">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <div>
+                  <strong>{{ detCat.banner_sintetico || 'Entrenado con datos sintéticos. Las métricas no representan rendimiento clínico real.' }}</strong>
+                  <div class="banner-sintetico-meta">
+                    <span>estado = <code>{{ detCat.estado }}</code></span>
+                    <span>origen_datos = <code>{{ detCat.origen_datos || 'SINTETICO' }}</code></span>
+                    <span>uso_clinico_validado = <code>{{ detCat.uso_clinico_validado ?? false }}</code></span>
+                    <span>validacion_clinica = <code>{{ detCat.validacion_clinica ?? false }}</code></span>
+                    <span>version_generador = <code>{{ detCat.version_generador || '1.0.0' }}</code></span>
+                    <span>registros_sinteticos = <code>{{ detCat.cantidad_registros_sinteticos ?? 20000 }}</code></span>
+                  </div>
+                </div>
+              </div>
+            } @else if (avisoModeloActual(); as aviso) {
               <div class="aviso-contextual" [class]="aviso.tono" role="note">
                 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                 <span>{{ aviso.texto }}</span>

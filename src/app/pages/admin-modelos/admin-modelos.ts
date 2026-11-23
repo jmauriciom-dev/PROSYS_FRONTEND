@@ -45,12 +45,95 @@ function leerNumero(obj: Record<string, unknown> | null | undefined, clave: stri
   return typeof val === 'number' && Number.isFinite(val) ? val : null;
 }
 
+function leerObjeto(
+  obj: Record<string, unknown> | null | undefined,
+  clave: string,
+): Record<string, unknown> | null {
+  if (!obj) return null;
+  const val = obj[clave];
+  return typeof val === 'object' && val !== null ? (val as Record<string, unknown>) : null;
+}
+
 function adaptarDetalleCatalogo(det: DetalleCatalogoModeloAdmin): DetalleEstructuraModeloAdmin | null {
   if (det.tipo_categoria === 'conceptual') {
     return null;
   }
   if (det.tipo_categoria === 'clinico' && det.detalle_clinico) {
     return det.detalle_clinico;
+  }
+
+  if (det.tipo_categoria === 'sintetico_experimental') {
+    const ms = det.metricas_sinteticas_detalle ?? {};
+    const test = leerObjeto(ms, 'test') ?? {};
+    const matrizRaw = leerObjeto(test, 'matriz_confusion');
+    let matriz: Record<string, number> | null = null;
+    if (matrizRaw) {
+      matriz = {};
+      for (const [k, v] of Object.entries(matrizRaw)) {
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          matriz[k] = v;
+        }
+      }
+    }
+    const umbralExp = leerNumero(ms, 'umbral_experimental') ?? 0.5;
+    const metricasSint: MetricasModeloAdmin = {
+      roc_auc: leerNumero(test, 'roc_auc'),
+      brier_score: leerNumero(test, 'brier_score'),
+      log_loss: leerNumero(test, 'log_loss'),
+      accuracy: leerNumero(test, 'accuracy'),
+      sensibilidad_recall: leerNumero(test, 'sensibilidad'),
+      especificidad: leerNumero(test, 'especificidad'),
+      precision: leerNumero(test, 'precision'),
+      f1_score: leerNumero(test, 'f1'),
+      indice_youden: null,
+      umbral_evaluacion: umbralExp,
+      umbral_experimental: umbralExp,
+      criterio_seleccion_umbral: 'Evaluación sobre cohorte sintética de prueba (no clínica)',
+      casos_entrenamiento: det.cantidad_registros_sinteticos ?? 20000,
+      casos_prueba: leerNumero(test, 'n_registros'),
+      pacientes_entrenamiento: det.cantidad_registros_sinteticos ?? 20000,
+      pacientes_prueba: leerNumero(test, 'n_registros'),
+      positivos_entrenamiento: null,
+      positivos_prueba: leerNumero(test, 'positivos'),
+      matriz_confusion: matriz,
+    };
+
+    return {
+      clave: det.clave,
+      nombre_legible: det.nombre_legible,
+      nombre_modelo: det.nombre_modelo,
+      enfermedad: det.clave,
+      version: det.version,
+      estado: det.estado,
+      tipo_modelo: det.tipo_modelo,
+      estructura: det.estructura,
+      estimador: det.estimador ?? 'BayesianEstimator',
+      prior: det.estrategia_desbalance ?? 'Cohorte sintética controlada',
+      equivalent_sample_size: null,
+      semilla_utilizada: det.semilla_utilizada ?? null,
+      proporcion_prueba: null,
+      fecha_entrenamiento: det.fecha_entrenamiento ?? null,
+      objetivo: det.objetivo,
+      objetivo_legible: det.objetivo_legible,
+      numero_nodos: det.numero_nodos,
+      numero_aristas: det.numero_aristas,
+      numero_cpds: det.numero_cpds,
+      validado: det.validado,
+      archivo_pkl: det.archivo_pkl ?? {
+        nombre_archivo: '',
+        ruta_relativa: '',
+        sha256: '',
+        tamano_bytes: 0,
+        fecha_modificacion_iso: '',
+      },
+      metricas: metricasSint,
+      nodos: det.nodos,
+      aristas: det.aristas,
+      variables_evidencia: det.variables_evidencia,
+      advertencias: det.advertencias,
+      limitaciones: det.limitaciones,
+      nota_probabilistica: det.nota_probabilistica,
+    };
   }
 
   const m = det.metricas_epidemiologicas ?? {};
@@ -172,6 +255,7 @@ export class AdminModelos implements OnInit {
       clinico: lista.filter((m) => m.tipo_categoria === 'clinico').length,
       epidemiologico: lista.filter((m) => m.tipo_categoria === 'epidemiologico').length,
       experimental: lista.filter((m) => m.tipo_categoria === 'experimental').length,
+      sintetico_experimental: lista.filter((m) => m.tipo_categoria === 'sintetico_experimental').length,
       bloqueado: lista.filter((m) => m.tipo_categoria === 'bloqueado').length,
       conceptual: lista.filter((m) => m.tipo_categoria === 'conceptual').length,
     };
@@ -246,7 +330,10 @@ export class AdminModelos implements OnInit {
     }
     const simCat = this.simulacionCatalogo();
     if (!simCat) return null;
-    const metricasUmbral = leerNumero(det.metricas_epidemiologicas, 'umbral_operativo') ?? 0;
+    const metricasUmbral =
+      det.tipo_categoria === 'sintetico_experimental'
+        ? (leerNumero(det.metricas_sinteticas_detalle, 'umbral_experimental') ?? 0)
+        : (leerNumero(det.metricas_epidemiologicas, 'umbral_operativo') ?? 0);
     return {
       enfermedad: simCat.modelo_id,
       nombre_legible: simCat.nombre_legible,

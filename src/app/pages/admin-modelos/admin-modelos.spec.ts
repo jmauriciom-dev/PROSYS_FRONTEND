@@ -1274,4 +1274,114 @@ describe('Explorador de modelos probabilísticos rediseñado (admin)', () => {
 
     httpMock.verify();
   });
+
+  it('18. modelo sintetico_experimental muestra origen SINTETICO, banner permanente y metadatos técnicos administrativos', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminModelos],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AdminModelos);
+    fixture.detectChanges();
+
+    const cat = [
+      ...crearCatalogoCompletoMock(),
+      {
+        tipo_categoria: 'sintetico_experimental' as TipoModeloCatalogoAdmin,
+        etiqueta_categoria: 'EXPERIMENTAL EN MEJORA',
+        clave: 'tuberculosis_pulmonar_sint',
+        nombre: 'Tuberculosis pulmonar (Sintético)',
+        nombre_modelo: 'modelo_tuberculosis_pulmonar_sintetico_v1',
+        version: '1.0.0',
+        estado: 'EXPERIMENTAL_EN_MEJORA',
+        origen_datos: 'SINTETICO',
+        uso_clinico_validado: false,
+        validacion_clinica: false,
+        metricas_sinteticas: true,
+        version_generador: '1.0.0',
+        cantidad_registros_sinteticos: 20000,
+        banner_sintetico: 'Entrenado con datos sintéticos. Las métricas no representan rendimiento clínico real.',
+        objetivo: 'dx_tuberculosis_pulmonar',
+        nodos: 12,
+        aristas: 14,
+        roc_auc: 0.91,
+        pr_auc: 0.72,
+        umbral: 0.45,
+        validado: true,
+        tiene_pkl: true,
+        permite_cpd: true,
+        permite_simulacion: true,
+        solo_administrador: true,
+        sha256_pkl: 'c'.repeat(64),
+        advertencias: [],
+      },
+    ];
+    httpMock.expectOne(`${BASE_API}/catalogo`).flush(cat);
+    fixture.detectChanges();
+    httpMock
+      .expectOne(`${BASE_API}/catalogo/clinico/neumonia`)
+      .flush(crearDetalleCatalogoMock('clinico', 'neumonia'));
+    fixture.detectChanges();
+
+    fixture.componentInstance.seleccionarModelo('tuberculosis_pulmonar_sint');
+    fixture.detectChanges();
+
+    const detSint: DetalleCatalogoModeloAdmin = {
+      tipo_categoria: 'sintetico_experimental',
+      clave: 'tuberculosis_pulmonar_sint',
+      nombre_legible: 'Tuberculosis pulmonar (Sintético)',
+      nombre_modelo: 'modelo_tuberculosis_pulmonar_sintetico_v1',
+      version: '1.0.0',
+      estado: 'EXPERIMENTAL_EN_MEJORA',
+      origen_datos: 'SINTETICO',
+      uso_clinico: false,
+      uso_clinico_validado: false,
+      ranking_clinico: false,
+      validacion_clinica: false,
+      metricas_sinteticas: true,
+      version_generador: '1.0.0',
+      cantidad_registros_sinteticos: 20000,
+      banner_sintetico: 'Entrenado con datos sintéticos. Las métricas no representan rendimiento clínico real.',
+      tipo_modelo: 'DiscreteBayesianNetwork',
+      estructura: 'HillClimbSearch',
+      objetivo: 'dx_tuberculosis_pulmonar',
+      objetivo_legible: 'Tuberculosis pulmonar',
+      tiene_pkl: true,
+      permite_cpd: true,
+      permite_simulacion: true,
+      validado: true,
+      numero_nodos: 2,
+      numero_aristas: 1,
+      numero_cpds: 2,
+      archivo_pkl: {
+        nombre_archivo: 'modelo_tuberculosis_pulmonar_sintetico_v1.pkl',
+        ruta_relativa: 'app/modelos_bayesianos_sinteticos/tuberculosis_pulmonar/modelo_tuberculosis_pulmonar_sintetico_v1.pkl',
+        sha256: 'c'.repeat(64),
+        tamano_bytes: 10240,
+        fecha_modificacion_iso: '2026-11-22T00:00:00Z',
+      },
+      nodos: [],
+      aristas: [],
+      variables_evidencia: ['grupo_edad'],
+      advertencias: [],
+      limitaciones: ['Entrenado exclusivamente con datos sintéticos.'],
+      metricas_sinteticas_detalle: {
+        test: { roc_auc: 0.91, pr_auc: 0.72, brier_score: 0.08, log_loss: 0.25, accuracy: 0.89, sensibilidad: 0.82, especificidad: 0.91, precision: 0.65, f1: 0.72, n_registros: 4000, positivos: 640 },
+        umbral_experimental: 0.45,
+      },
+      nota_probabilistica: 'Dependencias probabilísticas sobre cohorte sintética.',
+    };
+    httpMock
+      .expectOne(`${BASE_API}/catalogo/sintetico_experimental/tuberculosis_pulmonar_sint`)
+      .flush(detSint);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Entrenado con datos sintéticos. Las métricas no representan rendimiento clínico real.');
+    expect(el.textContent).toContain('SINTETICO');
+    expect(el.textContent).toContain('20000');
+
+    httpMock.verify();
+  });
 });

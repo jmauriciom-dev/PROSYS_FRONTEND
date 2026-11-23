@@ -207,7 +207,40 @@ export class DiagnosticoConclusion {
         Validators.maxLength(1000),
       ],
     ],
+
+    consultoResultadosExperimentales: [
+      this.evaluacion()?.consultoModelosExperimentales ?? false,
+    ],
+
+    utilizoResultadosExperimentales: [
+      false,
+    ],
   });
+
+  readonly modelosExperimentalesRevisados = signal<string[]>(
+    this.evaluacion()?.modelosExperimentalesRevisados ?? [],
+  );
+
+  readonly experimentalesDisponibles = computed(
+    () => this.evaluacion()?.experimentalesEnMejora ?? [],
+  );
+
+  alternarModeloExperimentalConsultado(modeloId: string): void {
+    this.modelosExperimentalesRevisados.update((actual) => {
+      const existe = actual.includes(modeloId);
+      const siguiente = existe
+        ? actual.filter((m) => m !== modeloId)
+        : [...actual, modeloId];
+      if (siguiente.length > 0 && !this.form.controls.consultoResultadosExperimentales.value) {
+        this.form.controls.consultoResultadosExperimentales.setValue(true);
+      }
+      return siguiente;
+    });
+  }
+
+  modeloExperimentalSeleccionado(modeloId: string): boolean {
+    return this.modelosExperimentalesRevisados().includes(modeloId);
+  }
 
 
   readonly resultadoPrincipal = computed(
@@ -426,9 +459,12 @@ export class DiagnosticoConclusion {
           categoria: e.categoria,
           seleccionada: e.seleccionada,
         })),
+        variables_ampliadas: datosConsulta.variablesAmpliadas ?? {},
       },
       evidencias_modelo: evaluacion.evidenciasEnviadas,
       resultado_probabilistico: evaluacion.respuesta,
+      resultados_clinicos: evaluacion.respuesta,
+      resultados_experimentales: evaluacion.experimentalesEnMejora ?? [],
       conclusion_profesional: {
         diagnostico_principal: valores.diagnosticoPrincipal,
         diagnosticos_secundarios: diagnosticosSecundarios,
@@ -436,6 +472,10 @@ export class DiagnosticoConclusion {
         prioridad: valores.prioridad as NivelPrioridad,
         observaciones: valores.observaciones.trim(),
         recomendaciones: valores.recomendaciones.trim(),
+        consulto_resultados_experimentales:
+          valores.consultoResultadosExperimentales || this.modelosExperimentalesRevisados().length > 0,
+        utilizo_resultados_experimentales: valores.utilizoResultadosExperimentales,
+        modelos_experimentales_consultados: this.modelosExperimentalesRevisados(),
       },
     };
 

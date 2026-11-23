@@ -24,13 +24,18 @@
     </div>
   </div>
 
-  @if (det.tipo_categoria === 'epidemiologico' || det.tipo_categoria === 'experimental' || det.tipo_categoria === 'bloqueado') {
+  @if (det.tipo_categoria === 'epidemiologico' || det.tipo_categoria === 'experimental' || det.tipo_categoria === 'bloqueado' || det.tipo_categoria === 'sintetico_experimental') {
     <div class="etiquetas-contexto">
       @if (det.tipo_categoria === 'epidemiologico') {
         <span class="etiqueta-fuente">Fuente: SUSALUD TEDEF 2025</span>
       }
       @if (det.tipo_categoria === 'experimental') {
         <span class="etiqueta-fuente">Uso: inspección administrativa</span>
+      }
+      @if (det.tipo_categoria === 'sintetico_experimental') {
+        <span class="etiqueta-fuente">Origen: SINTETICO</span>
+        <span class="etiqueta-fuente">Uso clínico validado: {{ (det.uso_clinico_validado ?? false) ? 'true' : 'false' }}</span>
+        <span class="etiqueta-fuente">Generador v{{ det.version_generador || '1.0.0' }} · {{ det.cantidad_registros_sinteticos ?? 20000 }} registros</span>
       }
       @if (det.tipo_categoria === 'bloqueado') {
         <span class="etiqueta-fuente bloqueo">No disponible para simulación</span>

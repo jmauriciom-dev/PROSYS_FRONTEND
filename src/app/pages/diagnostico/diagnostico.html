@@ -156,8 +156,16 @@
               </div>
             </div>
           </section>
+
+          <app-diagnostico-tabs
+            [pestanaActiva]="pestanaActiva()"
+            [totalClinicos]="evaluacion.respuesta.cantidad_modelos_evaluados"
+            [totalExperimentales]="experimentalesOrdenados().length"
+            (seleccionar)="seleccionarPestana($event)"
+          />
         </section>
 
+        @if (pestanaActiva() === 'clinica') {
         <!-- Indicadores principales -->
         <section
           class="resumen-grid"
@@ -242,14 +250,19 @@
               </strong>
 
               <span class="kpi-sub">
-                Modelos clínicos ejecutados
+                Modelos clínicos principales
+                @if (evaluacion.cobertura; as cob) {
+                  · {{ cob.total_modelos_ejecutados }} totales evaluados
+                }
               </span>
             </div>
           </article>
         </section>
+        }
       </div>
 
       <!-- Columna derecha -->
+      @if (pestanaActiva() === 'clinica') {
       <section
         class="seccion seccion-ranking"
         aria-labelledby="titulo-ranking"
@@ -432,8 +445,10 @@
           }
         </div>
       </section>
+      }
     </div>
 
+    @if (pestanaActiva() === 'clinica') {
     <!-- =================================================
          DETALLE TÉCNICO DE LOS MODELOS
          ================================================= -->
@@ -781,6 +796,20 @@
         }
       </div>
     </section>
+    } @else {
+    <!-- =================================================
+         SECCIÓN INDEPENDIENTE: MODELOS EXPERIMENTALES EN MEJORA
+         ================================================= -->
+    <app-modelos-experimentales-mejora
+      [modelos]="experimentalesFiltrados()"
+      [conteos]="conteosExperimentales()"
+      [filtro]="filtroExperimental()"
+      [advertencia]="advertenciaExperimental()"
+      [detallesAbiertos]="detallesAbiertos()"
+      (cambiarFiltro)="filtroExperimental.set($event)"
+      (alternarDetalle)="alternarDetallesExperimental($event)"
+    />
+    }
   } @else {
     <!-- =================================================
          ESTADO SIN RESULTADOS

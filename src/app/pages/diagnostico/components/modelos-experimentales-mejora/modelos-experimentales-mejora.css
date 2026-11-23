@@ -1,0 +1,229 @@
+.seccion {
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  box-shadow: 0 7px 22px rgba(11, 42, 85, 0.055);
+}
+
+.titulo-secundario {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.seccion-experimentales {
+  margin-top: 1.15rem;
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+}
+
+.exp-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.exp-cabecera h2 {
+  margin: 0.2rem 0 0;
+  color: var(--color-primary-dark);
+  font-size: 1.2rem;
+}
+
+.exp-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filtro-btn {
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filtro-btn.activo {
+  border-color: var(--color-primary);
+  background: #eaf2ff;
+  color: var(--color-primary-dark);
+}
+
+.exp-advertencia-unica {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #c98c00;
+  border-radius: 8px;
+  background: #fff8e4;
+  color: #624900;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 0.95rem;
+}
+
+.exp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.exp-card.interpretable {
+  border-left: 4px solid #10b981;
+}
+
+.exp-card.incompleto {
+  border-left: 4px solid #f59e0b;
+}
+
+.exp-card.insuficiente {
+  border-left: 4px solid #94a3b8;
+  background: #f8fafc;
+}
+
+.exp-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.exp-card-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--color-primary-dark);
+}
+
+.badge-mejora {
+  flex-shrink: 0;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: var(--color-primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.exp-metricas-linea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.exp-prob-bloque {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.exp-prob {
+  font-size: 1.35rem;
+  color: var(--color-primary-dark);
+}
+
+.exp-nivel-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.exp-msg-insuficiente {
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 7px;
+  background: #eef2f6;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.exp-completitud {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--color-text-secondary);
+}
+
+.exp-barra {
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.exp-barra-fill {
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.exp-explicacion {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.exp-conteos {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.btn-ver-detalles {
+  align-self: flex-start;
+  padding: 0.4rem 0.78rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #f8fbff;
+  color: var(--color-primary-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.exp-detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--color-border);
+  font-size: 0.76rem;
+}
+
+.exp-detalles h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.74rem;
+  color: var(--color-primary-dark);
+}
+
+.exp-lista {
+  margin: 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.exp-subvacio,
+.exp-vacio {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+}

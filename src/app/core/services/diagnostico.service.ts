@@ -16,7 +16,9 @@ import {
 } from '../config/api';
 
 import type {
+  RespuestaEvaluacionAmpliada,
   RespuestaInferencia,
+  SolicitudEvaluacionAmpliada,
   SolicitudInferencia,
 } from '../models/diagnostico';
 
@@ -34,6 +36,11 @@ export class DiagnosticoService {
     + '/diagnostico/inferir'
   );
 
+  private readonly endpointAmpliado = (
+    `${API_CONFIG.baseUrl}`
+    + '/diagnostico/evaluacion-ampliada'
+  );
+
 
   inferir(
     solicitud: SolicitudInferencia,
@@ -42,6 +49,15 @@ export class DiagnosticoService {
       RespuestaInferencia
     >(
       this.endpoint,
+      solicitud,
+    );
+  }
+
+  evaluarAmpliado(
+    solicitud: SolicitudEvaluacionAmpliada,
+  ): Observable<RespuestaEvaluacionAmpliada> {
+    return this.http.post<RespuestaEvaluacionAmpliada>(
+      this.endpointAmpliado,
       solicitud,
     );
   }

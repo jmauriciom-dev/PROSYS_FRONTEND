@@ -189,7 +189,8 @@ export type TipoModeloCatalogoAdmin =
   | 'epidemiologico'
   | 'experimental'
   | 'bloqueado'
-  | 'conceptual';
+  | 'conceptual'
+  | 'sintetico_experimental';
 
 export interface ResumenCatalogoModeloAdmin {
   tipo_categoria: TipoModeloCatalogoAdmin;
@@ -199,6 +200,16 @@ export interface ResumenCatalogoModeloAdmin {
   nombre_modelo: string;
   version: string;
   estado: string;
+  origen_datos?: string | null;
+  uso_clinico?: boolean;
+  uso_clinico_validado?: boolean | null;
+  ranking_clinico?: boolean;
+  validacion_clinica?: boolean;
+  metricas_sinteticas?: boolean;
+  version_generador?: string | null;
+  cantidad_registros_sinteticos?: number | null;
+  banner_sintetico?: string | null;
+  etiquetas_administrativas?: string[];
   objetivo: string;
   nodos: number;
   aristas: number;
@@ -236,6 +247,16 @@ export interface DetalleCatalogoModeloAdmin {
   nombre_modelo: string;
   version: string;
   estado: string;
+  origen_datos?: string | null;
+  uso_clinico?: boolean;
+  uso_clinico_validado?: boolean | null;
+  ranking_clinico?: boolean;
+  validacion_clinica?: boolean;
+  metricas_sinteticas?: boolean;
+  version_generador?: string | null;
+  cantidad_registros_sinteticos?: number | null;
+  banner_sintetico?: string | null;
+  etiquetas_administrativas?: string[];
   tipo_modelo: string;
   estructura: string;
   estimador?: string | null;
@@ -259,6 +280,7 @@ export interface DetalleCatalogoModeloAdmin {
   limitaciones: string[];
   detalle_clinico?: DetalleEstructuraModeloAdmin | null;
   metricas_epidemiologicas?: Record<string, unknown> | null;
+  metricas_sinteticas_detalle?: Record<string, unknown> | null;
   diseno_conceptual?: DisenoConceptualAdmin | null;
   nota_probabilistica: string;
 }
@@ -297,6 +319,8 @@ export function traducirTipoCategoria(tipo: TipoModeloCatalogoAdmin): string {
       return 'Datos insuficientes';
     case 'conceptual':
       return 'Diseño conceptual';
+    case 'sintetico_experimental':
+      return 'Sintético experimental en mejora';
   }
 }
 
@@ -305,6 +329,9 @@ export function traducirEstadoModelo(
   tipo?: TipoModeloCatalogoAdmin,
 ): string {
   const normalizado = String(estado || '').trim().toUpperCase();
+  if (normalizado === 'EXPERIMENTAL_EN_MEJORA') {
+    return 'Experimental en mejora (datos sintéticos)';
+  }
   if (normalizado === 'CANDIDATO' || normalizado === 'OPERATIVO') {
     return 'Modelo clínico experimental';
   }
@@ -376,6 +403,12 @@ export function obtenerAvisoContextualModelo(
       return {
         tono: 'conceptual',
         texto: 'No existe un modelo entrenado ni un archivo PKL.',
+      };
+    case 'sintetico_experimental':
+      return {
+        tono: 'precaucion',
+        texto:
+          'Entrenado con datos sintéticos. Las métricas no representan rendimiento clínico real.',
       };
   }
 }
