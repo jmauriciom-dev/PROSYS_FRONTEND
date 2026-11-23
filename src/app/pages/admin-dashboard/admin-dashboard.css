@@ -138,3 +138,24 @@ tbody tr:hover { background: #fafcff; }
   .saludo-pulmones { right: -10px; bottom: -32px; min-width: 175px; width: 190px; opacity: .34; }
   .saludo::before { display: none; }
 }
+
+
+/* Gráfico de distribución: mayor tamaño y centrado en su tarjeta. */
+.fila-medio > .caja:first-child { display:flex; flex-direction:column; min-height:440px; }
+.fila-medio > .caja:first-child .dona-contenedor { flex:1; width:100%; flex-wrap:nowrap; align-content:center; justify-content:center; gap:clamp(24px,4vw,42px); padding:26px 24px 34px; }
+.fila-medio > .caja:first-child .dona { width:190px; height:190px; flex:0 0 190px; }
+.fila-medio > .caja:first-child .dona-centro { width:122px; height:122px; }
+.fila-medio > .caja:first-child .dona-centro strong { font-size:32px; }
+.fila-medio > .caja:first-child .dona-centro span { font-size:11px; }
+.fila-medio > .caja:first-child .leyenda { min-width:165px; gap:14px; }
+.fila-medio > .caja:first-child .leyenda li { font-size:12px; gap:10px; }
+.fila-medio > .caja:first-child .punto { width:9px; height:9px; }
+@media (max-width:620px) {
+  .fila-medio > .caja:first-child { min-height:390px; }
+  .fila-medio > .caja:first-child .dona-contenedor { flex-direction:column; flex-wrap:nowrap; gap:22px; padding:22px 18px 28px; }
+  .fila-medio > .caja:first-child .dona { width:176px; height:176px; flex-basis:176px; }
+  .fila-medio > .caja:first-child .dona-centro { width:114px; height:114px; }
+  .fila-medio > .caja:first-child .leyenda { width:min(100%,300px); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .fila-medio > .caja:first-child .leyenda li { grid-template-columns:8px 1fr; gap:5px; font-size:10px; }
+  .fila-medio > .caja:first-child .ley-valor { grid-column:2; }
+}

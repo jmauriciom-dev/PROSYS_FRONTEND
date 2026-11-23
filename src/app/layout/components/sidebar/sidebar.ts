@@ -86,13 +86,7 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
         ruta: '/catalogo-cie10',
         icono: 'fa-solid fa-book-medical',
       },
-      {
-        id: 'anatomia-respiratoria',
-        etiqueta: 'Anatomía respiratoria',
-        ruta: '/anatomia-respiratoria',
-        icono: 'fa-solid fa-lungs',
-      },
-    ],
+],
   },
   {
     id: 'gestion',

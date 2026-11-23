@@ -311,7 +311,6 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(hrefs).toEqual([
         '/dashboard',
         '/catalogo-cie10',
-        '/anatomia-respiratoria',
         '/pacientes',
         '/consulta',
         '/diagnostico',
@@ -330,7 +329,6 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(tooltips).toEqual([
         'Dashboard',
         'Catálogo CIE-10',
-        'Anatomía respiratoria',
         'Pacientes',
         'Registro de consulta',
         'Diagnóstico',
