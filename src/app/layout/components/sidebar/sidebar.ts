@@ -47,7 +47,12 @@ const SECCIONES_ADMIN: readonly SeccionMenuSidebar[] = [
     id: 'seguridad',
     titulo: 'SEGURIDAD',
     opciones: [
-      { id: 'admin-auditoria', etiqueta: 'Auditoría', ruta: '/auditoria', icono: 'fa-solid fa-shield-halved' },
+      {
+        id: 'admin-auditoria',
+        etiqueta: 'Auditoría',
+        ruta: '/auditoria',
+        icono: 'fa-solid fa-shield-halved',
+      },
     ],
   },
   {
@@ -81,7 +86,12 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     id: 'principal',
     titulo: 'PRINCIPAL',
     opciones: [
-      { id: 'esp-dashboard', etiqueta: 'Dashboard', ruta: '/dashboard', icono: 'fa-solid fa-house' },
+      {
+        id: 'esp-dashboard',
+        etiqueta: 'Dashboard',
+        ruta: '/dashboard',
+        icono: 'fa-solid fa-house',
+      },
       {
         id: 'catalogo-cie10',
         etiqueta: 'Catálogo CIE-10',
@@ -100,7 +110,12 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     id: 'gestion',
     titulo: 'GESTIÓN',
     opciones: [
-      { id: 'esp-pacientes', etiqueta: 'Pacientes', ruta: '/pacientes', icono: 'fa-solid fa-user-injured' },
+      {
+        id: 'esp-pacientes',
+        etiqueta: 'Pacientes',
+        ruta: '/pacientes',
+        icono: 'fa-solid fa-user-injured',
+      },
     ],
   },
   {
@@ -143,7 +158,12 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
     id: 'sistema',
     titulo: 'SISTEMA',
     opciones: [
-      { id: 'esp-configuracion', etiqueta: 'Configuración', ruta: '/configuracion', icono: 'fa-solid fa-gear' },
+      {
+        id: 'esp-configuracion',
+        etiqueta: 'Configuración',
+        ruta: '/configuracion',
+        icono: 'fa-solid fa-gear',
+      },
     ],
   },
 ];
@@ -189,6 +209,7 @@ export class SidebarComponent implements OnInit {
   readonly navigate = output<string>();
 
   readonly sidebarCollapsed = signal<boolean>(leerPreferenciaSidebar());
+  readonly tooltipSuspendido = signal(false);
   readonly cuenta = signal<Cuenta | null>(null);
 
   readonly esAdmin = computed(() => this.cuenta()?.rol === 'admin');
@@ -256,7 +277,15 @@ export class SidebarComponent implements OnInit {
     this.closeMobile.emit();
   }
 
-  onNavigate(ruta: string): void {
+  onNavigate(ruta: string, event: MouseEvent): void {
+    if (event.detail > 0) {
+      this.tooltipSuspendido.set(true);
+      (event.currentTarget as HTMLElement).blur();
+    }
     this.navigate.emit(ruta);
+  }
+
+  restaurarTooltip(): void {
+    this.tooltipSuspendido.set(false);
   }
 }

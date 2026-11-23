@@ -91,17 +91,17 @@ const PARTES: readonly ParteRespiratoria[] = [
   },
 ];
 
-// Coordenadas sobre la ilustración torácica de 1255 × 1255 px.
-// La nariz se consulta desde la lista: no aparece en este recorte.
+// Coordenadas sobre la ilustración completa de 765 × 1024 px.
 const PUNTOS: readonly { id: IdParte; nombre: string; x: number; y: number; clave: string }[] = [
-  { id: 'laringe', nombre: 'Laringe', x: 625, y: 102, clave: 'laringe' },
-  { id: 'traquea', nombre: 'Tráquea', x: 625, y: 350, clave: 'traquea' },
-  { id: 'bronquios', nombre: 'Bronquios', x: 625, y: 605, clave: 'bronquios' },
-  { id: 'bronquiolos', nombre: 'Bronquiolos', x: 875, y: 735, clave: 'bronquiolos' },
-  { id: 'alveolos', nombre: 'Alvéolos (detalle microscópico)', x: 370, y: 870, clave: 'alveolos' },
-  { id: 'pulmones', nombre: 'Pulmones', x: 350, y: 525, clave: 'pulmon-izquierdo' },
-  { id: 'pulmones', nombre: 'Pulmones', x: 905, y: 525, clave: 'pulmon-derecho' },
-  { id: 'diafragma', nombre: 'Diafragma (bajo los pulmones)', x: 625, y: 1135, clave: 'diafragma' },
+  { id: 'nariz', nombre: 'Nariz y cavidad nasal', x: 276, y: 113, clave: 'nariz' },
+  { id: 'laringe', nombre: 'Laringe', x: 363, y: 290, clave: 'laringe' },
+  { id: 'traquea', nombre: 'Tráquea', x: 385, y: 418, clave: 'traquea' },
+  { id: 'bronquios', nombre: 'Bronquios', x: 387, y: 548, clave: 'bronquios' },
+  { id: 'bronquiolos', nombre: 'Bronquiolos', x: 555, y: 638, clave: 'bronquiolos' },
+  { id: 'alveolos', nombre: 'Alvéolos', x: 270, y: 700, clave: 'alveolos' },
+  { id: 'pulmones', nombre: 'Pulmones', x: 230, y: 585, clave: 'pulmon-izquierdo' },
+  { id: 'pulmones', nombre: 'Pulmones', x: 525, y: 585, clave: 'pulmon-derecho' },
+  { id: 'diafragma', nombre: 'Diafragma', x: 387, y: 817, clave: 'diafragma' },
 ];
 
 @Component({

@@ -17,5 +17,13 @@ describe('Explorador de anatomía respiratoria', () => {
       'Tráquea',
     );
     expect(fixture.nativeElement.querySelectorAll('.part-selector button').length).toBe(8);
+
+    const nariz = fixture.nativeElement.querySelector(
+      'g[aria-label="Nariz y cavidad nasal"]',
+    ) as SVGGElement;
+    nariz.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(nariz.getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.info-content h2').textContent).toContain('Nariz');
   });
 });
