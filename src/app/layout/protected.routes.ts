@@ -90,12 +90,6 @@ export const PROTECTED_ROUTES: Routes = [
           import('../pages/configuracion/configuracion').then((modulo) => modulo.Configuracion),
       },
       {
-        path: 'epidemiologia',
-        loadComponent: () =>
-          import('../pages/epidemiologia/epidemiologia').then((modulo) => modulo.Epidemiologia),
-        canActivate: [personalClinicoGuard],
-      },
-      {
         path: 'usuarios',
         loadComponent: () => import('../pages/usuarios/usuarios').then((modulo) => modulo.Usuarios),
         canActivate: [adminGuard],

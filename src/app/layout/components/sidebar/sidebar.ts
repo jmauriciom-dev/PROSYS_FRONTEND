@@ -67,18 +67,6 @@ const SECCIONES_ADMIN: readonly SeccionMenuSidebar[] = [
       },
     ],
   },
-  {
-    id: 'epidemiologia',
-    titulo: 'EPIDEMIOLOGÍA',
-    opciones: [
-      {
-        id: 'admin-epidemiologia',
-        etiqueta: 'Análisis epidemiológico',
-        ruta: '/epidemiologia',
-        icono: 'fa-solid fa-chart-column',
-      },
-    ],
-  },
 ];
 
 const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
@@ -139,18 +127,6 @@ const SECCIONES_ESPECIALISTA: readonly SeccionMenuSidebar[] = [
         etiqueta: 'Historial',
         ruta: '/historial',
         icono: 'fa-solid fa-clock-rotate-left',
-      },
-    ],
-  },
-  {
-    id: 'epidemiologia',
-    titulo: 'EPIDEMIOLOGÍA',
-    opciones: [
-      {
-        id: 'esp-epidemiologia',
-        etiqueta: 'Análisis epidemiológico',
-        ruta: '/epidemiologia',
-        icono: 'fa-solid fa-chart-column',
       },
     ],
   },

@@ -70,9 +70,9 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
           { path: 'usuarios', component: DummyPage },
           { path: 'auditoria', component: DummyPage },
           { path: 'admin/modelos-probabilisticos', component: DummyPage },
-          { path: 'epidemiologia', component: DummyPage },
           { path: 'dashboard', component: DummyPage },
           { path: 'catalogo-cie10', component: DummyPage },
+          { path: 'anatomia-respiratoria', component: DummyPage },
           { path: 'pacientes', component: DummyPage },
           { path: 'consulta', component: DummyPage },
           { path: 'diagnostico', component: DummyPage },
@@ -185,7 +185,7 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(titles.every((t) => t.classList.contains('visually-hidden'))).toBe(true);
 
       const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('.sidebar-link'));
-      expect(links.length).toBe(5);
+      expect(links.length).toBe(4);
       for (const link of links) {
         const label = link.getAttribute('aria-label');
         expect(label).toBeTruthy();
@@ -263,7 +263,8 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
       expect(enlaces).not.toContain('/historial');
       expect(enlaces).not.toContain('/epidemiologia');
     });
-    it('Administrador conserva exactamente sus 5 opciones y tooltips en modo contraído', async () => {
+
+    it('Administrador conserva exactamente sus 4 opciones y tooltips en modo contraído', async () => {
       const { fixture } = await crearLayout(ADMIN_CUENTA, 1280);
       fixture.componentInstance.collapseSidebar();
       fixture.detectChanges();
@@ -277,7 +278,6 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
         '/usuarios',
         '/auditoria',
         '/admin/modelos-probabilisticos',
-        '/epidemiologia',
       ]);
 
       const tooltips = Array.from(el.querySelectorAll('.sidebar-tooltip')).map((t) =>
@@ -288,9 +288,10 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
         'Usuarios',
         'Auditoría',
         'Modelos probabilísticos',
-        'Análisis epidemiológico',
       ]);
 
+      expect(hrefs).not.toContain('/epidemiologia');
+      expect(el.textContent).not.toContain('Análisis epidemiológico');
       expect(hrefs).not.toContain('/pacientes');
       expect(hrefs).not.toContain('/catalogo-cie10');
       expect(hrefs).not.toContain('/consulta');
@@ -315,9 +316,10 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
         '/consulta',
         '/diagnostico',
         '/historial',
-        '/epidemiologia',
         '/configuracion',
       ]);
+      expect(hrefs).not.toContain('/epidemiologia');
+      expect(el.textContent).not.toContain('Análisis epidemiológico');
       expect(hrefs).not.toContain('/usuarios');
       expect(hrefs).not.toContain('/auditoria');
       expect(hrefs).not.toContain('/admin/modelos-probabilisticos');
@@ -333,7 +335,6 @@ describe('Sidebar contraíble, multirrol y responsive', () => {
         'Registro de consulta',
         'Diagnóstico',
         'Historial',
-        'Análisis epidemiológico',
         'Configuración',
       ]);
 
