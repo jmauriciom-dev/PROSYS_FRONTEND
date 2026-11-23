@@ -1,6 +1,12 @@
 import type { Paciente } from '../../pages/pacientes/pacientes.service';
 import type { ValorBinario } from '../utils/evidencias-bayesianas';
-import type { EvidenciasBayesianas, RespuestaInferencia } from './diagnostico';
+import type {
+  CoberturaEvaluacionAmpliada,
+  EvidenciaAmpliadaValor,
+  EvidenciasBayesianas,
+  RespuestaInferencia,
+  ResultadoExperimentalConsulta,
+} from './diagnostico';
 
 export type NivelPrioridad = 'baja' | 'moderada' | 'alta' | 'inmediata';
 
@@ -75,6 +81,7 @@ export interface EstadoSeccionesConsulta {
   antecedentes: boolean;
   sintomas: boolean;
   enfermedades: boolean;
+  variablesAmpliadas?: boolean;
 }
 
 export interface DatosFormularioConsulta {
@@ -82,6 +89,7 @@ export interface DatosFormularioConsulta {
   antecedentes: DatosAntecedentes;
   sintomas: DatosSintomas;
   enfermedades: DatosEnfermedades;
+  variablesAmpliadas?: Record<string, EvidenciaAmpliadaValor>;
   seccionesGuardadas?: EstadoSeccionesConsulta;
 }
 
@@ -90,6 +98,11 @@ export interface ResultadoDiagnosticoGuardado {
   datosConsulta: DatosFormularioConsulta;
   evidenciasEnviadas: EvidenciasBayesianas;
   respuesta: RespuestaInferencia;
+  experimentalesEnMejora?: ResultadoExperimentalConsulta[];
+  cobertura?: CoberturaEvaluacionAmpliada;
+  advertenciaEspecialista?: string;
+  consultoModelosExperimentales?: boolean;
+  modelosExperimentalesRevisados?: string[];
   fechaEvaluacion: string;
 }
 
@@ -100,6 +113,9 @@ export interface ConclusionProfesional {
   prioridad: NivelPrioridad;
   observaciones: string;
   recomendaciones: string;
+  consulto_resultados_experimentales?: boolean;
+  utilizo_resultados_experimentales?: boolean;
+  modelos_experimentales_consultados?: string[];
 }
 
 export interface SignosVitalesApiPayload {
@@ -149,9 +165,12 @@ export interface ConsultaCompletaRequest {
     antecedentes: AntecedentesApiPayload;
     sintomas: SintomaApiPayload[];
     enfermedades: EnfermedadApiPayload[];
+    variables_ampliadas?: Record<string, EvidenciaAmpliadaValor>;
   };
   evidencias_modelo: EvidenciasBayesianas;
   resultado_probabilistico: RespuestaInferencia;
+  resultados_clinicos?: RespuestaInferencia;
+  resultados_experimentales?: ResultadoExperimentalConsulta[];
   conclusion_profesional: ConclusionProfesional;
 }
 
@@ -205,6 +224,9 @@ export interface DetalleConsultaHistorial {
   enfermedades: EnfermedadApiPayload[];
   evidencias_modelo: EvidenciasBayesianas;
   resultado_probabilistico: RespuestaInferencia;
+  resultados_clinicos?: RespuestaInferencia;
+  resultados_experimentales?: ResultadoExperimentalConsulta[];
+  variables_ampliadas?: Record<string, EvidenciaAmpliadaValor>;
   conclusion_profesional: ConclusionProfesional;
   version_modelos: string | null;
 }

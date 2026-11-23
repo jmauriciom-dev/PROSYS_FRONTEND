@@ -420,6 +420,51 @@
             </span>
           }
         </div>
+
+        @if (experimentalesDisponibles().length > 0) {
+          <fieldset class="campo-completo bloque-reg-exp">
+            <legend>
+              Registro de modelos experimentales en mejora
+              <small>(trazabilidad profesional, no constituye diagnóstico confirmado)</small>
+            </legend>
+
+            <div class="opciones-check-exp">
+              <label>
+                <input
+                  type="checkbox"
+                  formControlName="consultoResultadosExperimentales"
+                />
+                Revisé la pestaña «Modelos en mejora» durante esta consulta
+              </label>
+
+              <label>
+                <input
+                  type="checkbox"
+                  formControlName="utilizoResultadosExperimentales"
+                />
+                Consideré algún resultado experimental en mejora como apoyo complementario en mi interpretación
+              </label>
+            </div>
+
+            <details class="lista-exp-consultados">
+              <summary>
+                Modelos experimentales consultados ({{ modelosExperimentalesRevisados().length }})
+              </summary>
+              <div class="chips-exp-seleccion">
+                @for (exp of experimentalesDisponibles(); track exp.modelo_id) {
+                  <label class="chip-exp-check">
+                    <input
+                      type="checkbox"
+                      [checked]="modeloExperimentalSeleccionado(exp.modelo_id)"
+                      (change)="alternarModeloExperimentalConsultado(exp.modelo_id)"
+                    />
+                    {{ exp.nombre }}
+                  </label>
+                }
+              </div>
+            </details>
+          </fieldset>
+        }
       </div>
 
       @if (errorGuardado()) {

@@ -741,3 +741,57 @@ fieldset legend {
     justify-self: start;
   }
 }
+
+.bloque-reg-exp {
+  margin-top: 0.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.opciones-check-exp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.opciones-check-exp label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lista-exp-consultados {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+}
+
+.lista-exp-consultados summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--conclusion-primary-dark);
+}
+
+.chips-exp-seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.chip-exp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--conclusion-border);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.75rem;
+  cursor: pointer;
+}

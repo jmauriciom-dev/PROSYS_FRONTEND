@@ -81,6 +81,24 @@ export class ResultadoDiagnosticoService {
     }
   }
 
+  marcarConsultaExperimental(modeloId?: string): void {
+    const actual = this.resultadoSignal();
+    if (!actual) {
+      return;
+    }
+
+    const previos = new Set(actual.modelosExperimentalesRevisados ?? []);
+    if (modeloId) {
+      previos.add(modeloId);
+    }
+
+    this.guardar({
+      ...actual,
+      consultoModelosExperimentales: true,
+      modelosExperimentalesRevisados: Array.from(previos),
+    });
+  }
+
   private leerDesdeSessionStorage(): ResultadoDiagnosticoGuardado | null {
     try {
       const contenido = sessionStorage.getItem(CLAVE_RESULTADO);

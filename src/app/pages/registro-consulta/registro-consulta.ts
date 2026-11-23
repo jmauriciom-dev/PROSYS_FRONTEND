@@ -40,7 +40,9 @@ import type {
 } from '../../core/models/consulta';
 
 import type {
+  DatosBasicosConsulta,
   EvidenciasBayesianas,
+  RespuestaEvaluacionAmpliada,
   RespuestaInferencia,
 } from '../../core/models/diagnostico';
 
@@ -51,6 +53,15 @@ import {
 import type {
   ValorBinario,
 } from '../../core/utils/evidencias-bayesianas';
+
+import {
+  CATALOGO_VARIABLES_AMPLIADAS,
+  RegistroVariablesAmpliadas,
+  combinarEstadoVariablesAmpliadas,
+  crearEstadoInicialVariablesAmpliadas,
+  prepararPayloadEvidenciasAmpliadas,
+  variableTieneDatoValido,
+} from '../../core/utils/variables-ampliadas';
 
 import {
   EstadoPaciente,
@@ -81,6 +92,10 @@ import {
   crearFormAntecedentes,
 } from './tabs/antecedentes/antecedentes';
 
+import {
+  VariablesAmpliadasTab,
+} from './tabs/variables-ampliadas/variables-ampliadas';
+
 
 @Component({
   selector: 'app-registro-consulta',
@@ -90,6 +105,7 @@ import {
     Sintomas,
     SignosVitales,
     Antecedentes,
+    VariablesAmpliadasTab,
   ],
   templateUrl: './registro-consulta.html',
   styleUrl: './registro-consulta.css',
@@ -186,7 +202,15 @@ private readonly resultadoDiagnosticoService = inject(
       id: 'enfermedades',
       texto: 'Enfermedades',
     },
+    {
+      id: 'variablesAmpliadas',
+      texto: 'Variables ampliadas',
+    },
   ];
+
+  readonly variablesAmpliadas = signal<RegistroVariablesAmpliadas>(
+    crearEstadoInicialVariablesAmpliadas(),
+  );
 
   readonly pestanaActiva = signal(
     'signosVitales',
@@ -218,6 +242,21 @@ private readonly resultadoDiagnosticoService = inject(
     antecedentes: false,
     sintomas: false,
     enfermedades: false,
+    variablesAmpliadas: false,
+  });
+
+  readonly datosBasicosConsulta = computed<DatosBasicosConsulta>(() => {
+    this.cambiosFormulario();
+    const paciente = this.pacienteSeleccionado();
+    const sv = this.form.controls.signosVitales;
+    return {
+      edad: paciente ? this.edad(paciente) : null,
+      sexo: paciente ? paciente.sexo : null,
+      temperatura: this.numeroONull(sv.get('temperatura')?.value),
+      saturacion_o2: this.numeroONull(sv.get('saturacion')?.value),
+      frecuencia_respiratoria: this.numeroONull(sv.get('frecuenciaRespiratoria')?.value),
+      frecuencia_cardiaca: this.numeroONull(sv.get('frecuencia')?.value),
+    };
   });
 
 
@@ -358,7 +397,18 @@ private readonly resultadoDiagnosticoService = inject(
       }
 
       if (datos.seccionesGuardadas) {
-        this.seccionesGuardadas.set({ ...datos.seccionesGuardadas });
+        this.seccionesGuardadas.set({
+          signosVitales: datos.seccionesGuardadas.signosVitales ?? false,
+          antecedentes: datos.seccionesGuardadas.antecedentes ?? false,
+          sintomas: datos.seccionesGuardadas.sintomas ?? false,
+          enfermedades: datos.seccionesGuardadas.enfermedades ?? false,
+          variablesAmpliadas: datos.seccionesGuardadas.variablesAmpliadas ?? false,
+        });
+      }
+      if (datos.variablesAmpliadas) {
+        this.variablesAmpliadas.set(
+          combinarEstadoVariablesAmpliadas(datos.variablesAmpliadas),
+        );
       }
     }
 
@@ -555,6 +605,23 @@ private readonly resultadoDiagnosticoService = inject(
     ).length;
   }
 
+  cantidadVariablesAmpliadas(): number {
+    const actual = this.variablesAmpliadas();
+    return CATALOGO_VARIABLES_AMPLIADAS.filter((v) => variableTieneDatoValido(actual[v.clave]))
+      .length;
+  }
+
+  actualizarVariablesAmpliadas(nuevo: RegistroVariablesAmpliadas): void {
+    this.variablesAmpliadas.set(nuevo);
+    this.cambiosFormulario.update((c) => c + 1);
+    this.seccionesGuardadas.update((estado) => ({
+      ...estado,
+      variablesAmpliadas: false,
+    }));
+    this.resultadoInferencia.set(null);
+    this.errorEvaluacion.set('');
+  }
+
 
   // ===================================================
   // GUARDADO DE SECCIONES
@@ -562,6 +629,19 @@ private readonly resultadoDiagnosticoService = inject(
 
   guardarSeccion(): void {
     const id = this.pestanaActiva();
+
+    if (id === 'variablesAmpliadas') {
+      this.seccionesGuardadas.update(
+        (estado) => ({
+          ...estado,
+          variablesAmpliadas: true,
+        }),
+      );
+      this.mensaje.set(
+        `${this.textoSeccionActual()} guardada correctamente.`,
+      );
+      return;
+    }
 
     const grupo = this.form.get(id);
 
@@ -836,22 +916,33 @@ evaluarModelo(): void {
     frecuenciaRespiratoria: this.numeroONull(svRaw['frecuenciaRespiratoria']),
   };
 
+  const sintomasLista = (raw.sintomas as DatosSintomas).sintomas ?? [];
+  const evidenciasAmpliadas = prepararPayloadEvidenciasAmpliadas(
+    this.variablesAmpliadas(),
+    sintomasLista,
+  );
+  const datosBasicos = this.datosBasicosConsulta();
+
   const datosConsulta: DatosFormularioConsulta = {
     signosVitales,
     antecedentes: raw.antecedentes as DatosAntecedentes,
     sintomas: raw.sintomas as DatosSintomas,
     enfermedades: raw.enfermedades as DatosEnfermedades,
+    variablesAmpliadas: evidenciasAmpliadas,
     seccionesGuardadas: {
       signosVitales: this.seccionesGuardadas()['signosVitales'] ?? false,
       antecedentes: this.seccionesGuardadas()['antecedentes'] ?? false,
       sintomas: this.seccionesGuardadas()['sintomas'] ?? false,
       enfermedades: this.seccionesGuardadas()['enfermedades'] ?? false,
+      variablesAmpliadas: this.seccionesGuardadas()['variablesAmpliadas'] ?? false,
     },
   };
 
   this.diagnosticoService
-    .inferir({
+    .evaluarAmpliado({
       evidencias,
+      evidencias_ampliadas: evidenciasAmpliadas,
+      datos_basicos: datosBasicos,
     })
     .pipe(
       finalize(
@@ -862,24 +953,26 @@ evaluarModelo(): void {
     )
     .subscribe({
       next: (
-        respuesta: RespuestaInferencia,
+        respuestaAmpliada: RespuestaEvaluacionAmpliada,
       ) => {
         /*
-         * Conserva el paciente, todos los datos clínicos
-         * ingresados en el formulario, las evidencias enviadas
-         * y la respuesta real de los cuatro modelos.
+         * Conserva el paciente, los datos clínicos, las evidencias enviadas,
+         * la evaluación clínica de 4 modelos separada y los 12 experimentales.
          */
         this.resultadoDiagnosticoService.guardar({
           paciente,
           datosConsulta,
           evidenciasEnviadas: evidencias,
-          respuesta,
+          respuesta: respuestaAmpliada.evaluacion_clinica,
+          experimentalesEnMejora: respuestaAmpliada.experimentales_en_mejora,
+          cobertura: respuestaAmpliada.cobertura,
+          advertenciaEspecialista: respuestaAmpliada.advertencia_especialista,
           fechaEvaluacion:
             new Date().toISOString(),
         });
 
         this.mensaje.set(
-          'Evaluación probabilística '
+          'Evaluación clínica y experimental '
           + 'completada correctamente.',
         );
 

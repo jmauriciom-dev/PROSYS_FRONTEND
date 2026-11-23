@@ -86,3 +86,72 @@ export interface RespuestaInferencia {
   advertencia: string;
   advertencias_tecnicas?: string[];
 }
+
+export type EstadoVariableAmpliada =
+  | 'valor_registrado'
+  | 'no_presente'
+  | 'no_evaluado'
+  | 'no_disponible';
+
+export interface EvidenciaAmpliadaValor {
+  estado: EstadoVariableAmpliada;
+  valor: string | null;
+}
+
+export interface DatosBasicosConsulta {
+  edad?: number | null;
+  sexo?: string | null;
+  temperatura?: number | null;
+  saturacion_o2?: number | null;
+  frecuencia_respiratoria?: number | null;
+  frecuencia_cardiaca?: number | null;
+}
+
+export interface SolicitudEvaluacionAmpliada {
+  evidencias: EvidenciasBayesianas;
+  evidencias_ampliadas?: Record<string, EvidenciaAmpliadaValor>;
+  datos_basicos?: DatosBasicosConsulta;
+}
+
+export type NivelCompletitudExperimental =
+  | 'interpretable'
+  | 'incompleto'
+  | 'informacion_insuficiente';
+
+export interface ResultadoExperimentalConsulta {
+  modelo_id: string;
+  nombre: string;
+  probabilidad: number | null;
+  probabilidad_porcentaje: number | null;
+  estado: string;
+  evidencias_utilizadas: Record<string, string>;
+  evidencias_faltantes: string[];
+  evidencias_descartadas: EvidenciaDescartada[];
+  completitud_evidencias: number;
+  completitud_porcentaje: number;
+  nivel_completitud: NivelCompletitudExperimental;
+  resultado_interpretable: boolean;
+  advertencias: string[];
+  explicacion_breve: string;
+}
+
+export interface CoberturaEvaluacionAmpliada {
+  clinicos_ejecutados: number;
+  experimentales_ejecutados: number;
+  total_modelos_ejecutados: number;
+}
+
+export interface ErrorModeloEvaluacion {
+  modelo_id: string;
+  grupo: string;
+  error: string;
+}
+
+export interface RespuestaEvaluacionAmpliada {
+  clinicos: ResultadoEnfermedad[];
+  evaluacion_clinica: RespuestaInferencia;
+  experimentales_en_mejora: ResultadoExperimentalConsulta[];
+  cobertura: CoberturaEvaluacionAmpliada;
+  advertencia_especialista: string;
+  errores_modelos?: ErrorModeloEvaluacion[];
+}

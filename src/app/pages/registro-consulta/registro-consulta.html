@@ -114,6 +114,13 @@
           </strong>
           enfermedades
         </span>
+
+        <span>
+          <strong>
+            {{ cantidadVariablesAmpliadas() }}
+          </strong>
+          variables ampliadas
+        </span>
       </div>
 
       <div
@@ -213,6 +220,14 @@
           [form]="
             form.controls.enfermedades
           "
+        />
+      }
+
+      @case ('variablesAmpliadas') {
+        <app-variables-ampliadas
+          [estado]="variablesAmpliadas()"
+          [datosBasicos]="datosBasicosConsulta()"
+          (estadoChange)="actualizarVariablesAmpliadas($event)"
         />
       }
     }

@@ -298,6 +298,34 @@
   color: #334155;
 }
 
+.banner-sintetico-admin {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.banner-sintetico-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.banner-sintetico-meta code {
+  background: rgba(255, 255, 255, 0.75);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #78350f;
+}
+
 .tabs-nav {
   display: flex;
   gap: 8px;

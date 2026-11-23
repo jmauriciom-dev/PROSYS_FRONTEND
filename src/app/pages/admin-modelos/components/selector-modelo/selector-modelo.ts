@@ -18,6 +18,7 @@ const ORDEN_GRUPOS: readonly { tipo: TipoModeloCatalogoAdmin; titulo: string }[]
   { tipo: 'clinico', titulo: 'Clínicos' },
   { tipo: 'epidemiologico', titulo: 'Epidemiológicos' },
   { tipo: 'experimental', titulo: 'Experimentales' },
+  { tipo: 'sintetico_experimental', titulo: 'Sintéticos (en mejora)' },
   { tipo: 'bloqueado', titulo: 'Bloqueados' },
   { tipo: 'conceptual', titulo: 'Conceptuales' },
 ];
@@ -40,6 +41,7 @@ export class SelectorModeloComponent {
     clinico: 0,
     epidemiologico: 0,
     experimental: 0,
+    sintetico_experimental: 0,
     bloqueado: 0,
     conceptual: 0,
   });
@@ -55,6 +57,7 @@ export class SelectorModeloComponent {
     { valor: 'clinico', etiqueta: 'Clínicos' },
     { valor: 'epidemiologico', etiqueta: 'Epidemiológicos' },
     { valor: 'experimental', etiqueta: 'Experimentales' },
+    { valor: 'sintetico_experimental', etiqueta: 'Sintéticos' },
     { valor: 'bloqueado', etiqueta: 'Bloqueados' },
     { valor: 'conceptual', etiqueta: 'Conceptuales' },
   ];

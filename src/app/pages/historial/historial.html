@@ -317,8 +317,57 @@
               <div class="textos-clinicos">
                 <div><strong>Observaciones:</strong><p>{{ det.conclusion_profesional.observaciones }}</p></div>
                 <div><strong>Recomendaciones:</strong><p>{{ det.conclusion_profesional.recomendaciones }}</p></div>
+                @if (
+                  det.conclusion_profesional.consulto_resultados_experimentales
+                  || det.conclusion_profesional.utilizo_resultados_experimentales
+                ) {
+                  <div>
+                    <strong>Revisión de modelos experimentales en mejora:</strong>
+                    <p>
+                      {{
+                        det.conclusion_profesional.utilizo_resultados_experimentales
+                          ? 'Consultados y considerados como apoyo complementario.'
+                          : 'Consultados por el especialista sin emplearse como diagnóstico confirmado.'
+                      }}
+                    </p>
+                  </div>
+                }
               </div>
             </section>
+
+            @if (resultadosExperimentalesSeparados(det).length > 0) {
+              <section class="bloque">
+                <details class="detalle-exp-separado">
+                  <summary>
+                    Modelos experimentales en mejora (guardados por separado,
+                    {{ resultadosExperimentalesSeparados(det).length }})
+                  </summary>
+                  <p class="texto-suave exp-nota-historial">
+                    Resultados experimentales complementarios almacenados de manera independiente; no constituyen diagnóstico confirmado.
+                  </p>
+                  <div class="ranking-detalle">
+                    @for (exp of resultadosExperimentalesSeparados(det); track exp.modelo_id) {
+                      <div class="ranking-fila">
+                        <span class="rank-pos">Exp</span>
+                        <div class="rank-info">
+                          <strong>{{ exp.nombre }}</strong>
+                          <small>
+                            Experimental en mejora · Completitud: {{ porcentajeCompletitudExp(exp.completitud_evidencias) }} %
+                          </small>
+                        </div>
+                        <span class="rank-prob">
+                          {{
+                            exp.completitud_evidencias < 0.5 || exp.probabilidad_porcentaje === null
+                              ? 'Información insuficiente para interpretar este modelo.'
+                              : exp.probabilidad_porcentaje + ' %'
+                          }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                </details>
+              </section>
+            }
 
             <section class="bloque">
               <h3>Síntomas, antecedentes y evidencias</h3>

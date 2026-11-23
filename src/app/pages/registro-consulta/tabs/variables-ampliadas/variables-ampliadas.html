@@ -1,0 +1,299 @@
+<div class="vars-ampliadas-wrapper">
+  <header class="va-banner" role="note">
+    <div class="va-banner-texto">
+      <h2>Captura clínica progresiva</h2>
+      <p>
+        Registra únicamente los hallazgos y pruebas evaluados en consulta.
+        Las variables dejadas en <strong>No evaluado</strong> o <strong>No disponible</strong>
+        no se asumen como «No».
+      </p>
+    </div>
+
+    <div class="va-filtro-condicion">
+      <label for="va-enfoque-modelo">Filtrar variables específicas por sospecha clínica</label>
+      <select
+        id="va-enfoque-modelo"
+        [value]="modeloEnfoque()"
+        (change)="modeloEnfoque.set($any($event.target).value)"
+      >
+        <option value="todos">Todas las condiciones (compartidas primero)</option>
+        @for (m of modelosCatalogo; track m.modeloId) {
+          <option [value]="m.modeloId">{{ m.nombre }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  <section class="va-resumen-completitud" aria-label="Resumen de completitud de variables">
+    <div class="va-stats-barra">
+      <span class="stat-chip ok">
+        Valor registrado: <strong>{{ conteoEstados().registrados }}</strong>
+      </span>
+      <span class="stat-chip ausente">
+        No presente: <strong>{{ conteoEstados().noPresentes }}</strong>
+      </span>
+      <span class="stat-chip pendiente">
+        No evaluado: <strong>{{ conteoEstados().noEvaluados }}</strong>
+      </span>
+      <span class="stat-chip nodisp">
+        No disponible: <strong>{{ conteoEstados().noDisponibles }}</strong>
+      </span>
+    </div>
+
+    <details class="va-modelos-progreso">
+      <summary>
+        <span>Completitud estimada en los 12 modelos experimentales</span>
+        <small>Incluye edad, sexo y signos vitales ya registrados</small>
+      </summary>
+      <div class="va-modelos-grid">
+        @for (m of resumenModelos(); track m.modeloId) {
+          <div
+            class="va-modelo-pill"
+            [class.interpretable]="m.nivel === 'interpretable'"
+            [class.incompleto]="m.nivel === 'incompleto'"
+          >
+            <span class="va-m-nombre">{{ m.nombre }}</span>
+            <strong>{{ m.porcentaje }} % ({{ m.validas }}/{{ m.requeridas }})</strong>
+          </div>
+        }
+      </div>
+    </details>
+  </section>
+
+  <div class="va-secciones">
+    @for (sec of resumenSecciones(); track sec.id) {
+      <section class="va-acordeon" [class.abierta]="seccionesAbiertas()[sec.id]">
+        <button
+          type="button"
+          class="va-acordeon-head"
+          [attr.aria-expanded]="seccionesAbiertas()[sec.id]"
+          (click)="alternarSeccion(sec.id)"
+        >
+          <div>
+            <h3>{{ sec.titulo }}</h3>
+            <p>{{ sec.descripcion }}</p>
+          </div>
+          <div class="va-head-meta">
+            <span class="va-contador">{{ sec.completas }} / {{ sec.total }} registradas</span>
+            <span class="va-chevron" aria-hidden="true">
+              {{ seccionesAbiertas()[sec.id] ? '−' : '+' }}
+            </span>
+          </div>
+        </button>
+
+        @if (seccionesAbiertas()[sec.id]) {
+          <div class="va-acordeon-body">
+            @if (sec.compartidas.length > 0) {
+              <div class="va-subgrupo">
+                <h4>Variables compartidas</h4>
+                <div class="va-variables-grid">
+                  @for (variable of sec.compartidas; track variable.clave) {
+                    @let est = estadoVariable(variable.clave);
+                    <article class="va-card" [class.completa]="est === 'valor_registrado' || est === 'no_presente'">
+                      <div class="va-card-top">
+                        <strong>{{ variable.nombreLegible }}</strong>
+                        <small>{{ etiquetasModelos(variable.modelosAsociados) }}</small>
+                      </div>
+
+                      <div class="va-estados" role="group" [attr.aria-label]="'Estado de ' + variable.nombreLegible">
+                        <button
+                          type="button"
+                          class="estado-btn"
+                          [class.activo]="est === 'valor_registrado'"
+                          (click)="cambiarEstadoVariable(variable, 'valor_registrado')"
+                        >
+                          Valor registrado
+                        </button>
+                        @if (variable.permiteNoPresente) {
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'no_presente'"
+                            (click)="cambiarEstadoVariable(variable, 'no_presente')"
+                          >
+                            No presente
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="estado-btn"
+                          [class.activo]="est === 'no_evaluado'"
+                          (click)="cambiarEstadoVariable(variable, 'no_evaluado')"
+                        >
+                          No evaluado
+                        </button>
+                        <button
+                          type="button"
+                          class="estado-btn"
+                          [class.activo]="est === 'no_disponible'"
+                          (click)="cambiarEstadoVariable(variable, 'no_disponible')"
+                        >
+                          No disponible
+                        </button>
+                      </div>
+
+                      @if (est === 'valor_registrado') {
+                        <div class="va-valor-select">
+                          <label [for]="'sel-' + variable.clave">Valor observado</label>
+                          <select
+                            [id]="'sel-' + variable.clave"
+                            [value]="valorVariable(variable.clave)"
+                            (change)="cambiarValorVariable(variable, $any($event.target).value)"
+                          >
+                            @for (op of variable.opciones; track op.valor) {
+                              <option [value]="op.valor">{{ op.etiqueta }}</option>
+                            }
+                          </select>
+                        </div>
+                      }
+                    </article>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (sec.especificas.length > 0) {
+              @if (modeloEnfoque() === 'todos') {
+                <details class="va-subgrupo-desplegable">
+                  <summary>
+                    Variables específicas por condición ({{ sec.especificas.length }})
+                  </summary>
+                  <div class="va-variables-grid">
+                    @for (variable of sec.especificas; track variable.clave) {
+                      @let est = estadoVariable(variable.clave);
+                      <article class="va-card" [class.completa]="est === 'valor_registrado' || est === 'no_presente'">
+                        <div class="va-card-top">
+                          <strong>{{ variable.nombreLegible }}</strong>
+                          <small>{{ etiquetasModelos(variable.modelosAsociados) }}</small>
+                        </div>
+
+                        <div class="va-estados" role="group" [attr.aria-label]="'Estado de ' + variable.nombreLegible">
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'valor_registrado'"
+                            (click)="cambiarEstadoVariable(variable, 'valor_registrado')"
+                          >
+                            Valor registrado
+                          </button>
+                          @if (variable.permiteNoPresente) {
+                            <button
+                              type="button"
+                              class="estado-btn"
+                              [class.activo]="est === 'no_presente'"
+                              (click)="cambiarEstadoVariable(variable, 'no_presente')"
+                            >
+                              No presente
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'no_evaluado'"
+                            (click)="cambiarEstadoVariable(variable, 'no_evaluado')"
+                          >
+                            No evaluado
+                          </button>
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'no_disponible'"
+                            (click)="cambiarEstadoVariable(variable, 'no_disponible')"
+                          >
+                            No disponible
+                          </button>
+                        </div>
+
+                        @if (est === 'valor_registrado') {
+                          <div class="va-valor-select">
+                            <label [for]="'sel-' + variable.clave">Valor observado</label>
+                            <select
+                              [id]="'sel-' + variable.clave"
+                              [value]="valorVariable(variable.clave)"
+                              (change)="cambiarValorVariable(variable, $any($event.target).value)"
+                            >
+                              @for (op of variable.opciones; track op.valor) {
+                                <option [value]="op.valor">{{ op.etiqueta }}</option>
+                              }
+                            </select>
+                          </div>
+                        }
+                      </article>
+                    }
+                  </div>
+                </details>
+              } @else {
+                <div class="va-subgrupo">
+                  <h4>Variables específicas de {{ nombreModeloPorId(modeloEnfoque()) }}</h4>
+                  <div class="va-variables-grid">
+                    @for (variable of sec.especificas; track variable.clave) {
+                      @let est = estadoVariable(variable.clave);
+                      <article class="va-card" [class.completa]="est === 'valor_registrado' || est === 'no_presente'">
+                        <div class="va-card-top">
+                          <strong>{{ variable.nombreLegible }}</strong>
+                          <small>{{ etiquetasModelos(variable.modelosAsociados) }}</small>
+                        </div>
+
+                        <div class="va-estados" role="group" [attr.aria-label]="'Estado de ' + variable.nombreLegible">
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'valor_registrado'"
+                            (click)="cambiarEstadoVariable(variable, 'valor_registrado')"
+                          >
+                            Valor registrado
+                          </button>
+                          @if (variable.permiteNoPresente) {
+                            <button
+                              type="button"
+                              class="estado-btn"
+                              [class.activo]="est === 'no_presente'"
+                              (click)="cambiarEstadoVariable(variable, 'no_presente')"
+                            >
+                              No presente
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'no_evaluado'"
+                            (click)="cambiarEstadoVariable(variable, 'no_evaluado')"
+                          >
+                            No evaluado
+                          </button>
+                          <button
+                            type="button"
+                            class="estado-btn"
+                            [class.activo]="est === 'no_disponible'"
+                            (click)="cambiarEstadoVariable(variable, 'no_disponible')"
+                          >
+                            No disponible
+                          </button>
+                        </div>
+
+                        @if (est === 'valor_registrado') {
+                          <div class="va-valor-select">
+                            <label [for]="'sel-' + variable.clave">Valor observado</label>
+                            <select
+                              [id]="'sel-' + variable.clave"
+                              [value]="valorVariable(variable.clave)"
+                              (change)="cambiarValorVariable(variable, $any($event.target).value)"
+                            >
+                              @for (op of variable.opciones; track op.valor) {
+                                <option [value]="op.valor">{{ op.etiqueta }}</option>
+                              }
+                            </select>
+                          </div>
+                        }
+                      </article>
+                    }
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

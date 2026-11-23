@@ -32,7 +32,12 @@ export class FichaModeloComponent {
 
   readonly metricasEpi = computed(() => {
     const cat = this.detalleCatalogo();
-    if (!cat || cat.tipo_categoria === 'clinico' || !cat.metricas_epidemiologicas) {
+    if (
+      !cat
+      || cat.tipo_categoria === 'clinico'
+      || cat.tipo_categoria === 'sintetico_experimental'
+      || !cat.metricas_epidemiologicas
+    ) {
       return null;
     }
     const m = cat.metricas_epidemiologicas;
@@ -48,6 +53,27 @@ export class FichaModeloComponent {
       positivos_test: leerCampoNumerico(m, 'positivos_test'),
       umbral_operativo: leerCampoNumerico(m, 'umbral_operativo'),
       estado_umbral: typeof m['estado_umbral'] === 'string' ? m['estado_umbral'] : 'No disponible',
+    };
+  });
+
+  readonly metadatosSinteticosAdmin = computed(() => {
+    const cat = this.detalleCatalogo();
+    if (!cat || cat.tipo_categoria !== 'sintetico_experimental') {
+      return null;
+    }
+    const ms = (cat.metricas_sinteticas_detalle ?? {}) as Record<string, unknown>;
+    const test = (ms['test'] as Record<string, unknown> | undefined) ?? null;
+    return {
+      origen_datos: cat.origen_datos ?? 'SINTETICO',
+      uso_clinico_validado: cat.uso_clinico_validado ?? false,
+      validacion_clinica: cat.validacion_clinica ?? false,
+      version_generador: cat.version_generador ?? '1.0.0',
+      cantidad_registros_sinteticos: cat.cantidad_registros_sinteticos ?? 20000,
+      banner_sintetico:
+        cat.banner_sintetico
+        ?? 'Entrenado con datos sintéticos. Las métricas no representan rendimiento clínico real.',
+      pr_auc: leerCampoNumerico(test, 'pr_auc'),
+      prevalencia_sintetica: leerCampoNumerico(test, 'prevalencia_observada'),
     };
   });
 

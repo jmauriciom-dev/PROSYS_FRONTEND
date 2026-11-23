@@ -456,3 +456,13 @@ tr.fila-nueva {
   display: flex;
   justify-content: flex-end;
 }
+
+.detalle-exp-separado summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.exp-nota-historial {
+  margin: 6px 0 10px;
+}
