@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
+  InfoVisualCategoriaNodo,
   NodoModeloAdmin,
   RespuestaSimulacionAdmin,
+  VISUAL_CATEGORIA_NODO,
 } from '../../../../core/models/admin-modelos';
 
 @Component({
@@ -29,6 +31,12 @@ export class InspectorNodoComponent {
     return mapa;
   });
 
+  readonly visualCategoria = computed<InfoVisualCategoriaNodo>(() => {
+    const actual = this.nodo();
+    if (!actual) return VISUAL_CATEGORIA_NODO.otra;
+    return VISUAL_CATEGORIA_NODO[actual.categoria] ?? VISUAL_CATEGORIA_NODO.otra;
+  });
+
   readonly estadoSimulacion = computed(() => {
     const actual = this.nodo();
     const sim = this.simulacion();
@@ -37,14 +45,14 @@ export class InspectorNodoComponent {
     if (actual.id === sim.objetivo) {
       return {
         tipo: 'objetivo',
-        texto: `Probabilidad estimada: ${sim.probabilidad_porcentaje.toFixed(2)}% (Presencia)`,
+        texto: `Probabilidad estimada: ${sim.probabilidad_porcentaje.toFixed(2)}%`,
       };
     }
 
     if (actual.id in sim.evidencias_utilizadas) {
       return {
         tipo: 'usada',
-        texto: `Evidencia utilizada: ${String(sim.evidencias_utilizadas[actual.id])}`,
+        texto: `Evidencia aplicada: ${String(sim.evidencias_utilizadas[actual.id])}`,
       };
     }
 
@@ -60,7 +68,7 @@ export class InspectorNodoComponent {
 
     return {
       tipo: 'omitida',
-      texto: 'Sin evidencia ingresada en esta simulación.',
+      texto: 'Sin evidencia fijada en la simulación actual.',
     };
   });
 

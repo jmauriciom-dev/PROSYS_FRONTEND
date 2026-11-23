@@ -1,16 +1,16 @@
 <section class="simulador-panel" aria-label="Simulación técnica del modelo">
-  <div class="aviso-contexto-sim" role="note">
-    <div class="aviso-linea">
+  <div class="sim-nota-superior" role="note">
+    <div class="sim-nota-linea">
       <i class="fa-solid fa-flask" aria-hidden="true"></i>
       <span>
-        <strong>Simulación técnica del modelo:</strong>
-        no crea consulta, no modifica historial, no modifica el archivo PKL y no constituye diagnóstico.
+        <strong>Simulación técnica en memoria:</strong>
+        no crea consulta, no modifica historial, no altera el archivo PKL y no constituye diagnóstico.
       </span>
     </div>
     <details class="ver-limitaciones">
-      <summary>Ver limitaciones</summary>
+      <summary>Limitaciones</summary>
       <ul>
-        <li>Los resultados corresponden a inferencia probabilística de prueba en memoria para uso administrativo.</li>
+        <li>Inferencia probabilística de prueba con fines de verificación técnica administrativa.</li>
         @for (lim of detalle().limitaciones; track lim) {
           <li>{{ lim }}</li>
         }
@@ -22,14 +22,17 @@
     <form class="simulador-form" [formGroup]="form" (ngSubmit)="enviarSimulacion()">
       <header class="form-header">
         <h3>Evidencias para {{ detalle().nombre_legible }}</h3>
-        <p>Selecciona estados reales del modelo o deja variables sin evidencia para evaluar inferencia marginal.</p>
+        <p>Fija estados observados o deja variables vacías para inferencia marginal.</p>
       </header>
 
       <div class="campos-grid">
         @for (nodo of nodosEvidencia(); track nodo.id) {
           <div class="campo-control">
             <label [for]="'sim-' + nodo.id">
-              {{ nodo.nombre_legible }}
+              <span class="label-nombre">
+                <span class="cat-dot" [style.background]="colorCategoria(nodo.categoria)" aria-hidden="true"></span>
+                {{ nodo.nombre_legible }}
+              </span>
               <code>{{ nodo.id }}</code>
             </label>
             <select [id]="'sim-' + nodo.id" [formControlName]="nodo.id">
@@ -45,7 +48,7 @@
       <div class="form-acciones">
         <button type="submit" class="btn-primario" [disabled]="cargando()">
           <i class="fa-solid fa-play" aria-hidden="true"></i>
-          {{ cargando() ? 'Ejecutando inferencia...' : 'Ejecutar simulación' }}
+          {{ cargando() ? 'Calculando inferencia…' : 'Ejecutar simulación' }}
         </button>
         <button type="button" class="btn-secundario" [disabled]="cargando()" (click)="limpiarFormulario()">
           Limpiar evidencias
@@ -59,10 +62,10 @@
       }
 
       @if (simulacion(); as sim) {
-        <div class="resultado-card">
+        <div class="resultado-card" aria-live="polite">
           <div class="resultado-top">
             <div>
-              <span class="sublabel">Variable objetivo: {{ sim.objetivo }}</span>
+              <span class="sublabel">Variable objetivo · {{ sim.objetivo }}</span>
               <h3>{{ sim.nombre_legible }}</h3>
             </div>
             <span class="senal-badge" [class.positiva]="sim.senal_probabilistica_positiva">
@@ -74,26 +77,40 @@
             </span>
           </div>
 
+          <div class="prob-hero">
+            <div class="prob-hero-cifra">
+              <strong>{{ sim.probabilidad_porcentaje | number: '1.2-2' }}%</strong>
+              <span>Probabilidad de presencia ({{ sim.probabilidad_presencia | number: '1.4-6' }})</span>
+            </div>
+            <div class="barra-track" aria-hidden="true">
+              <div
+                class="barra-fill"
+                [class.positiva]="sim.senal_probabilistica_positiva"
+                [style.width.%]="porcentajeBarra(sim.probabilidad_porcentaje)"
+              ></div>
+              <span
+                class="barra-umbral"
+                [style.left.%]="porcentajeBarra(sim.umbral_experimental * 100)"
+                title="Umbral experimental"
+              ></span>
+            </div>
+          </div>
+
           <div class="prob-grid">
             <div class="prob-box">
-              <span>Probabilidad de presencia</span>
-              <strong>{{ sim.probabilidad_porcentaje | number: '1.2-2' }}%</strong>
-              <small>({{ sim.probabilidad_presencia | number: '1.4-6' }})</small>
-            </div>
-            <div class="prob-box">
-              <span>Probabilidad de ausencia</span>
+              <span>Ausencia</span>
               <strong>{{ porcentajeAusencia(sim) | number: '1.2-2' }}%</strong>
-              <small>({{ sim.probabilidad_ausencia | number: '1.4-6' }})</small>
+              <small>{{ sim.probabilidad_ausencia | number: '1.4-6' }}</small>
             </div>
             <div class="prob-box">
               <span>Umbral experimental</span>
               <strong>{{ (sim.umbral_experimental * 100) | number: '1.1-2' }}%</strong>
-              <small>({{ sim.umbral_experimental | number: '1.2-4' }})</small>
+              <small>{{ sim.umbral_experimental | number: '1.2-4' }}</small>
             </div>
             <div class="prob-box">
               <span>Ejecución</span>
               <strong>{{ sim.duracion_ms | number: '1.1-2' }} ms</strong>
-              <small>Versión v{{ sim.version }}</small>
+              <small>v{{ sim.version }}</small>
             </div>
           </div>
 
@@ -122,9 +139,9 @@
               }
             </div>
 
-            <div>
-              <h4>Evidencias descartadas ({{ sim.evidencias_descartadas.length }})</h4>
-              @if (sim.evidencias_descartadas.length > 0) {
+            @if (sim.evidencias_descartadas.length > 0) {
+              <div>
+                <h4>Evidencias descartadas ({{ sim.evidencias_descartadas.length }})</h4>
                 <ul class="lista-descartadas">
                   @for (desc of sim.evidencias_descartadas; track (desc.variable ?? '') + ':' + (desc.motivo ?? '')) {
                     <li>
@@ -133,10 +150,8 @@
                     </li>
                   }
                 </ul>
-              } @else {
-                <p class="texto-suave">Ninguna evidencia fue descartada.</p>
-              }
-            </div>
+              </div>
+            }
           </div>
 
           <button type="button" class="btn-grafo" (click)="irAlGrafo.emit()">
@@ -146,11 +161,10 @@
         </div>
       } @else {
         <div class="resultado-vacio">
-          <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
           <h4>Listo para simular</h4>
           <p>
-            Ejecuta una inferencia de prueba con VariableElimination de pgmpy para observar
-            probabilidades reales de presencia/ausencia, comparación con el umbral y estado de cada variable.
+            Ejecuta una inferencia de prueba en memoria para consultar probabilidades de presencia/ausencia, comparación con el umbral y estado de cada variable en la red.
           </p>
         </div>
       }

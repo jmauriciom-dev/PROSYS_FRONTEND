@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import {
   ResumenCatalogoModeloAdmin,
   TipoModeloCatalogoAdmin,
-  traducirEstadoEstructura,
-  traducirTipoCategoria,
+  traducirEtiquetaEstadoCorta,
 } from '../../../../core/models/admin-modelos';
 
 export type FiltroCategoriaNavegador = 'todos' | TipoModeloCatalogoAdmin;
@@ -16,11 +15,21 @@ interface GrupoCatalogoNavegador {
 
 const ORDEN_GRUPOS: readonly { tipo: TipoModeloCatalogoAdmin; titulo: string }[] = [
   { tipo: 'clinico', titulo: 'Clínicos' },
+  { tipo: 'sintetico_experimental', titulo: 'Sintéticos en mejora' },
   { tipo: 'epidemiologico', titulo: 'Epidemiológicos' },
   { tipo: 'experimental', titulo: 'Experimentales' },
-  { tipo: 'sintetico_experimental', titulo: 'Sintéticos (en mejora)' },
   { tipo: 'bloqueado', titulo: 'Bloqueados' },
   { tipo: 'conceptual', titulo: 'Conceptuales' },
+];
+
+const OPCIONES_FILTRO: readonly { valor: FiltroCategoriaNavegador; etiqueta: string }[] = [
+  { valor: 'todos', etiqueta: 'Todos' },
+  { valor: 'clinico', etiqueta: 'Clínicos' },
+  { valor: 'sintetico_experimental', etiqueta: 'Sintéticos en mejora' },
+  { valor: 'epidemiologico', etiqueta: 'Epidemiológicos' },
+  { valor: 'experimental', etiqueta: 'Experimentales' },
+  { valor: 'bloqueado', etiqueta: 'Bloqueados' },
+  { valor: 'conceptual', etiqueta: 'Conceptuales' },
 ];
 
 @Component({
@@ -52,20 +61,21 @@ export class SelectorModeloComponent {
 
   readonly drawerMovilAbierto = signal<boolean>(false);
 
-  readonly filtrosOpciones: readonly { valor: FiltroCategoriaNavegador; etiqueta: string }[] = [
-    { valor: 'todos', etiqueta: 'Todos' },
-    { valor: 'clinico', etiqueta: 'Clínicos' },
-    { valor: 'epidemiologico', etiqueta: 'Epidemiológicos' },
-    { valor: 'experimental', etiqueta: 'Experimentales' },
-    { valor: 'sintetico_experimental', etiqueta: 'Sintéticos' },
-    { valor: 'bloqueado', etiqueta: 'Bloqueados' },
-    { valor: 'conceptual', etiqueta: 'Conceptuales' },
-  ];
+  /** Muestra únicamente 'Todos' y categorías con al menos 1 modelo real. */
+  readonly filtrosVisibles = computed(() => {
+    const conteos = this.conteosPorCategoria();
+    return OPCIONES_FILTRO.filter(
+      (opt) => opt.valor === 'todos' || (conteos[opt.valor] ?? 0) > 0,
+    );
+  });
+
+  readonly modeloActivo = computed<ResumenCatalogoModeloAdmin | null>(() => {
+    const clave = this.modeloSeleccionado();
+    return this.modelos().find((m) => m.clave === clave) ?? null;
+  });
 
   readonly modeloActivoNombre = computed<string>(() => {
-    const clave = this.modeloSeleccionado();
-    const encontrado = this.modelos().find((m) => m.clave === clave);
-    return encontrado?.nombre ?? 'Seleccionar modelo';
+    return this.modeloActivo()?.nombre ?? 'Seleccionar modelo';
   });
 
   readonly gruposVisibles = computed<GrupoCatalogoNavegador[]>(() => {
@@ -94,11 +104,15 @@ export class SelectorModeloComponent {
     this.cambiarBusqueda.emit('');
   }
 
-  tipoLegible(tipo: TipoModeloCatalogoAdmin): string {
-    return traducirTipoCategoria(tipo);
+  nombreLimpio(modelo: ResumenCatalogoModeloAdmin): string {
+    return modelo.nombre.replace(/\s*\(Sintético\)\s*$/i, '').trim() || modelo.nombre;
   }
 
-  estadoEstructural(tienePkl: boolean, validado: boolean): string {
-    return traducirEstadoEstructura(tienePkl, validado);
+  etiquetaCorta(tipo: TipoModeloCatalogoAdmin): string {
+    return traducirEtiquetaEstadoCorta(tipo);
+  }
+
+  requiereAvisoEstructura(modelo: ResumenCatalogoModeloAdmin): boolean {
+    return !modelo.tiene_pkl || !modelo.validado;
   }
 }

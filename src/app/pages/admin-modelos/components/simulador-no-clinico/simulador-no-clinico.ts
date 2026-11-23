@@ -9,9 +9,11 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
+  CategoriaNodo,
   DetalleCatalogoModeloAdmin,
   NodoModeloAdmin,
   RespuestaSimulacionCatalogoAdmin,
+  VISUAL_CATEGORIA_NODO,
 } from '../../../../core/models/admin-modelos';
 
 @Component({
@@ -35,6 +37,10 @@ export class SimuladorNoClinicoComponent {
     const det = this.detalle();
     return det.nodos.filter((n) => !n.es_objetivo && n.id !== det.objetivo);
   });
+
+  readonly esSintetico = computed<boolean>(
+    () => this.detalle().tipo_categoria === 'sintetico_experimental',
+  );
 
   formulario = new FormGroup<Record<string, FormControl<string>>>({});
 
@@ -66,6 +72,14 @@ export class SimuladorNoClinicoComponent {
       valor: String(valor),
     }));
   });
+
+  colorCategoria(cat: CategoriaNodo): string {
+    return (VISUAL_CATEGORIA_NODO[cat] ?? VISUAL_CATEGORIA_NODO.otra).acento;
+  }
+
+  porcentajeBarra(valor: number): number {
+    return Math.max(0, Math.min(100, valor));
+  }
 
   ejecutar(): void {
     const raw = this.formulario.getRawValue();

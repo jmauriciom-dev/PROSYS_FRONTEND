@@ -9,8 +9,10 @@ import {
   signal,
 } from '@angular/core';
 import {
+  CategoriaNodo,
   NodoModeloAdmin,
   TablaCpdAdmin,
+  VISUAL_CATEGORIA_NODO,
 } from '../../../../core/models/admin-modelos';
 
 @Component({
@@ -55,10 +57,27 @@ export class TablaCpdComponent {
     });
   }
 
+  colorCategoria(cat: CategoriaNodo): string {
+    return (VISUAL_CATEGORIA_NODO[cat] ?? VISUAL_CATEGORIA_NODO.otra).acento;
+  }
+
+  fondoCeldaProb(valor: number): string {
+    const seguro = Math.max(0, Math.min(1, Number.isFinite(valor) ? valor : 0));
+    if (seguro < 0.05) return 'transparent';
+    const alpha = (0.04 + seguro * 0.14).toFixed(3);
+    return `rgba(24, 87, 181, ${alpha})`;
+  }
+
   onSeleccionarNodo(evento: Event): void {
     const select = evento.target as HTMLSelectElement | null;
     if (select?.value) {
       this.cambiarNodo.emit(select.value);
+    }
+  }
+
+  elegirNodoPill(nodoId: string): void {
+    if (nodoId !== this.nodoSeleccionado()) {
+      this.cambiarNodo.emit(nodoId);
     }
   }
 

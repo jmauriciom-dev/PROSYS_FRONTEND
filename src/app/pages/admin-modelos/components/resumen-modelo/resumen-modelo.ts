@@ -1,9 +1,13 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
+  CategoriaNodo,
   DetalleCatalogoModeloAdmin,
+  InfoVisualCategoriaNodo,
+  NodoModeloAdmin,
   traducirEstadoEstructura,
   traducirEstadoModelo,
+  VISUAL_CATEGORIA_NODO,
 } from '../../../../core/models/admin-modelos';
 
 function leerNumero(
@@ -24,6 +28,11 @@ function leerObjeto(
   return typeof val === 'object' && val !== null ? (val as Record<string, unknown>) : null;
 }
 
+interface GrupoVariablesResumen {
+  info: InfoVisualCategoriaNodo;
+  nodos: NodoModeloAdmin[];
+}
+
 @Component({
   selector: 'app-resumen-modelo',
   standalone: true,
@@ -34,58 +43,82 @@ function leerObjeto(
 })
 export class ResumenModeloComponent {
   readonly detalle = input.required<DetalleCatalogoModeloAdmin>();
+  readonly abrirEstructura = output<void>();
 
   readonly queEstima = computed<string>(() => {
     const det = this.detalle();
     switch (det.tipo_categoria) {
       case 'clinico':
-        return `Probabilidad experimental de ${det.nombre_legible} según las evidencias compatibles con la red (${det.objetivo}).`;
+        return `Estima la probabilidad experimental de ${det.nombre_legible} a partir de los signos, síntomas y antecedentes compatibles con la red (${det.objetivo}).`;
       case 'epidemiologico':
-        return `Probabilidad poblacional estimada de registro CIE-10 compatible con ${det.nombre_legible} en SUSALUD según edad, sexo y mes (${det.objetivo}).`;
+        return `Estima la probabilidad poblacional de registro CIE-10 compatible con ${det.nombre_legible} en SUSALUD según edad, sexo y mes (${det.objetivo}).`;
       case 'experimental':
-        return `Asociación probabilística exploratoria para ${det.nombre_legible} en prestaciones SUSALUD (${det.objetivo}).`;
+        return `Describe la asociación probabilística exploratoria para ${det.nombre_legible} en prestaciones SUSALUD (${det.objetivo}).`;
       case 'sintetico_experimental':
-        return `Modelo bayesiano sintético experimental (${det.objetivo}) ejecutado de forma complementaria en consulta sin integrar el ranking clínico principal.`;
+        return `Red bayesiana sintética experimental (${det.objetivo}) en proceso de mejora. Se inspecciona de forma complementaria sin integrar el ranking clínico principal.`;
       case 'bloqueado':
-        return `Modelo bloqueado para inferencia de ${det.nombre_legible} (${det.objetivo}); disponible solo para inspección de estructura y métricas.`;
+        return `Modelo bloqueado para inferencia de ${det.nombre_legible} (${det.objetivo}); disponible únicamente para inspección estructural y de métricas.`;
       case 'conceptual':
-        return `Diseño conceptual no entrenado para ${det.nombre_legible} (${det.objetivo}).`;
+        return `Especificación conceptual aún no entrenada para ${det.nombre_legible} (${det.objetivo}).`;
     }
   });
 
-  readonly entradasPrincipales = computed<string>(() => {
+  readonly gruposVariables = computed<GrupoVariablesResumen[]>(() => {
     const det = this.detalle();
-    if (det.tipo_categoria === 'conceptual') {
-      const req = det.diseno_conceptual?.variables_clinicas_requeridas ?? [];
-      return req.length > 0
-        ? req.join(' · ')
-        : 'Variables clínicas requeridas pendientes de cohorte.';
+    const variables = det.nodos.filter((n) => !n.es_objetivo && n.id !== det.objetivo);
+    const mapa = new Map<CategoriaNodo, NodoModeloAdmin[]>();
+    for (const v of variables) {
+      const arr = mapa.get(v.categoria) ?? [];
+      arr.push(v);
+      mapa.set(v.categoria, arr);
     }
-    const legibles = det.nodos
-      .filter((n) => !n.es_objetivo && n.id !== det.objetivo)
-      .map((n) => n.nombre_legible);
-    return legibles.length > 0
-      ? legibles.join(' · ')
-      : det.variables_evidencia.join(' · ');
+    return Array.from(mapa.entries())
+      .map(([cat, nodos]) => ({
+        info: VISUAL_CATEGORIA_NODO[cat] ?? VISUAL_CATEGORIA_NODO.otra,
+        nodos,
+      }))
+      .sort((a, b) => a.info.orden - b.info.orden);
+  });
+
+  readonly variablesConceptuales = computed<string[]>(() => {
+    const det = this.detalle();
+    if (det.tipo_categoria !== 'conceptual') return [];
+    return det.diseno_conceptual?.variables_clinicas_requeridas ?? [];
   });
 
   readonly fuentePoblacion = computed<string>(() => {
     const det = this.detalle();
     switch (det.tipo_categoria) {
       case 'clinico':
-        return 'Cohorte clínica de desarrollo ProSys · Probabilidad de ausencia y presencia';
+        return 'Cohorte clínica de desarrollo ProSys';
       case 'epidemiologico':
-        return 'Fuente: SUSALUD TEDEF 2025 · Asociación demográfica y temporal';
+        return 'Fuente: SUSALUD TEDEF 2025';
       case 'experimental':
-        return 'Fuente: SUSALUD TEDEF 2025 · Uso: inspección administrativa';
+        return 'Fuente: SUSALUD TEDEF 2025 · Inspección administrativa';
       case 'sintetico_experimental':
-        return `Origen: SINTETICO (${det.cantidad_registros_sinteticos ?? 20000} registros sintéticos · Generador v${det.version_generador ?? '1.0.0'})`;
+        return `Origen: SINTETICO · ${det.cantidad_registros_sinteticos ?? 20000} registros · Generador v${det.version_generador ?? '1.0.0'}`;
       case 'bloqueado':
         return 'Fuente: SUSALUD TEDEF 2025 · No disponible para simulación';
       case 'conceptual': {
         const pac = det.diseno_conceptual?.pacientes_reales ?? 2;
-        return `No disponible para simulación · ${pac} pacientes reales · Sin archivo PKL`;
+        return `${pac} pacientes reales · Sin archivo PKL`;
       }
+    }
+  });
+
+  readonly naturalezaMetricas = computed<string>(() => {
+    const det = this.detalle();
+    switch (det.tipo_categoria) {
+      case 'clinico':
+        return 'Evaluación interna sobre partición de prueba clínica (no validación prospectiva)';
+      case 'sintetico_experimental':
+        return 'Métricas calculadas sobre datos sintéticos; no representan rendimiento clínico real';
+      case 'epidemiologico':
+      case 'experimental':
+      case 'bloqueado':
+        return 'Evaluación poblacional sobre registros históricos SUSALUD TEDEF 2025';
+      case 'conceptual':
+        return 'Sin entrenamiento ni métricas empíricas';
     }
   });
 

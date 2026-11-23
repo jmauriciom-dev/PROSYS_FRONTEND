@@ -8,7 +8,117 @@ export type CategoriaNodo =
 
 export type TabExploradorModelos = 'resumen' | 'estructura' | 'cpds' | 'simulador' | 'ficha';
 
-export type TipoLayoutGrafo = 'breadthfirst' | 'cose' | 'circle';
+export type TipoLayoutGrafo =
+  | 'adaptativo'
+  | 'agrupado'
+  | 'radial'
+  | 'jerarquico'
+  | 'organico';
+
+export interface InfoVisualCategoriaNodo {
+  categoria: CategoriaNodo;
+  etiqueta: string;
+  etiquetaPlural: string;
+  acento: string;
+  fondo: string;
+  fondoGradiente: string;
+  borde: string;
+  texto: string;
+  icono: string;
+  orden: number;
+}
+
+export const VISUAL_CATEGORIA_NODO: Record<CategoriaNodo, InfoVisualCategoriaNodo> = {
+  objetivo: {
+    categoria: 'objetivo',
+    etiqueta: 'Resultado',
+    etiquetaPlural: 'Resultado',
+    acento: '#1857b5',
+    fondo: '#133d78',
+    fondoGradiente: '#0d2b57',
+    borde: '#3b82f6',
+    texto: '#ffffff',
+    icono: 'fa-solid fa-bullseye',
+    orden: 0,
+  },
+  demografica: {
+    categoria: 'demografica',
+    etiqueta: 'Demográfica',
+    etiquetaPlural: 'Demográficas',
+    acento: '#6d28d9',
+    fondo: '#fbf9ff',
+    fondoGradiente: '#f1ebff',
+    borde: '#8b5cf6',
+    texto: '#3b1d7a',
+    icono: 'fa-solid fa-user-tag',
+    orden: 1,
+  },
+  antecedente: {
+    categoria: 'antecedente',
+    etiqueta: 'Antecedente',
+    etiquetaPlural: 'Antecedentes',
+    acento: '#b45309',
+    fondo: '#fffdf7',
+    fondoGradiente: '#fef3db',
+    borde: '#d97706',
+    texto: '#713f12',
+    icono: 'fa-solid fa-clock-rotate-left',
+    orden: 2,
+  },
+  sintoma: {
+    categoria: 'sintoma',
+    etiqueta: 'Síntoma',
+    etiquetaPlural: 'Síntomas',
+    acento: '#0369a1',
+    fondo: '#f8fcff',
+    fondoGradiente: '#e7f4ff',
+    borde: '#0284c7',
+    texto: '#0c4a6e',
+    icono: 'fa-solid fa-notes-medical',
+    orden: 3,
+  },
+  signo_vital: {
+    categoria: 'signo_vital',
+    etiqueta: 'Signo vital',
+    etiquetaPlural: 'Signos vitales',
+    acento: '#0f766e',
+    fondo: '#f5fdfb',
+    fondoGradiente: '#e3f7f1',
+    borde: '#0d9488',
+    texto: '#115e59',
+    icono: 'fa-solid fa-heart-pulse',
+    orden: 4,
+  },
+  otra: {
+    categoria: 'otra',
+    etiqueta: 'Prueba / criterio',
+    etiquetaPlural: 'Pruebas y criterios',
+    acento: '#475569',
+    fondo: '#fafcfe',
+    fondoGradiente: '#edf2f7',
+    borde: '#64748b',
+    texto: '#1e293b',
+    icono: 'fa-solid fa-microscope',
+    orden: 5,
+  },
+};
+
+export function traducirEtiquetaEstadoCorta(tipo: TipoModeloCatalogoAdmin): string {
+  switch (tipo) {
+    case 'clinico':
+      return 'Clínico';
+    case 'sintetico_experimental':
+      return 'Experimental en mejora';
+    case 'epidemiologico':
+      return 'Epidemiológico';
+    case 'experimental':
+      return 'Experimental';
+    case 'bloqueado':
+      return 'Bloqueado';
+    case 'conceptual':
+      return 'Diseño conceptual';
+  }
+}
 
 export interface ResumenModeloAdmin {
   clave: string;
