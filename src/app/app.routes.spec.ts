@@ -237,8 +237,22 @@ describe('Arquitectura de rutas lazy y guards de ProSys', () => {
     });
     const fixture = TestBed.createComponent(CatalogoCie10);
     fixture.detectChanges();
-    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    const el = fixture.nativeElement as HTMLElement;
+    const texto = el.textContent ?? '';
     expect(texto).toContain('Neumonía');
     expect(texto).toContain('J12–J18');
+
+    // Al seleccionar otra afección, el detalle inline aparece directamente debajo de esa tarjeta
+    const items = Array.from(el.querySelectorAll<HTMLElement>('.disease-item'));
+    expect(items[0].querySelector('.detail-inline')?.textContent).toContain('Neumonía');
+    (items[2].querySelector('.disease-card') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(items[0].querySelector('.detail-inline')).toBeNull();
+    expect(items[2].querySelector('.detail-inline')?.textContent).toContain('EPOC');
+
+    // Al volver a pulsar la misma afección en vista compacta, el detalle inline se repliega
+    (items[2].querySelector('.disease-card') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(items[2].querySelector('.detail-inline')).toBeNull();
   });
 });

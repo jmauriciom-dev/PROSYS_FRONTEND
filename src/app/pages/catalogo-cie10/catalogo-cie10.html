@@ -25,31 +25,54 @@
       @for (opcion of grupos; track opcion) { <button type="button" [class.active]="grupo() === opcion" [attr.aria-pressed]="grupo() === opcion" (click)="grupo.set(opcion)">{{ opcion }}</button> }
     </div>
 
+    <ng-template #fichaDetalle let-afeccion let-sufijoId="sufijoId">
+      <article class="detail" aria-live="polite" [attr.aria-labelledby]="'titulo-' + afeccion.id + sufijoId">
+        <div class="detail-head"><span class="detail-code">CIE-10 · {{ afeccion.codigo }}</span><span class="state" [class.pending]="afeccion.estado === 'experimental'"><span></span>{{ afeccion.estado === 'integrado' ? 'Modelo principal' : 'Experimental en mejora' }}</span></div>
+        <div class="detail-icon"><i class="fa-solid fa-lungs" aria-hidden="true"></i></div>
+        <span class="detail-group">{{ afeccion.grupo }} / {{ afeccion.zona }}</span>
+        <h3 [id]="'titulo-' + afeccion.id + sufijoId">{{ afeccion.nombre }}</h3>
+        <p class="description">{{ afeccion.descripcion }}</p>
+        <div class="divider"></div>
+        <h4>Manifestaciones posibles</h4>
+        <p class="helper">Pueden aparecer también en otras enfermedades; no confirman una condición por sí solas.</p>
+        <div class="manifestations">@for (manifestacion of afeccion.manifestaciones; track manifestacion) { <span>{{ manifestacion }}</span> }</div>
+        <div class="detail-footer"><a [href]="enlaceOms(afeccion.codigoOms)" target="_blank" rel="noopener noreferrer">Consultar clasificación OMS <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><small>El código mostrado puede representar una familia. La codificación específica depende del caso.</small></div>
+      </article>
+    </ng-template>
+
     <div class="explorer-grid">
       <div class="catalog-list" aria-label="Afecciones respiratorias">
         @for (afeccion of filtradas(); track afeccion.id) {
-          <button type="button" class="disease-card" [class.selected]="seleccionada()?.id === afeccion.id" [attr.aria-pressed]="seleccionada()?.id === afeccion.id" (click)="idSeleccionado.set(afeccion.id)">
-            <span class="code">{{ afeccion.codigo }}</span><span class="disease-copy"><strong>{{ afeccion.nombre }}</strong><small>{{ afeccion.grupo }} · {{ afeccion.zona }}</small></span>
-            <span class="model-dot" [class.pending]="afeccion.estado === 'experimental'" [attr.aria-label]="afeccion.estado === 'integrado' ? 'Modelo principal' : 'Modelo experimental en mejora'"></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-          </button>
+          @let esActiva = seleccionada()?.id === afeccion.id;
+          @let inlineAbierto = esActiva && idInlineOculto() !== afeccion.id;
+          <div class="disease-item" [class.expanded]="inlineAbierto">
+            <button
+              type="button"
+              class="disease-card"
+              [class.selected]="esActiva"
+              [class.inline-open]="inlineAbierto"
+              [attr.aria-pressed]="esActiva"
+              [attr.aria-expanded]="inlineAbierto"
+              (click)="seleccionar(afeccion.id)"
+            >
+              <span class="code">{{ afeccion.codigo }}</span><span class="disease-copy"><strong>{{ afeccion.nombre }}</strong><small>{{ afeccion.grupo }} · {{ afeccion.zona }}</small></span>
+              <span class="model-dot" [class.pending]="afeccion.estado === 'experimental'" [attr.aria-label]="afeccion.estado === 'integrado' ? 'Modelo principal' : 'Modelo experimental en mejora'"></span><i class="fa-solid fa-chevron-right chevron-icon" aria-hidden="true"></i>
+            </button>
+            @if (inlineAbierto) {
+              <div class="detail-inline">
+                <ng-container *ngTemplateOutlet="fichaDetalle; context: { $implicit: afeccion, sufijoId: '-inline' }" />
+              </div>
+            }
+          </div>
         } @empty {
           <div class="empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><strong>Sin coincidencias</strong><p>Prueba otro nombre, código o filtro.</p><button type="button" (click)="limpiar()">Limpiar filtros</button></div>
         }
       </div>
-      @if (seleccionada(); as afeccion) {
-        <article class="detail" aria-live="polite" [attr.aria-labelledby]="'titulo-' + afeccion.id">
-          <div class="detail-head"><span class="detail-code">CIE-10 · {{ afeccion.codigo }}</span><span class="state" [class.pending]="afeccion.estado === 'experimental'"><span></span>{{ afeccion.estado === 'integrado' ? 'Modelo principal' : 'Experimental en mejora' }}</span></div>
-          <div class="detail-icon"><i class="fa-solid fa-lungs" aria-hidden="true"></i></div>
-          <span class="detail-group">{{ afeccion.grupo }} / {{ afeccion.zona }}</span>
-          <h3 [id]="'titulo-' + afeccion.id">{{ afeccion.nombre }}</h3>
-          <p class="description">{{ afeccion.descripcion }}</p>
-          <div class="divider"></div>
-          <h4>Manifestaciones posibles</h4>
-          <p class="helper">Pueden aparecer también en otras enfermedades; no confirman una condición por sí solas.</p>
-          <div class="manifestations">@for (manifestacion of afeccion.manifestaciones; track manifestacion) { <span>{{ manifestacion }}</span> }</div>
-          <div class="detail-footer"><a [href]="enlaceOms(afeccion.codigoOms)" target="_blank" rel="noopener noreferrer">Consultar clasificación OMS <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><small>El código mostrado puede representar una familia. La codificación específica depende del caso.</small></div>
-        </article>
-      } @else { <div class="detail empty-detail">Selecciona otro filtro para ver la ficha de una afección.</div> }
+      <div class="detail-desktop">
+        @if (seleccionada(); as afeccion) {
+          <ng-container *ngTemplateOutlet="fichaDetalle; context: { $implicit: afeccion, sufijoId: '' }" />
+        } @else { <div class="detail empty-detail">Selecciona otro filtro para ver la ficha de una afección.</div> }
+      </div>
     </div>
   </section>
   <footer class="catalog-footer">Información general para consulta educativa. Clasificación: <a href="https://www.who.int/standards/classifications/classification-of-diseases/" target="_blank" rel="noopener noreferrer">OMS CIE-10</a>. Descripciones clínicas resumidas con apoyo de <a href="https://medlineplus.gov/spanish/" target="_blank" rel="noopener noreferrer">MedlinePlus</a>.</footer>
