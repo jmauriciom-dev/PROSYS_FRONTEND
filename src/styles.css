@@ -31,6 +31,15 @@
     "Segoe UI",
     Arial,
     sans-serif;
+
+  /* Escala tipográfica centralizada */
+  --font-size-xs: 0.75rem;      /* 12px: etiquetas auxiliares y encabezados de tabla */
+  --font-size-caption: 0.8125rem; /* 13px: correos, descripciones secundarias, botones y estados */
+  --font-size-sm: 0.875rem;     /* 14px: textos secundarios, tablas, nombres, fechas y leyendas */
+  --font-size-base: 1rem;       /* 16px: contenido principal y subtítulos */
+  --font-size-md: 1.125rem;     /* 18px: títulos de secciones y paneles */
+  --font-size-lg: 1.25rem;      /* 20px: subtítulos destacados */
+  --font-size-xl: 2rem;         /* 32px: título principal y métricas */
 }
 
 
