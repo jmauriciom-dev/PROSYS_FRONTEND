@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 type Grupo = 'Infecciosas' | 'Crónicas' | 'Críticas' | 'Otras';
@@ -40,6 +41,7 @@ function normalizar(valor: string): string {
 
 @Component({
   selector: 'app-catalogo-cie10',
+  imports: [NgTemplateOutlet],
   templateUrl: './catalogo-cie10.html',
   styleUrl: './catalogo-cie10.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +52,7 @@ export class CatalogoCie10 {
   protected readonly grupo = signal<'Todas' | Grupo>('Todas');
   protected readonly estado = signal<'todos' | EstadoModelo>('todos');
   protected readonly idSeleccionado = signal<string | null>(null);
+  protected readonly idInlineOculto = signal<string | null>(null);
   protected readonly afecciones = AFECCIONES_RESPIRATORIAS;
   protected readonly integrados = AFECCIONES_RESPIRATORIAS.filter((afeccion) => afeccion.estado === 'integrado').length;
   protected readonly filtradas = computed(() => {
@@ -64,11 +67,21 @@ export class CatalogoCie10 {
     this.filtradas().find((afeccion) => afeccion.id === this.idSeleccionado()) ?? this.filtradas()[0] ?? null,
   );
 
+  protected seleccionar(id: string): void {
+    if (this.seleccionada()?.id === id) {
+      this.idInlineOculto.update((oculto) => (oculto === id ? null : id));
+      return;
+    }
+    this.idSeleccionado.set(id);
+    this.idInlineOculto.set(null);
+  }
+
   protected limpiar(): void {
     this.busqueda.set('');
     this.grupo.set('Todas');
     this.estado.set('todos');
     this.idSeleccionado.set(null);
+    this.idInlineOculto.set(null);
   }
 
   protected enlaceOms(codigo: string): string {
