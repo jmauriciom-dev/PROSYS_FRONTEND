@@ -41,6 +41,13 @@ export interface RegistroDatos {
   colegiatura?: string | null;
 }
 
+export interface RegistroEstudianteDatos {
+  email: string;
+  password: string;
+  nombres: string;
+  apellidos: string;
+}
+
 
 export interface Cuenta {
   id_usuario: number;
@@ -96,6 +103,13 @@ export class AuthService {
       mensaje: string;
     }>(
       `${API_URL}/auth/registro`,
+      datos,
+    );
+  }
+
+  registrarEstudiante(datos: RegistroEstudianteDatos): Observable<{ mensaje: string }> {
+    return this.http.post<{ mensaje: string }>(
+      `${API_URL}/auth/registro-estudiante`,
       datos,
     );
   }

@@ -1,4 +1,4 @@
-<div class="login-container">
+<div class="login-container" [class.registro-activo]="modo === 'registro'">
 
   <section class="login-brand-side">
 
@@ -201,7 +201,73 @@
       <!-- ============================================================= -->
       <ng-container *ngIf="modo === 'registro'">
 
-        <form (ngSubmit)="onRegistrar()" #registroForm="ngForm" class="form-registro">
+        <section class="registro-role-picker" *ngIf="!rolRegistro" aria-labelledby="registroRoleTitle">
+          <div class="registro-picker-heading">
+            <span class="registro-etiqueta">CREAR CUENTA</span>
+            <h2 id="registroRoleTitle">¿Cómo usarás ProSys?</h2>
+            <p>Elige el tipo de cuenta que corresponde a tu perfil.</p>
+          </div>
+          <button type="button" class="registro-role-card" (click)="seleccionarRolRegistro('estudiante')">
+            <span class="registro-role-icon student"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+            <span class="registro-role-copy"><strong>Soy estudiante</strong><small>Accede al espacio educativo y explora el sistema.</small></span>
+            <i class="fa-solid fa-arrow-right registro-role-arrow" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="registro-role-card" (click)="seleccionarRolRegistro('especialista')">
+            <span class="registro-role-icon doctor"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></span>
+            <span class="registro-role-copy"><strong>Soy especialista</strong><small>Solicita acceso a las herramientas clínicas.</small></span>
+            <i class="fa-solid fa-arrow-right registro-role-arrow" aria-hidden="true"></i>
+          </button>
+          <p class="registro-picker-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> El administrador revisa y aprueba las solicitudes antes del acceso.</p>
+          <div class="registro-visual">
+            <img src="imagenes/banner-registro-respiratorio.png" alt="Especialista utilizando ProSys para explorar el sistema respiratorio" loading="lazy" />
+          </div>
+        </section>
+
+        <form *ngIf="rolRegistro === 'estudiante'" (ngSubmit)="onRegistrar()" #registroEstudianteForm="ngForm" class="form-registro">
+          <div class="registro-panel">
+            <div class="registro-header">
+              <div class="registro-icono"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>
+              <div class="registro-textos">
+                <span class="registro-etiqueta">CUENTA EDUCATIVA</span>
+                <h2 class="registro-titulo">Nuevo estudiante</h2>
+                <p class="registro-subtitulo">Crea tu cuenta para participar en la clase.</p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentNombre">Nombres</label>
+                <div class="input-wrapper"><i class="fa-regular fa-user input-icon" aria-hidden="true"></i><input id="studentNombre" name="studentNombre" [(ngModel)]="regNombre" #studentNombreInput="ngModel" placeholder="Tus nombres" maxlength="50" required /></div>
+                <div class="error-message" *ngIf="studentNombreInput.invalid && studentNombreInput.touched"><i class="fa-solid fa-circle-exclamation"></i><span>Campo obligatorio</span></div>
+              </div>
+              <div class="form-group">
+                <label for="studentApellido">Apellidos</label>
+                <div class="input-wrapper"><i class="fa-regular fa-user input-icon" aria-hidden="true"></i><input id="studentApellido" name="studentApellido" [(ngModel)]="regApellido" #studentApellidoInput="ngModel" placeholder="Tus apellidos" maxlength="50" required /></div>
+                <div class="error-message" *ngIf="studentApellidoInput.invalid && studentApellidoInput.touched"><i class="fa-solid fa-circle-exclamation"></i><span>Campo obligatorio</span></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="studentCorreo">Correo</label>
+              <div class="input-wrapper"><i class="fa-regular fa-envelope input-icon" aria-hidden="true"></i><input id="studentCorreo" name="studentCorreo" type="email" [(ngModel)]="regCorreo" #studentCorreoInput="ngModel" placeholder="tu.correo@ejemplo.com" autocomplete="email" required email /></div>
+              <div class="error-message" *ngIf="studentCorreoInput.invalid && studentCorreoInput.touched"><i class="fa-solid fa-circle-exclamation"></i><span>Ingresa un correo válido</span></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentPassword">Contraseña</label>
+                <div class="password-wrapper"><i class="fa-solid fa-lock input-icon" aria-hidden="true"></i><input [type]="regMostrarContrasena ? 'text' : 'password'" id="studentPassword" name="studentPassword" [(ngModel)]="regContrasena" #studentPasswordInput="ngModel" placeholder="Mínimo 8 caracteres" autocomplete="new-password" minlength="8" maxlength="72" required /><button type="button" class="toggle-btn" (click)="toggleRegPassword()" [attr.aria-label]="regMostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"><i class="fa-solid" [class.fa-eye]="!regMostrarContrasena" [class.fa-eye-slash]="regMostrarContrasena" aria-hidden="true"></i></button></div>
+                <div class="error-message" *ngIf="studentPasswordInput.invalid && studentPasswordInput.touched"><i class="fa-solid fa-circle-exclamation"></i><span>Usa al menos 8 caracteres</span></div>
+              </div>
+              <div class="form-group">
+                <label for="studentConfirm">Confirmar contraseña</label>
+                <div class="password-wrapper"><i class="fa-solid fa-lock input-icon" aria-hidden="true"></i><input [type]="regMostrarContrasena ? 'text' : 'password'" id="studentConfirm" name="studentConfirm" [(ngModel)]="regConfirmarContrasena" placeholder="Repite tu contraseña" autocomplete="new-password" required /></div>
+              </div>
+            </div>
+          </div>
+          <div class="error-message error-general" *ngIf="regError"><i class="fa-solid fa-circle-exclamation"></i><span>{{ regError }}</span></div>
+          <button type="submit" class="btn-primary" [disabled]="registroEstudianteForm.invalid || regCargando"><span *ngIf="!regCargando">Crear cuenta de estudiante</span><span *ngIf="regCargando" class="btn-spinner"></span><span *ngIf="regCargando">Creando cuenta...</span></button>
+          <button type="button" class="registro-back" (click)="volverSelectorRegistro()">← Cambiar tipo de cuenta</button>
+        </form>
+
+        <form *ngIf="rolRegistro === 'especialista'" (ngSubmit)="onRegistrar()" #registroForm="ngForm" class="form-registro">
 
           <!-- Recuadro con borde: encabezado + campos -->
           <div class="registro-panel">
@@ -426,6 +492,7 @@
             <span *ngIf="regCargando" class="btn-spinner"></span>
             <span *ngIf="regCargando">Creando cuenta...</span>
           </button>
+          <button type="button" class="registro-back" (click)="volverSelectorRegistro()">← Cambiar tipo de cuenta</button>
 
         </form>
 

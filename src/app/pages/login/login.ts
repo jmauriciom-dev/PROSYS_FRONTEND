@@ -20,6 +20,7 @@ export class Login {
 
   // ===== Controla qué formulario se muestra: 'login' o 'registro' =====
   modo: 'login' | 'registro' = 'login';
+  rolRegistro: 'estudiante' | 'especialista' | null = null;
 
   cambiarModo(nuevoModo: 'login' | 'registro') {
     this.modo = nuevoModo;
@@ -27,6 +28,18 @@ export class Login {
     this.regError = '';
     this.loginError = '';
     this.mostrarOlvido = false;
+    this.rolRegistro = null;
+  }
+
+  seleccionarRolRegistro(rol: 'estudiante' | 'especialista') {
+    this.rolRegistro = rol;
+    this.regError = '';
+    this.regExito = '';
+  }
+
+  volverSelectorRegistro() {
+    this.rolRegistro = null;
+    this.regError = '';
   }
 
   // ===== Campos del formulario de LOGIN =====
@@ -112,8 +125,14 @@ export class Login {
     this.regError = '';
     this.regCargando = true;
 
-    this.authService
-      .registrar({
+    const solicitud = this.rolRegistro === 'estudiante'
+      ? this.authService.registrarEstudiante({
+          email: this.regCorreo.trim(),
+          password: this.regContrasena,
+          nombres: this.regNombre.trim(),
+          apellidos: this.regApellido.trim(),
+        })
+      : this.authService.registrar({
         email: this.regCorreo.trim(),
         password: this.regContrasena,
         nombres: this.regNombre.trim(),
@@ -121,13 +140,15 @@ export class Login {
         num_dni: this.regDni.trim(),
         celular: this.regCelular.trim(),
         colegiatura: this.regColegiatura.trim() || null,
-      })
-      .subscribe({
+      });
+
+    solicitud.subscribe({
         next: (resp) => {
           this.regCargando = false;
           this.limpiarRegistro();
           this.regExito = resp.mensaje;
           this.modo = 'login';
+          this.rolRegistro = null;
           this.cdr.markForCheck();
           this.cdr.detectChanges();
         },
@@ -136,8 +157,9 @@ export class Login {
           if (err.status === 0) {
             this.regError = 'No se pudo conectar con el servidor';
           } else if (err.status === 422) {
-            this.regError =
-              'Revisa los datos: correo válido, DNI de 8 dígitos, celular de 9 y contraseña de 8 a 72 caracteres';
+            this.regError = this.rolRegistro === 'estudiante'
+              ? 'Revisa los datos ingresados y usa una contraseña de 8 a 72 caracteres.'
+              : 'Revisa los datos: correo válido, DNI de 8 dígitos, celular de 9 y contraseña de 8 a 72 caracteres';
           } else {
             this.regError =
               typeof err.error?.detail === 'string'
