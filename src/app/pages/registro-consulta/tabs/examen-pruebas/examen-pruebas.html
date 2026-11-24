@@ -1,0 +1,490 @@
+<div class="seccion examen-pruebas-wrapper">
+  <!-- Cabecera institucional azul clara -->
+  <header class="banner-cabecera">
+    <div class="banner-icono">
+      <i class="fa-solid fa-microscope" aria-hidden="true"></i>
+    </div>
+    <div class="banner-texto">
+      <h3>Examen y pruebas</h3>
+      <p class="ayuda">
+        Registra hallazgos del examen respiratorio y resultados de pruebas complementarias.
+      </p>
+    </div>
+
+    <div class="examen-contadores-head" aria-live="polite">
+      <span class="contador-pill principal">
+        <strong>{{ contadoresExamen().evaluados }}</strong> campos registrados
+      </span>
+      @if (contadoresExamen().pendientes > 0) {
+        <span class="contador-pill pendiente">
+          <strong>{{ contadoresExamen().pendientes }}</strong> pendientes
+        </span>
+      }
+    </div>
+  </header>
+
+  <!-- Barra de búsqueda y filtro por sospecha clínica -->
+  <div class="examen-controles-superiores">
+    <div class="buscador examen-buscador">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="search"
+        aria-label="Buscar hallazgo o prueba complementaria"
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+        placeholder="Buscar hallazgo o prueba (ej. GeneXpert, dímero D, TCAR, espirometría, Wells)..."
+      />
+    </div>
+
+    <div class="filtro-condicion-box">
+      <label for="ex-condicion-filtro">Enfoque por condición sospechada</label>
+      <select
+        id="ex-condicion-filtro"
+        [ngModel]="condicionFiltro()"
+        (ngModelChange)="condicionFiltro.set($event)"
+      >
+        <option value="todas">Todas las condiciones (compartidas primero)</option>
+        @for (m of modelosCatalogo; track m.modeloId) {
+          <option [value]="m.modeloId">{{ m.nombre }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Filtros tipo chips por grupo -->
+  <div class="filtros-categoria" role="group" aria-label="Filtrar por grupo de examen o prueba">
+    <button
+      type="button"
+      class="chip-filtro"
+      [class.activo]="grupoFiltro() === 'todos'"
+      (click)="grupoFiltro.set('todos')"
+    >
+      <i class="fa-solid fa-table-cells" aria-hidden="true"></i> Todos
+    </button>
+    @for (gm of gruposMeta; track gm.id) {
+      <button
+        type="button"
+        class="chip-filtro"
+        [class.activo]="grupoFiltro() === gm.id"
+        (click)="grupoFiltro.set(gm.id)"
+      >
+        <i [class]="gm.icono" aria-hidden="true"></i> {{ gm.titulo }}
+      </button>
+    }
+  </div>
+
+  <!-- Grupos desplegables -->
+  @if (gruposVisibles().length === 0) {
+    <p class="vacio">No se encontraron hallazgos ni pruebas con los filtros seleccionados.</p>
+  }
+
+  <div class="examen-acordeones">
+    @for (grupo of gruposVisibles(); track grupo.id) {
+      @let abierto = grupoEstaAbierto(grupo.id);
+      <section class="examen-grupo" [class.abierto]="abierto">
+        <button
+          type="button"
+          class="examen-grupo-head"
+          [attr.aria-expanded]="abierto"
+          (click)="alternarGrupo(grupo.id)"
+        >
+          <div class="grupo-head-izq">
+            <span class="grupo-icono"><i [class]="grupo.icono" aria-hidden="true"></i></span>
+            <div>
+              <h4>{{ grupo.titulo }}</h4>
+              <p>{{ grupo.subtitulo }}</p>
+            </div>
+          </div>
+
+          <div class="grupo-head-der">
+            <span class="grupo-badge">
+              {{ grupo.evaluadasGrupo }} / {{ grupo.totalGrupo }} registrados
+            </span>
+            <i
+              class="fa-solid"
+              [class.fa-chevron-up]="abierto"
+              [class.fa-chevron-down]="!abierto"
+              aria-hidden="true"
+            ></i>
+          </div>
+        </button>
+
+        @if (abierto) {
+          <div class="examen-grupo-body">
+            <div class="examen-tarjetas-grid">
+              @for (variable of grupo.variables; track variable.clave) {
+                @let entrada = entradaActual(variable.clave);
+                @let prioritaria = esPrioritariaCondicion(variable);
+
+                <article
+                  class="examen-card"
+                  [class.evaluada]="entrada.estado === 'valor_registrado' || entrada.estado === 'no_presente'"
+                  [class.pendiente]="entrada.estado === 'pendiente'"
+                  [class.prioritaria]="prioritaria"
+                >
+                  <div class="examen-card-top">
+                    <div>
+                      <strong class="examen-nombre">{{ variable.nombreLegible }}</strong>
+                      <small
+                        class="examen-modelos"
+                        [title]="'Utilizada por: ' + etiquetaModelos(variable.modelosAsociados)"
+                      >
+                        Usa: {{ etiquetaModelos(variable.modelosAsociados) }}
+                      </small>
+                    </div>
+
+                    @if (variable.compartida) {
+                      <span class="tag-compartida">Compartida</span>
+                    } @else if (prioritaria) {
+                      <span class="tag-prioritaria">Prioritaria</span>
+                    }
+                  </div>
+
+                  <!-- A) ENTRADA TIPO CHIPS PARA HALLAZGOS BINARIOS -->
+                  @if (variable.tipoEntradaExamen === 'binario') {
+                    @let estBin = estadoBinario(variable.clave);
+                    <div
+                      class="chips-binarios"
+                      role="group"
+                      [attr.aria-label]="'Estado de ' + variable.nombreLegible"
+                    >
+                      <button
+                        type="button"
+                        class="chip-bin"
+                        [class.activo-pos]="estBin === 'valor_registrado'"
+                        (click)="cambiarBinario(variable.clave, 'valor_registrado')"
+                      >
+                        Presente
+                      </button>
+                      <button
+                        type="button"
+                        class="chip-bin"
+                        [class.activo-neg]="estBin === 'no_presente'"
+                        (click)="cambiarBinario(variable.clave, 'no_presente')"
+                      >
+                        No presente
+                      </button>
+                      <button
+                        type="button"
+                        class="chip-bin"
+                        [class.activo-neu]="estBin === 'no_evaluado'"
+                        (click)="cambiarBinario(variable.clave, 'no_evaluado')"
+                      >
+                        No evaluado
+                      </button>
+                      <button
+                        type="button"
+                        class="chip-bin"
+                        [class.activo-nd]="estBin === 'no_disponible'"
+                        (click)="cambiarBinario(variable.clave, 'no_disponible')"
+                      >
+                        No disponible
+                      </button>
+                    </div>
+                  }
+
+                  <!-- B) SELECTOR CATEGÓRICO PARA HALLAZGOS Y CRITERIOS CLÍNICOS -->
+                  @else if (variable.tipoEntradaExamen === 'categorico_hallazgo') {
+                    <div class="examen-campo-linea">
+                      <label [for]="'ex-cat-' + variable.clave">Hallazgo / estado</label>
+                      <select
+                        [id]="'ex-cat-' + variable.clave"
+                        [ngModel]="seleccionCategorica(variable)"
+                        (ngModelChange)="cambiarCategorica(variable, $event)"
+                      >
+                        <option value="no_evaluado">No evaluado</option>
+                        @for (op of variable.opciones; track op.valor) {
+                          <option
+                            [value]="op.valor"
+                            [selected]="op.valor === seleccionCategorica(variable)"
+                          >
+                            {{ op.etiqueta }}
+                          </option>
+                        }
+                        @if (variable.permiteNoPresente) {
+                          <option value="no_presente">No presente</option>
+                        }
+                        <option value="no_disponible">No disponible</option>
+                      </select>
+                    </div>
+                  }
+
+                  <!-- C) PRUEBA ESTRUCTURADA (ESTADO DE EVALUACIÓN + RESULTADO) -->
+                  @else if (variable.tipoEntradaExamen === 'prueba_estructurada') {
+                    @let estEval = estadoEvaluacionPrueba(variable.clave);
+                    <div class="prueba-dos-pasos">
+                      <div class="examen-campo-linea">
+                        <label [for]="'ex-est-' + variable.clave">Estado de evaluación</label>
+                        <select
+                          [id]="'ex-est-' + variable.clave"
+                          [value]="estEval"
+                          (change)="cambiarEstadoEvaluacionPrueba(variable, $any($event.target).value)"
+                        >
+                          <option value="no_evaluado">No evaluado</option>
+                          <option value="solicitado">Solicitado / Pendiente</option>
+                          <option value="resultado_disponible">Resultado disponible</option>
+                          <option value="no_disponible">No disponible</option>
+                        </select>
+                      </div>
+
+                      @if (estEval === 'solicitado') {
+                        <p class="nota-pendiente">
+                          Prueba solicitada pendiente de resultado (no se interpreta como negativa).
+                        </p>
+                      }
+
+                      @if (estEval === 'resultado_disponible' && variable.opcionesResultadoPrueba) {
+                        <div class="examen-campo-linea">
+                          <label [for]="'ex-res-' + variable.clave">Resultado estructurado</label>
+                          <select
+                            [id]="'ex-res-' + variable.clave"
+                            [ngModel]="codigoResultadoPrueba(variable)"
+                            (ngModelChange)="cambiarResultadoPruebaEstructurada(variable, $event)"
+                          >
+                            @for (op of variable.opcionesResultadoPrueba; track op.codigo) {
+                              <option
+                                [value]="op.codigo"
+                                [selected]="op.codigo === codigoResultadoPrueba(variable)"
+                              >
+                                {{ op.etiqueta }}
+                              </option>
+                            }
+                          </select>
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  <!-- D) DÍMERO D (ESTADO + VALOR NUMÉRICO + UNIDAD + CATEGORÍA) -->
+                  @else if (variable.tipoEntradaExamen === 'dimero_d') {
+                    @let estDim = estadoEvaluacionPrueba('dimero_d_cat');
+                    <div class="prueba-dos-pasos">
+                      <div class="examen-campo-linea">
+                        <label for="ex-est-dimero">Estado de evaluación</label>
+                        <select
+                          id="ex-est-dimero"
+                          [value]="estDim"
+                          (change)="cambiarEstadoDimeroD($any($event.target).value)"
+                        >
+                          <option value="no_evaluado">No evaluado</option>
+                          <option value="solicitado">Solicitado / Pendiente</option>
+                          <option value="resultado_disponible">Resultado disponible</option>
+                          <option value="no_disponible">No disponible</option>
+                        </select>
+                      </div>
+
+                      @if (estDim === 'solicitado') {
+                        <p class="nota-pendiente">
+                          Dímero D pendiente de laboratorio (no se interpreta como normal/negativo).
+                        </p>
+                      }
+
+                      @if (estDim === 'resultado_disponible') {
+                        <div class="dimero-grid">
+                          <div class="examen-campo-linea">
+                            <label for="ex-val-dimero">Valor numérico (opcional)</label>
+                            <input
+                              id="ex-val-dimero"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              placeholder="Ej: 780"
+                              [value]="valorNumericoDimeroTexto()"
+                              (input)="actualizarDimeroD($any($event.target).value, unidadDimeroD())"
+                            />
+                          </div>
+
+                          <div class="examen-campo-linea">
+                            <label for="ex-uni-dimero">Unidad</label>
+                            <select
+                              id="ex-uni-dimero"
+                              [value]="unidadDimeroD()"
+                              (change)="actualizarDimeroD(valorNumericoDimeroTexto(), $any($event.target).value)"
+                            >
+                              <option value="ng_ml_feu">ng/mL FEU (corte 500)</option>
+                              <option value="mg_l_feu">mg/L o µg/mL FEU (corte 0.50)</option>
+                              <option value="ng_ml_ddu">ng/mL DDU (corte 250)</option>
+                            </select>
+                          </div>
+
+                          <div class="examen-campo-linea">
+                            <label for="ex-cat-dimero">Categoría para el modelo</label>
+                            <select
+                              id="ex-cat-dimero"
+                              [value]="categoriaDimeroD()"
+                              (change)="actualizarDimeroD(valorNumericoDimeroTexto(), unidadDimeroD(), $any($event.target).value)"
+                            >
+                              <option value="NORMAL">Normal</option>
+                              <option value="ELEVADO">Elevado</option>
+                            </select>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  <!-- E) CAPACIDAD VITAL FORZADA (CVF %) -->
+                  @else if (variable.tipoEntradaExamen === 'cvf') {
+                    @let estCvf = estadoEvaluacionPrueba('capacidad_vital_cat');
+                    <div class="prueba-dos-pasos">
+                      <div class="examen-campo-linea">
+                        <label for="ex-est-cvf">Estado de evaluación</label>
+                        <select
+                          id="ex-est-cvf"
+                          [value]="estCvf"
+                          (change)="cambiarEstadoCvf($any($event.target).value)"
+                        >
+                          <option value="no_evaluado">No evaluada</option>
+                          <option value="solicitado">Solicitada / Pendiente</option>
+                          <option value="resultado_disponible">Resultado disponible</option>
+                          <option value="no_disponible">No disponible</option>
+                        </select>
+                      </div>
+
+                      @if (estCvf === 'solicitado') {
+                        <p class="nota-pendiente">Espirometría / CVF pendiente de resultado.</p>
+                      }
+
+                      @if (estCvf === 'resultado_disponible') {
+                        <div class="dimero-grid">
+                          <div class="examen-campo-linea">
+                            <label for="ex-num-cvf">CVF (% del predicho)</label>
+                            <input
+                              id="ex-num-cvf"
+                              type="number"
+                              min="10"
+                              max="150"
+                              step="1"
+                              placeholder="Ej: 68"
+                              [value]="valorNumericoCvfTexto()"
+                              (input)="actualizarCvfNumero($any($event.target).value)"
+                            />
+                          </div>
+
+                          <div class="examen-campo-linea">
+                            <label for="ex-cat-cvf">Categoría funcional</label>
+                            <select
+                              id="ex-cat-cvf"
+                              [value]="categoriaCvf()"
+                              (change)="actualizarCvfCategoriaManual($any($event.target).value)"
+                            >
+                              <option value=">=80">80 % o más</option>
+                              <option value="50-79">50 a 79 %</option>
+                              <option value="<50">Menor de 50 %</option>
+                            </select>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  <!-- F) PUNTUACIÓN DE WELLS CON ASISTENTE GUIADO SEGURO -->
+                  @else if (variable.tipoEntradaExamen === 'wells') {
+                    @let estWells = estadoEvaluacionPrueba('wells_cat');
+                    <div class="prueba-dos-pasos">
+                      <div class="examen-campo-linea">
+                        <label for="ex-est-wells">Estado de evaluación</label>
+                        <select
+                          id="ex-est-wells"
+                          [value]="estWells"
+                          (change)="cambiarEstadoWells($any($event.target).value)"
+                        >
+                          <option value="no_evaluado">No evaluado</option>
+                          <option value="resultado_disponible">Resultado disponible</option>
+                          <option value="no_disponible">No disponible</option>
+                        </select>
+                      </div>
+
+                      @if (estWells === 'resultado_disponible') {
+                        <div class="examen-campo-linea">
+                          <label for="ex-cat-wells">Probabilidad clínica de Wells</label>
+                          <select
+                            id="ex-cat-wells"
+                            [value]="entrada.valor || 'BAJA'"
+                            (change)="cambiarCategoriaWellsDirecta($any($event.target).value)"
+                          >
+                            <option value="BAJA">Probabilidad baja (&lt; 2 puntos)</option>
+                            <option value="MODERADA">Probabilidad moderada (2 a 6 puntos)</option>
+                            <option value="ALTA">Probabilidad alta (&gt; 6 puntos)</option>
+                          </select>
+                        </div>
+                      }
+
+                      <div class="wells-acciones">
+                        <button
+                          type="button"
+                          class="btn-wells-guiado"
+                          (click)="wellsGuiadoAbierto.set(!wellsGuiadoAbierto())"
+                        >
+                          {{ wellsGuiadoAbierto() ? 'Ocultar cálculo guiado' : 'Cálculo guiado de Wells' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-wells-sync"
+                          (click)="prellenarWellsDesdeConsulta()"
+                        >
+                          Usar datos ya evaluados
+                        </button>
+                      </div>
+
+                      @if (puntajeWellsGuardado() !== null) {
+                        <small class="wells-resumen-ok">
+                          Puntaje calculado: <strong>{{ puntajeWellsGuardado() }} pts</strong> ({{ entrada.valor }})
+                        </small>
+                      }
+
+                      @if (wellsGuiadoAbierto()) {
+                        @let resW = resumenWellsGuiado();
+                        @let respW = respuestasWellsActuales();
+                        <div class="wells-panel">
+                          <p class="wells-aviso">
+                            Responde todos los criterios. Los datos faltantes no se asumen como negativos.
+                          </p>
+                          @for (crit of criteriosWells; track crit.id) {
+                            <div class="wells-fila">
+                              <span>{{ crit.etiqueta }} <small>(+{{ crit.puntos }})</small></span>
+                              <select
+                                [attr.aria-label]="crit.etiqueta"
+                                [value]="respW[crit.id]"
+                                (change)="responderCriterioWells(crit.id, $any($event.target).value)"
+                              >
+                                <option value="SIN_DATO">Sin dato</option>
+                                <option value="NO">No (0)</option>
+                                <option value="SI">Sí (+{{ crit.puntos }})</option>
+                              </select>
+                            </div>
+                          }
+
+                          @if (!resW.completo) {
+                            <p class="wells-incompleto">
+                              Faltan {{ resW.faltantes }} criterio(s) por responder para calcular Wells automáticamente.
+                            </p>
+                          } @else {
+                            <p class="wells-completo">
+                              Puntaje Wells: <strong>{{ resW.puntaje }} puntos</strong> · Categoría:
+                              <strong>{{ resW.categoria }}</strong>
+                            </p>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <div class="examen-pie-guardar">
+    <button
+      type="button"
+      class="btn-guardar-examen"
+      (click)="guardarSeccionClick.emit()"
+    >
+      Guardar examen y pruebas
+    </button>
+  </div>
+</div>

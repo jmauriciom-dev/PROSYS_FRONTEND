@@ -2,7 +2,7 @@
   <h1>Registro de consulta</h1>
 
   <!-- =================================================
-       PACIENTE SELECCIONADO
+       PACIENTE SELECCIONADO Y COMPLETITUD
        ================================================= -->
 
   <section
@@ -21,11 +21,7 @@
         <select
           aria-label="Seleccionar paciente"
           [value]="pacienteId()"
-          (change)="
-            cambiarPaciente(
-              $any($event.target).value
-            )
-          "
+          (change)="cambiarPaciente($any($event.target).value)"
         >
           <option value="">
             Selecciona un paciente
@@ -35,7 +31,10 @@
             paciente of pacientes();
             track paciente.id
           ) {
-            <option [value]="paciente.id">
+            <option
+              [value]="paciente.id"
+              [selected]="paciente.id === pacienteId()"
+            >
               {{ paciente.nombres }}
               {{ paciente.apellidos }}
             </option>
@@ -76,8 +75,7 @@
         </div>
       } @else {
         <p class="sin-paciente">
-          Selecciona un paciente para
-          asociar esta consulta.
+          Selecciona un paciente para asociar esta consulta.
         </p>
       }
     </div>
@@ -88,40 +86,80 @@
         aria-label="Resumen clínico del formulario"
       >
         <span>
-          <strong>
-            {{ cantidadSignosVitales() }}
-          </strong>
+          <strong>{{ cantidadSignosVitales() }}</strong>
           signos vitales
         </span>
 
         <span>
-          <strong>
-            {{ cantidadAntecedentes() }}
-          </strong>
+          <strong>{{ cantidadAntecedentes() }}</strong>
           antecedentes
         </span>
 
         <span>
-          <strong>
-            {{ cantidadSintomas() }}
-          </strong>
+          <strong>{{ cantidadSintomas() }}</strong>
           síntomas marcados
         </span>
 
         <span>
-          <strong>
-            {{ cantidadEnfermedades() }}
-          </strong>
-          enfermedades
+          <strong>{{ cantidadExamenPruebas() }}</strong>
+          examen y pruebas
         </span>
 
         <span>
-          <strong>
-            {{ cantidadVariablesAmpliadas() }}
-          </strong>
-          variables ampliadas
+          <strong>{{ cantidadEnfermedades() }}</strong>
+          enfermedades
         </span>
       </div>
+
+      <!-- COMPLETITUD DE MODELOS EN MEJORA -->
+      @let comp = estadisticasCompletitud();
+      <section
+        class="completitud-mejora"
+        aria-label="Completitud de modelos en mejora"
+      >
+        <div class="completitud-cabecera">
+          <div class="completitud-titulo">
+            <strong>Completitud de modelos en mejora</strong>
+            <small>Calculada automáticamente desde todas las secciones clínicas</small>
+          </div>
+
+          <div class="completitud-metricas">
+            <span class="comp-chip">
+              <strong>{{ comp.variablesRegistradas }}</strong> variables registradas
+            </span>
+            <span class="comp-chip">
+              <strong>{{ comp.variablesEvaluadas }}</strong> variables evaluadas
+            </span>
+            <span class="comp-chip ok">
+              <strong>{{ comp.modelosInterpretables }}</strong> modelos interpretables
+            </span>
+            <span class="comp-chip warn">
+              <strong>{{ comp.modelosInsuficientes }}</strong> con información insuficiente
+            </span>
+            @if (comp.pruebasPendientes > 0) {
+              <span class="comp-chip pend">
+                <strong>{{ comp.pruebasPendientes }}</strong> pruebas pendientes
+              </span>
+            }
+          </div>
+        </div>
+
+        <details class="completitud-detalle">
+          <summary>Ver cobertura individual de los 12 modelos en mejora</summary>
+          <div class="completitud-modelos-grid">
+            @for (m of comp.modelos; track m.modeloId) {
+              <div
+                class="comp-modelo-item"
+                [class.interpretable]="m.nivel === 'interpretable'"
+                [class.incompleto]="m.nivel === 'incompleto'"
+              >
+                <span>{{ m.nombre }}</span>
+                <strong>{{ m.porcentaje }} % ({{ m.validas }}/{{ m.requeridas }})</strong>
+              </div>
+            }
+          </div>
+        </details>
+      </section>
 
       <div
         class="estado-secciones"
@@ -132,12 +170,9 @@
           track pestana.id
         ) {
           <span
-            [class.guardada]="
-              seccionGuardada(pestana.id)
-            "
+            [class.guardada]="seccionGuardada(pestana.id)"
           >
             {{ pestana.texto }}:
-
             {{
               seccionGuardada(pestana.id)
                 ? 'Guardada'
@@ -149,9 +184,8 @@
     }
   </section>
 
-
   <!-- =================================================
-       PESTAÑAS DE LA CONSULTA
+       PESTAÑAS DE LA CONSULTA (5 CATEGORÍAS CLÍNICAS)
        ================================================= -->
 
   <nav
@@ -165,12 +199,8 @@
       <button
         type="button"
         class="pestana"
-        [class.activa]="
-          pestanaActiva() === pestana.id
-        "
-        (click)="
-          pestanaActiva.set(pestana.id)
-        "
+        [class.activa]="pestanaActiva() === pestana.id"
+        (click)="pestanaActiva.set(pestana.id)"
       >
         {{ pestana.texto }}
 
@@ -184,7 +214,6 @@
     }
   </nav>
 
-
   <!-- =================================================
        CONTENIDO DE LA PESTAÑA ACTIVA
        ================================================= -->
@@ -193,46 +222,45 @@
     @switch (pestanaActiva()) {
       @case ('signosVitales') {
         <app-signos-vitales
-          [form]="
-            form.controls.signosVitales
-          "
+          [form]="form.controls.signosVitales"
+          [variablesAmpliadas]="variablesAmpliadas()"
+          [mostrarErroresForzados]="intentoGuardarSignos()"
+          (variablesChange)="actualizarVariablesDesdePestana('signosVitales', $event)"
         />
       }
 
       @case ('antecedentes') {
         <app-antecedentes
-          [form]="
-            form.controls.antecedentes
-          "
+          [form]="form.controls.antecedentes"
+          [variablesAmpliadas]="variablesAmpliadas()"
+          (variablesChange)="actualizarVariablesDesdePestana('antecedentes', $event)"
         />
       }
 
       @case ('sintomas') {
         <app-sintomas
-          [form]="
-            form.controls.sintomas
-          "
+          [form]="form.controls.sintomas"
+          [variablesAmpliadas]="variablesAmpliadas()"
+          (variablesChange)="actualizarVariablesDesdePestana('sintomas', $event)"
+        />
+      }
+
+      @case ('examenPruebas') {
+        <app-examen-pruebas
+          [variablesAmpliadas]="variablesAmpliadas()"
+          [datosBasicos]="datosBasicosConsulta()"
+          (variablesChange)="actualizarVariablesDesdePestana('examenPruebas', $event)"
+          (guardarSeccionClick)="guardarSeccion()"
         />
       }
 
       @case ('enfermedades') {
         <app-enfermedades
-          [form]="
-            form.controls.enfermedades
-          "
-        />
-      }
-
-      @case ('variablesAmpliadas') {
-        <app-variables-ampliadas
-          [estado]="variablesAmpliadas()"
-          [datosBasicos]="datosBasicosConsulta()"
-          (estadoChange)="actualizarVariablesAmpliadas($event)"
+          [form]="form.controls.enfermedades"
         />
       }
     }
   </section>
-
 
   <!-- =================================================
        MENSAJE Y ACCIONES
@@ -254,16 +282,13 @@
       class="btn-seccion"
       (click)="guardarSeccion()"
     >
-      Guardar {{ textoSeccionActual() }}
+      Guardar {{ textoBotonGuardarActual() }}
     </button>
 
     <button
       type="button"
       class="btn-evaluar"
-      [disabled]="
-        evaluando()
-        || !pacienteSeleccionado()
-      "
+      [disabled]="evaluando() || !pacienteSeleccionado()"
       (click)="evaluarModelo()"
     >
       @if (evaluando()) {
@@ -273,7 +298,6 @@
       }
     </button>
   </div>
-
 
   <!-- =================================================
        ERROR DE EVALUACIÓN
@@ -294,9 +318,7 @@
       </p>
 
       <p class="ayuda-error">
-        Comprueba que el backend de ProSys
-        se encuentre disponible y que la
-        sesión continúe activa.
+        Comprueba que el backend de ProSys se encuentre disponible y que la sesión continúe activa.
       </p>
     </section>
   }

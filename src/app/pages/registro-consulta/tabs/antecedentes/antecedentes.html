@@ -1,118 +1,433 @@
-<div class="antecedentes" [formGroup]="form()">
-<div
-  class="seccion respiratorios"
-  formGroupName="respiratorios"
->
-  <header class="seccion-cabecera"><h3>Antecedentes respiratorios</h3></header>
+<div class="antecedentes">
+  <div class="banner-cabecera">
+    <div class="banner-icono">
+      <i class="fa-solid fa-notes-medical" aria-hidden="true"></i>
+    </div>
+    <div class="banner-texto">
+      <h3>Antecedentes</h3>
+      <p class="ayuda">
+        Registra antecedentes respiratorios, exposición tabáquica, contactos epidemiológicos, vacunación y comorbilidades.
+      </p>
+    </div>
+  </div>
 
-  <div class="grid">
-    @for (
-      antecedente of antecedentesRespiratorios;
-      track antecedente.control
-    ) {
-      <div class="campo">
-        <label [for]="antecedente.control">
-          {{ antecedente.etiqueta }}
-        </label>
+  <!-- ANTECEDENTES RESPIRATORIOS BASE (MODELOS CLÍNICOS) -->
+  <div [formGroup]="form()">
+    <div class="seccion respiratorios" formGroupName="respiratorios">
+      <header class="seccion-cabecera">
+        <h3>Antecedentes respiratorios previos</h3>
+        <span class="registros">Modelos clínicos principales</span>
+      </header>
 
-        <select
-          [id]="antecedente.control"
-          [formControlName]="antecedente.control"
-        >
-          @for (
-            opcion of opcionesBinarias;
-            track opcion.valor
-          ) {
-            <option [value]="opcion.valor">
-              {{ opcion.texto }}
-            </option>
+      <div class="grid">
+        @for (antecedente of antecedentesRespiratorios; track antecedente.control) {
+          <div class="campo">
+            <label [for]="antecedente.control">
+              {{ antecedente.etiqueta }}
+            </label>
+
+            <select
+              [id]="antecedente.control"
+              [formControlName]="antecedente.control"
+            >
+              @for (opcion of opcionesBinarias; track opcion.valor) {
+                <option [value]="opcion.valor">
+                  {{ opcion.texto }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOQUE 1: TABAQUISMO Y EXPOSICIÓN OCUPACIONAL -->
+  <section class="seccion bloque-ampliado">
+    <button
+      type="button"
+      class="bloque-cabecera-btn"
+      [attr.aria-expanded]="bloquesAbiertos()['tabacoOcupacional']"
+      (click)="alternarBloque('tabacoOcupacional')"
+    >
+      <div>
+        <h3>Exposición tabáquica y ocupacional</h3>
+        <small>Tabaquismo, paquetes-año y agentes inhalatorios laborales</small>
+      </div>
+      <div class="bloque-meta">
+        <span class="registros">
+          {{ contarEvaluados(['tabaquismo_cat', 'paquetes_anio_cat', 'exposicion_ocupacional_cat']) }} / 3 evaluados
+        </span>
+        <i
+          class="fa-solid"
+          [class.fa-chevron-up]="bloquesAbiertos()['tabacoOcupacional']"
+          [class.fa-chevron-down]="!bloquesAbiertos()['tabacoOcupacional']"
+          aria-hidden="true"
+        ></i>
+      </div>
+    </button>
+
+    @if (bloquesAbiertos()['tabacoOcupacional']) {
+      <div class="grid grid-antecedentes-ext">
+        <!-- Tabaquismo -->
+        <div class="campo-tarjeta">
+          <div class="campo-top">
+            <label for="ant-tabaquismo">Tabaquismo</label>
+            <small class="modelo-ref">{{ etiquetaModelos(['bronquitis_aguda', 'cancer_pulmon']) }}</small>
+          </div>
+          <select
+            id="ant-tabaquismo"
+            [value]="seleccionTabaquismo()"
+            (change)="cambiarTabaquismo($any($event.target).value)"
+          >
+            <option value="no_evaluado">No evaluado</option>
+            <option value="NUNCA">Nunca</option>
+            <option value="EXFUMADOR">Anterior (exfumador)</option>
+            <option value="ACTIVO">Actual (fumador activo)</option>
+            <option value="no_disponible">No disponible</option>
+          </select>
+        </div>
+
+        <!-- Paquetes-año -->
+        <div class="campo-tarjeta" [class.deshabilitado]="!paquetesAnioHabilitado()">
+          <div class="campo-top">
+            <label for="ant-paquetes-anio">Paquetes-año</label>
+            <small class="modelo-ref">{{ etiquetaModelos(['cancer_pulmon']) }}</small>
+          </div>
+
+          <div class="paquetes-controles">
+            <input
+              id="ant-paquetes-anio"
+              type="number"
+              min="0"
+              max="200"
+              step="1"
+              placeholder="Ej: 25"
+              [disabled]="!paquetesAnioHabilitado()"
+              [value]="paquetesAnioTexto()"
+              (input)="actualizarNumeroPaquetesAnio($any($event.target).value)"
+            />
+            <select
+              aria-label="Estado de paquetes-año"
+              [value]="estadoPaquetesAnio()"
+              (change)="cambiarEstadoPaquetesAnio($any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="no_presente">No presente (0)</option>
+              <option value="valor_registrado" [disabled]="!paquetesAnioHabilitado()">Valor registrado</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+          </div>
+
+          @if (!paquetesAnioHabilitado()) {
+            <small class="nota-condicional">
+              Se habilita cuando el paciente tiene tabaquismo anterior o actual (no se asume 0 si no fue evaluado).
+            </small>
+          } @else if (categoriaPaquetesAnio()) {
+            <small class="nota-condicional activa">
+              Categoría red: {{ categoriaPaquetesAnio() }} paquetes-año
+            </small>
           }
-        </select>
-      </div>
-    }
-  </div>
-</div>
-  <!-- ALERGIAS -->
-  <div class="seccion" formArrayName="alergias">
-    <header class="seccion-cabecera">
-      <h3>Alergias</h3>
-      <span class="registros">{{ alergias.length }} {{ alergias.length === 1 ? 'registro' : 'registros' }}</span>
-    </header>
-
-    @if (alergias.length === 0) { <p class="vacio">Sin alergias registradas.</p> }
-
-    @for (fila of alergias.controls; track fila; let i = $index) {
-      <div class="fila" [formGroupName]="i">
-        <div class="campo" [class.invalido]="invalido($any(fila), 'agente')">
-          <label>Agente</label>
-          <input type="text" formControlName="agente" placeholder="Ej: penicilina, maní" />
-          @if (invalido($any(fila), 'agente')) { <span class="error">Campo obligatorio</span> }
         </div>
-        <div class="campo">
-          <label>Tipo</label>
-          <select formControlName="tipo">
-            @for (t of tiposAlergia; track t.valor) { <option [value]="t.valor">{{ t.texto }}</option> }
+
+        <!-- Exposición ocupacional -->
+        <div class="campo-tarjeta">
+          <div class="campo-top">
+            <label for="ant-exp-ocupacional">Exposición ocupacional inhalatoria</label>
+            <small class="modelo-ref">{{ etiquetaModelos(['cancer_pulmon', 'fibrosis_pulmonar']) }}</small>
+          </div>
+          <select
+            id="ant-exp-ocupacional"
+            [value]="seleccionBinario('exposicion_ocupacional_cat')"
+            (change)="cambiarBinario('exposicion_ocupacional_cat', $any($event.target).value)"
+          >
+            <option value="no_evaluado">No evaluado</option>
+            <option value="valor_registrado">Valor registrado (Sí)</option>
+            <option value="no_presente">No presente</option>
+            <option value="no_disponible">No disponible</option>
           </select>
         </div>
-        <div class="campo">
-          <label>Severidad</label>
-          <select formControlName="severidad">
-            @for (s of severidades; track s.valor) { <option [value]="s.valor">{{ s.texto }}</option> }
+      </div>
+    }
+  </section>
+
+  <!-- BLOQUE 2: CONTACTOS EPIDEMIOLÓGICOS Y VACUNACIÓN -->
+  <section class="seccion bloque-ampliado">
+    <button
+      type="button"
+      class="bloque-cabecera-btn"
+      [attr.aria-expanded]="bloquesAbiertos()['contactosVacunas']"
+      (click)="alternarBloque('contactosVacunas')"
+    >
+      <div>
+        <h3>Contactos epidemiológicos y vacunación</h3>
+        <small>Contactos recientes con TB, COVID-19 o influenza e inmunización</small>
+      </div>
+      <div class="bloque-meta">
+        <span class="registros">
+          {{ contarEvaluados(['contacto_tuberculosis_cat', 'contacto_covid_cat', 'contacto_influenza_cat', 'vacunacion_covid_cat', 'vacunacion_influenza_cat']) }} / 5 evaluados
+        </span>
+        <i
+          class="fa-solid"
+          [class.fa-chevron-up]="bloquesAbiertos()['contactosVacunas']"
+          [class.fa-chevron-down]="!bloquesAbiertos()['contactosVacunas']"
+          aria-hidden="true"
+        ></i>
+      </div>
+    </button>
+
+    @if (bloquesAbiertos()['contactosVacunas']) {
+      <div class="grid grid-antecedentes-ext">
+        @for (item of contactosEpidemiologicos; track item.clave) {
+          <div class="campo-tarjeta">
+            <div class="campo-top">
+              <label [for]="'ant-' + item.clave">{{ item.etiqueta }}</label>
+              <small class="modelo-ref">{{ etiquetaModelos(item.modelos) }}</small>
+            </div>
+            <select
+              [id]="'ant-' + item.clave"
+              [value]="seleccionBinario(item.clave)"
+              (change)="cambiarBinario(item.clave, $any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="valor_registrado">Valor registrado (Sí)</option>
+              <option value="no_presente">No presente</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+          </div>
+        }
+
+        <div class="campo-tarjeta">
+          <div class="campo-top">
+            <label for="ant-vacunacion-covid">Vacunación COVID-19</label>
+            <small class="modelo-ref">{{ etiquetaModelos(['covid_19']) }}</small>
+          </div>
+          <select
+            id="ant-vacunacion-covid"
+            [value]="seleccionVacunacionCovid()"
+            (change)="cambiarVacunacionCovid($any($event.target).value)"
+          >
+            <option value="no_evaluado">No evaluado</option>
+            <option value="COMPLETO">Valor registrado: Esquema completo</option>
+            <option value="INCOMPLETO">Valor registrado: Esquema incompleto</option>
+            <option value="no_presente">No presente (No vacunado)</option>
+            <option value="no_disponible">No disponible</option>
           </select>
         </div>
-        <button type="button" class="btn-quitar" (click)="quitar(alergias, i)">Quitar</button>
       </div>
     }
-    <button type="button" class="btn-agregar" (click)="agregarAlergia()">+ Agregar alergia</button>
-  </div>
+  </section>
 
-  <!-- ENFERMEDADES CRÓNICAS -->
-  <div class="seccion" formArrayName="cronicas">
-    <header class="seccion-cabecera">
-      <h3>Enfermedades crónicas o previas</h3>
-      <span class="registros">{{ cronicas.length }} {{ cronicas.length === 1 ? 'registro' : 'registros' }}</span>
-    </header>
+  <!-- BLOQUE 3: FACTORES QUIRÚRGICOS, TROMBOEMBÓLICOS Y ONCOLÓGICOS -->
+  <section class="seccion bloque-ampliado">
+    <button
+      type="button"
+      class="bloque-cabecera-btn"
+      [attr.aria-expanded]="bloquesAbiertos()['tromboOncologico']"
+      (click)="alternarBloque('tromboOncologico')"
+    >
+      <div>
+        <h3>Factores quirúrgicos, tromboembólicos y oncológicos</h3>
+        <small>Cirugía reciente, inmovilización, antecedente tromboembólico y neoplasia</small>
+      </div>
+      <div class="bloque-meta">
+        <span class="registros">
+          {{ contarEvaluados(['cirugia_reciente_cat', 'inmovilizacion_cat', 'antecedente_tromboembolico_cat', 'cancer_activo_cat', 'antecedente_cancer_cat']) }} / 5 evaluados
+        </span>
+        <i
+          class="fa-solid"
+          [class.fa-chevron-up]="bloquesAbiertos()['tromboOncologico']"
+          [class.fa-chevron-down]="!bloquesAbiertos()['tromboOncologico']"
+          aria-hidden="true"
+        ></i>
+      </div>
+    </button>
 
-    @if (cronicas.length === 0) { <p class="vacio">Sin enfermedades crónicas registradas.</p> }
+    @if (bloquesAbiertos()['tromboOncologico']) {
+      <div class="grid grid-antecedentes-ext">
+        @for (item of factoresTromboOncologicos; track item.clave) {
+          <div class="campo-tarjeta">
+            <div class="campo-top">
+              <label [for]="'ant-' + item.clave">{{ item.etiqueta }}</label>
+              <small class="modelo-ref">{{ etiquetaModelos(item.modelos) }}</small>
+            </div>
+            <select
+              [id]="'ant-' + item.clave"
+              [value]="seleccionBinario(item.clave)"
+              (change)="cambiarBinario(item.clave, $any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="valor_registrado">Valor registrado (Sí)</option>
+              <option value="no_presente">No presente</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
 
-    @for (fila of cronicas.controls; track fila; let i = $index) {
-      <div class="fila" [formGroupName]="i">
-        <div class="campo" [class.invalido]="invalido($any(fila), 'nombre')">
-          <label>Enfermedad</label>
-          <input type="text" formControlName="nombre" placeholder="Ej: hipertensión, asma" />
-          @if (invalido($any(fila), 'nombre')) { <span class="error">Campo obligatorio</span> }
-        </div>
-        <div class="campo" [class.invalido]="invalido($any(fila), 'anio')">
-          <label>Desde el año <small>· opcional</small></label>
-          <input type="number" formControlName="anio" placeholder="Ej: 2018" />
-          @if (invalido($any(fila), 'anio')) { <span class="error">Año no válido</span> }
-        </div>
-        <button type="button" class="btn-quitar" (click)="quitar(cronicas, i)">Quitar</button>
+            @if (item.permitePeriodo && seleccionBinario(item.clave) === 'valor_registrado') {
+              <input
+                type="text"
+                class="input-periodo"
+                [attr.aria-label]="'Fecha o periodo de ' + item.etiqueta"
+                [placeholder]="item.placeholderPeriodo || 'Fecha o periodo (opcional)'"
+                [value]="periodoRegistrado(item.clave)"
+                (input)="cambiarPeriodo(item.clave, $any($event.target).value)"
+              />
+            }
+          </div>
+        }
       </div>
     }
-    <button type="button" class="btn-agregar" (click)="agregarCronica()">+ Agregar enfermedad</button>
-  </div>
+  </section>
 
-  <!-- MEDICACIÓN HABITUAL -->
-  <div class="seccion" formArrayName="medicacion">
-    <header class="seccion-cabecera">
-      <h3>Medicación habitual</h3>
-      <span class="registros">{{ medicacion.length }} {{ medicacion.length === 1 ? 'registro' : 'registros' }}</span>
-    </header>
+  <!-- BLOQUE 4: ANTECEDENTES INFECCIOSOS, AUTOINMUNES Y CARDIOVASCULARES -->
+  <section class="seccion bloque-ampliado">
+    <button
+      type="button"
+      class="bloque-cabecera-btn"
+      [attr.aria-expanded]="bloquesAbiertos()['infecciosoSistemico']"
+      (click)="alternarBloque('infecciosoSistemico')"
+    >
+      <div>
+        <h3>Antecedentes infecciosos, inmunológicos y cardiovasculares</h3>
+        <small>Tuberculosis previa, infecciones recurrentes, autoinmunidad, inmunosupresión y cardiopatía</small>
+      </div>
+      <div class="bloque-meta">
+        <span class="registros">
+          {{ contarEvaluados(['antecedente_tuberculosis_cat', 'infecciones_recurrentes_cat', 'infeccion_respiratoria_previa_cat', 'antecedente_autoinmune_cat', 'inmunosupresion_cat', 'antecedente_cardiaco_cat']) }} / 6 evaluados
+        </span>
+        <i
+          class="fa-solid"
+          [class.fa-chevron-up]="bloquesAbiertos()['infecciosoSistemico']"
+          [class.fa-chevron-down]="!bloquesAbiertos()['infecciosoSistemico']"
+          aria-hidden="true"
+        ></i>
+      </div>
+    </button>
 
-    @if (medicacion.length === 0) { <p class="vacio">Sin medicación registrada.</p> }
-
-    @for (fila of medicacion.controls; track fila; let i = $index) {
-      <div class="fila" [formGroupName]="i">
-        <div class="campo" [class.invalido]="invalido($any(fila), 'nombre')">
-          <label>Medicamento</label>
-          <input type="text" formControlName="nombre" placeholder="Ej: losartán 50 mg" />
-          @if (invalido($any(fila), 'nombre')) { <span class="error">Campo obligatorio</span> }
-        </div>
-        <button type="button" class="btn-quitar" (click)="quitar(medicacion, i)">Quitar</button>
+    @if (bloquesAbiertos()['infecciosoSistemico']) {
+      <div class="grid grid-antecedentes-ext">
+        @for (item of antecedentesInfecciososSistemicos; track item.clave) {
+          <div class="campo-tarjeta">
+            <div class="campo-top">
+              <label [for]="'ant-' + item.clave">{{ item.etiqueta }}</label>
+              <small class="modelo-ref">{{ etiquetaModelos(item.modelos) }}</small>
+            </div>
+            <select
+              [id]="'ant-' + item.clave"
+              [value]="seleccionBinario(item.clave)"
+              (change)="cambiarBinario(item.clave, $any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="valor_registrado">Valor registrado (Sí)</option>
+              <option value="no_presente">No presente</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+          </div>
+        }
       </div>
     }
-    <button type="button" class="btn-agregar" (click)="agregarMedicacion()">+ Agregar medicamento</button>
-  </div>
+  </section>
 
+  <!-- LISTAS DINÁMICAS EXISTENTES -->
+  <div class="listas-dinamicas" [formGroup]="form()">
+    <!-- ALERGIAS -->
+    <div class="seccion" formArrayName="alergias">
+      <header class="seccion-cabecera">
+        <h3>Alergias</h3>
+        <span class="registros">{{ alergias.length }} {{ alergias.length === 1 ? 'registro' : 'registros' }}</span>
+      </header>
+
+      @if (alergias.length === 0) {
+        <p class="vacio">Sin alergias registradas.</p>
+      }
+
+      @for (fila of alergias.controls; track fila; let i = $index) {
+        <div class="fila" [formGroupName]="i">
+          <div class="campo" [class.invalido]="invalido($any(fila), 'agente')">
+            <label>Agente</label>
+            <input type="text" formControlName="agente" placeholder="Ej: penicilina, maní" />
+            @if (invalido($any(fila), 'agente')) {
+              <span class="error">Campo obligatorio</span>
+            }
+          </div>
+          <div class="campo">
+            <label>Tipo</label>
+            <select formControlName="tipo">
+              @for (t of tiposAlergia; track t.valor) {
+                <option [value]="t.valor">{{ t.texto }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label>Severidad</label>
+            <select formControlName="severidad">
+              @for (s of severidades; track s.valor) {
+                <option [value]="s.valor">{{ s.texto }}</option>
+              }
+            </select>
+          </div>
+          <button type="button" class="btn-quitar" (click)="quitar(alergias, i)">Quitar</button>
+        </div>
+      }
+      <button type="button" class="btn-agregar" (click)="agregarAlergia()">+ Agregar alergia</button>
+    </div>
+
+    <!-- ENFERMEDADES CRÓNICAS -->
+    <div class="seccion" formArrayName="cronicas">
+      <header class="seccion-cabecera">
+        <h3>Enfermedades crónicas o previas</h3>
+        <span class="registros">{{ cronicas.length }} {{ cronicas.length === 1 ? 'registro' : 'registros' }}</span>
+      </header>
+
+      @if (cronicas.length === 0) {
+        <p class="vacio">Sin enfermedades crónicas registradas.</p>
+      }
+
+      @for (fila of cronicas.controls; track fila; let i = $index) {
+        <div class="fila" [formGroupName]="i">
+          <div class="campo" [class.invalido]="invalido($any(fila), 'nombre')">
+            <label>Enfermedad</label>
+            <input type="text" formControlName="nombre" placeholder="Ej: hipertensión, diabetes" />
+            @if (invalido($any(fila), 'nombre')) {
+              <span class="error">Campo obligatorio</span>
+            }
+          </div>
+          <div class="campo" [class.invalido]="invalido($any(fila), 'anio')">
+            <label>Desde el año <small>· opcional</small></label>
+            <input type="number" formControlName="anio" placeholder="Ej: 2018" />
+            @if (invalido($any(fila), 'anio')) {
+              <span class="error">Año no válido</span>
+            }
+          </div>
+          <button type="button" class="btn-quitar" (click)="quitar(cronicas, i)">Quitar</button>
+        </div>
+      }
+      <button type="button" class="btn-agregar" (click)="agregarCronica()">+ Agregar enfermedad</button>
+    </div>
+
+    <!-- MEDICACIÓN HABITUAL -->
+    <div class="seccion" formArrayName="medicacion">
+      <header class="seccion-cabecera">
+        <h3>Medicación habitual</h3>
+        <span class="registros">{{ medicacion.length }} {{ medicacion.length === 1 ? 'registro' : 'registros' }}</span>
+      </header>
+
+      @if (medicacion.length === 0) {
+        <p class="vacio">Sin medicación registrada.</p>
+      }
+
+      @for (fila of medicacion.controls; track fila; let i = $index) {
+        <div class="fila" [formGroupName]="i">
+          <div class="campo" [class.invalido]="invalido($any(fila), 'nombre')">
+            <label>Medicamento</label>
+            <input type="text" formControlName="nombre" placeholder="Ej: losartán 50 mg" />
+            @if (invalido($any(fila), 'nombre')) {
+              <span class="error">Campo obligatorio</span>
+            }
+          </div>
+          <button type="button" class="btn-quitar" (click)="quitar(medicacion, i)">Quitar</button>
+        </div>
+      }
+      <button type="button" class="btn-agregar" (click)="agregarMedicacion()">+ Agregar medicamento</button>
+    </div>
+  </div>
 </div>

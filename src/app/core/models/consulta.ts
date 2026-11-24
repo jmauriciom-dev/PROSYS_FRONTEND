@@ -80,8 +80,8 @@ export interface EstadoSeccionesConsulta {
   signosVitales: boolean;
   antecedentes: boolean;
   sintomas: boolean;
+  examenPruebas?: boolean;
   enfermedades: boolean;
-  variablesAmpliadas?: boolean;
 }
 
 export interface DatosFormularioConsulta {

@@ -1,0 +1,450 @@
+.examen-pruebas-wrapper {
+  margin-bottom: 0;
+}
+
+.examen-contadores-head {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.contador-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.contador-pill.principal {
+  background: #dcebff;
+  color: #0b2a5b;
+  border: 1px solid #bcd6f7;
+}
+
+.contador-pill.pendiente {
+  background: #fff4db;
+  color: #845300;
+  border: 1px solid #f2d49b;
+}
+
+.examen-controles-superiores {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.9fr);
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.examen-buscador {
+  margin-bottom: 0;
+}
+
+.examen-buscador input {
+  box-sizing: border-box;
+  min-height: 40px;
+}
+
+.filtro-condicion-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.filtro-condicion-box label {
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--color-primary-dark);
+}
+
+.filtro-condicion-box select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+
+.examen-acordeones {
+  display: grid;
+  gap: 12px;
+}
+
+.examen-grupo {
+  border: 1px solid #d7e5f5;
+  border-radius: 13px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.examen-grupo-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 0;
+  background: linear-gradient(110deg, #f1f7ff, #fbfdff);
+  color: var(--color-primary-dark);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.examen-grupo-head:hover {
+  background: #e8f2ff;
+}
+
+.examen-grupo-head:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.grupo-head-izq {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.grupo-icono {
+  flex: 0 0 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #d9ebff;
+  color: #1d5fd1;
+}
+
+.grupo-head-izq h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #0b2a5b;
+}
+
+.grupo-head-izq p {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+}
+
+.grupo-head-der {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.grupo-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e6f0fc;
+  color: #1f5591;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.examen-grupo-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #e3edf8;
+}
+
+.examen-tarjetas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.examen-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1.5px solid #dce7f5;
+  border-radius: 12px;
+  background: #fbfdff;
+  min-width: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.examen-card.evaluada {
+  border-color: #2f74d0;
+  background: linear-gradient(145deg, #eff6ff, #ffffff);
+}
+
+.examen-card.pendiente {
+  border-color: #d99b26;
+  background: #fffdf7;
+}
+
+.examen-card.prioritaria {
+  box-shadow: inset 3px 0 0 #1d5fd1;
+}
+
+.examen-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.examen-nombre {
+  display: block;
+  font-size: 0.88rem;
+  color: #0b2a5b;
+  line-height: 1.3;
+}
+
+.examen-modelos {
+  display: block;
+  margin-top: 3px;
+  color: #516f8e;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.tag-compartida,
+.tag-prioritaria {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.tag-compartida {
+  background: #e6f2ff;
+  color: #1c5899;
+}
+
+.tag-prioritaria {
+  background: #1d5fd1;
+  color: #fff;
+}
+
+/* Chips para hallazgos binarios */
+.chips-binarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chip-bin {
+  padding: 5px 10px;
+  border: 1px solid #cbd9ea;
+  border-radius: 999px;
+  background: #fff;
+  color: #3f5873;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-bin:hover {
+  border-color: #3b8bf5;
+}
+
+.chip-bin.activo-pos {
+  background: #1d5fd1;
+  border-color: #1d5fd1;
+  color: #fff;
+}
+
+.chip-bin.activo-neg {
+  background: #e4eef9;
+  border-color: #4a6f96;
+  color: #163759;
+}
+
+.chip-bin.activo-neu {
+  background: #f1f5f9;
+  border-color: #9fb3c8;
+  color: #334e68;
+}
+
+.chip-bin.activo-nd {
+  background: #fff4df;
+  border-color: #c28a2e;
+  color: #7c5206;
+}
+
+.prueba-dos-pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.examen-campo-linea {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.examen-campo-linea label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #27486b;
+}
+
+.examen-campo-linea select,
+.examen-campo-linea input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #c6d8ec;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.82rem;
+}
+
+.nota-pendiente {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #fff6e3;
+  color: #7d5100;
+  font-size: 0.74rem;
+}
+
+.dimero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+}
+
+.wells-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-wells-guiado,
+.btn-wells-sync {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-wells-guiado {
+  border: 1px solid #2b6cb0;
+  background: #edf5ff;
+  color: #1a4971;
+}
+
+.btn-wells-sync {
+  border: 1px solid #cbd9ea;
+  background: #fff;
+  color: #36526e;
+}
+
+.wells-resumen-ok {
+  color: #1c653f;
+  font-size: 0.76rem;
+}
+
+.wells-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #d5e4f5;
+  border-radius: 9px;
+  background: #f5f9ff;
+}
+
+.wells-aviso {
+  margin: 0;
+  font-size: 0.73rem;
+  color: #3d5a78;
+}
+
+.wells-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 115px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.76rem;
+}
+
+.wells-fila select {
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid #c3d5ea;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.75rem;
+}
+
+.wells-incompleto {
+  margin: 2px 0 0;
+  color: #8a5300;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.wells-completo {
+  margin: 2px 0 0;
+  color: #17663d;
+  font-size: 0.76rem;
+}
+
+.examen-pie-guardar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.btn-guardar-examen {
+  padding: 9px 16px;
+  border: 1px solid #1d5fd1;
+  border-radius: 9px;
+  background: #eef5ff;
+  color: #1246a0;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.btn-guardar-examen:hover {
+  background: #dcebff;
+}
+
+@media (max-width: 760px) {
+  .examen-controles-superiores {
+    grid-template-columns: 1fr;
+  }
+
+  .banner-cabecera {
+    flex-wrap: wrap;
+  }
+
+  .examen-contadores-head {
+    margin-left: 0;
+  }
+
+  .examen-grupo-head {
+    flex-wrap: wrap;
+  }
+
+  .wells-fila {
+    grid-template-columns: 1fr;
+  }
+}

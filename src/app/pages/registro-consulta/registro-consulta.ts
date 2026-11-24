@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -6,29 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import {
-  Router,
-} from '@angular/router';
-
-import {
-  ResultadoDiagnosticoService,
-} from '../../core/services/resultado-diagnostico.service';
-import {
-  HttpErrorResponse,
-} from '@angular/common/http';
-
-import {
   FormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-
-import {
-  finalize,
-} from 'rxjs';
-
-import {
-  DiagnosticoService,
-} from '../../core/services/diagnostico.service';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import type {
   DatosAntecedentes,
@@ -36,33 +20,29 @@ import type {
   DatosFormularioConsulta,
   DatosSignosVitales,
   DatosSintomas,
+  EstadoSeccionesConsulta,
   ResultadoDiagnosticoGuardado,
 } from '../../core/models/consulta';
-
 import type {
   DatosBasicosConsulta,
   EvidenciasBayesianas,
   RespuestaEvaluacionAmpliada,
   RespuestaInferencia,
 } from '../../core/models/diagnostico';
-
+import { DiagnosticoService } from '../../core/services/diagnostico.service';
+import { ResultadoDiagnosticoService } from '../../core/services/resultado-diagnostico.service';
+import { prepararEvidenciasBayesianas } from '../../core/utils/evidencias-bayesianas';
+import type { ValorBinario } from '../../core/utils/evidencias-bayesianas';
 import {
-  prepararEvidenciasBayesianas,
-} from '../../core/utils/evidencias-bayesianas';
-
-import type {
-  ValorBinario,
-} from '../../core/utils/evidencias-bayesianas';
-
-import {
-  CATALOGO_VARIABLES_AMPLIADAS,
+  PestanaClinicaDestino,
   RegistroVariablesAmpliadas,
+  calcularEstadisticasCompletitudConsulta,
   combinarEstadoVariablesAmpliadas,
   crearEstadoInicialVariablesAmpliadas,
+  obtenerVariablesPorPestana,
   prepararPayloadEvidenciasAmpliadas,
-  variableTieneDatoValido,
+  variableFueTocadaClinicamente,
 } from '../../core/utils/variables-ampliadas';
-
 import {
   EstadoPaciente,
   Paciente,
@@ -73,176 +53,136 @@ import {
 } from '../pacientes/pacientes.service';
 
 import {
+  Antecedentes,
+  crearFormAntecedentes,
+} from './tabs/antecedentes/antecedentes';
+import {
   Enfermedades,
   crearFormEnfermedades,
 } from './tabs/enfermedades/enfermedades';
-
+import { ExamenPruebas } from './tabs/examen-pruebas/examen-pruebas';
+import {
+  SignosVitales,
+  crearFormSignosVitales,
+  validarParametrosRespiratoriosAvanzados,
+} from './tabs/signos-vitales/signos-vitales';
 import {
   Sintomas,
   crearFormSintomas,
 } from './tabs/sintomas/sintomas';
 
-import {
-  SignosVitales,
-  crearFormSignosVitales,
-} from './tabs/signos-vitales/signos-vitales';
+export const CLAVE_BORRADORES_CONSULTA = 'prosys_borradores_consulta';
 
-import {
-  Antecedentes,
-  crearFormAntecedentes,
-} from './tabs/antecedentes/antecedentes';
-
-import {
-  VariablesAmpliadasTab,
-} from './tabs/variables-ampliadas/variables-ampliadas';
-
+interface BorradorPacienteConsulta {
+  datosConsulta: DatosFormularioConsulta;
+}
 
 @Component({
   selector: 'app-registro-consulta',
   imports: [
     ReactiveFormsModule,
-    Enfermedades,
-    Sintomas,
     SignosVitales,
     Antecedentes,
-    VariablesAmpliadasTab,
+    Sintomas,
+    ExamenPruebas,
+    Enfermedades,
   ],
   templateUrl: './registro-consulta.html',
   styleUrl: './registro-consulta.css',
 })
 export class RegistroConsulta {
-  private readonly fb = inject(
-    FormBuilder,
-  );
-private readonly router = inject(
-  Router,
-);
-
-private readonly resultadoDiagnosticoService = inject(
-  ResultadoDiagnosticoService,
-);
-  private readonly pacientesService = inject(
-    PacientesService,
-  );
-
-  private readonly diagnosticoService = inject(
-    DiagnosticoService,
-  );
-
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly resultadoDiagnosticoService = inject(ResultadoDiagnosticoService);
+  private readonly pacientesService = inject(PacientesService);
+  private readonly diagnosticoService = inject(DiagnosticoService);
 
   // ===================================================
   // PACIENTES
   // ===================================================
 
-  readonly pacientes = (
-    this.pacientesService.pacientes
-  );
+  readonly pacientes = this.pacientesService.pacientes;
 
   readonly pacienteId = signal<number | null>(
     this.pacientes()[0]?.id ?? null,
   );
 
-  readonly pacienteSeleccionado = computed(
-    () => {
-      return (
-        this.pacientes().find(
-          (paciente) => {
-            return (
-              paciente.id === this.pacienteId()
-            );
-          },
-        )
-        ?? null
-      );
-    },
-  );
-
+  readonly pacienteSeleccionado = computed(() => {
+    return (
+      this.pacientes().find((paciente) => paciente.id === this.pacienteId())
+      ?? null
+    );
+  });
 
   // ===================================================
   // FORMULARIO PRINCIPAL
   // ===================================================
 
   readonly form = this.fb.group({
-    enfermedades: crearFormEnfermedades(
-      this.fb,
-    ),
-
-    sintomas: crearFormSintomas(
-      this.fb,
-    ),
-
-    signosVitales: crearFormSignosVitales(
-      this.fb,
-    ),
-
-    antecedentes: crearFormAntecedentes(
-      this.fb,
-    ),
+    signosVitales: crearFormSignosVitales(this.fb),
+    antecedentes: crearFormAntecedentes(this.fb),
+    sintomas: crearFormSintomas(this.fb),
+    enfermedades: crearFormEnfermedades(this.fb),
   });
 
-
   // ===================================================
-  // PESTAÑAS
+  // PESTAÑAS (ORDEN CLÍNICO DEFINITIVO)
   // ===================================================
 
   readonly pestanas = [
     {
       id: 'signosVitales',
       texto: 'Signos vitales',
+      accionGuardar: 'signos vitales',
     },
     {
       id: 'antecedentes',
       texto: 'Antecedentes',
+      accionGuardar: 'antecedentes',
     },
     {
       id: 'sintomas',
       texto: 'Síntomas',
+      accionGuardar: 'síntomas',
+    },
+    {
+      id: 'examenPruebas',
+      texto: 'Examen y pruebas',
+      accionGuardar: 'examen y pruebas',
     },
     {
       id: 'enfermedades',
       texto: 'Enfermedades',
+      accionGuardar: 'enfermedades',
     },
-    {
-      id: 'variablesAmpliadas',
-      texto: 'Variables ampliadas',
-    },
-  ];
+  ] as const;
 
   readonly variablesAmpliadas = signal<RegistroVariablesAmpliadas>(
     crearEstadoInicialVariablesAmpliadas(),
   );
 
-  readonly pestanaActiva = signal(
-    'signosVitales',
-  );
-
+  readonly pestanaActiva = signal<string>('signosVitales');
 
   // ===================================================
-  // ESTADO DE LA INTERFAZ
+  // ESTADO DE LA INTERFAZ Y BORRADORES POR PACIENTE
   // ===================================================
 
   readonly mensaje = signal('');
-
   readonly evaluando = signal(false);
-
   readonly errorEvaluacion = signal('');
+  readonly intentoGuardarSignos = signal(false);
 
-  readonly resultadoInferencia = signal<
-    RespuestaInferencia | null
-  >(null);
+  readonly resultadoInferencia = signal<RespuestaInferencia | null>(null);
 
-  private readonly cambiosFormulario = signal(
-    0,
-  );
+  private readonly cambiosFormulario = signal(0);
+  private readonly borradoresMemoria = new Map<number, BorradorPacienteConsulta>();
 
-  readonly seccionesGuardadas = signal<
-    Record<string, boolean>
-  >({
+  readonly seccionesGuardadas = signal<Record<string, boolean>>({
     signosVitales: false,
     antecedentes: false,
     sintomas: false,
+    examenPruebas: false,
     enfermedades: false,
-    variablesAmpliadas: false,
   });
 
   readonly datosBasicosConsulta = computed<DatosBasicosConsulta>(() => {
@@ -259,8 +199,20 @@ private readonly resultadoDiagnosticoService = inject(
     };
   });
 
+  readonly estadisticasCompletitud = computed(() =>
+    calcularEstadisticasCompletitudConsulta(
+      this.variablesAmpliadas(),
+      this.datosBasicosConsulta(),
+    ),
+  );
+
+  readonly erroresAvanzadosSignos = computed(() =>
+    validarParametrosRespiratoriosAvanzados(this.variablesAmpliadas()),
+  );
 
   constructor() {
+    this.cargarBorradoresSessionStorage();
+
     if (
       this.pacientes().length === 0
       && !this.pacientesService.cargando()
@@ -271,357 +223,436 @@ private readonly resultadoDiagnosticoService = inject(
     const evaluacionGuardada = this.resultadoDiagnosticoService.obtener();
     if (evaluacionGuardada) {
       this.restaurarDesdeEvaluacionGuardada(evaluacionGuardada);
+    } else {
+      const idInicial = this.pacienteId();
+      if (idInicial !== null && this.borradoresMemoria.has(idInicial)) {
+        this.aplicarDatosFormulario(this.borradoresMemoria.get(idInicial)!.datosConsulta);
+      }
     }
 
     effect(() => {
       const lista = this.pacientes();
       if (this.pacienteId() === null && lista.length > 0) {
-        this.pacienteId.set(lista[0].id);
+        const primerId = lista[0].id;
+        this.pacienteId.set(primerId);
+        if (!this.resultadoDiagnosticoService.obtener() && this.borradoresMemoria.has(primerId)) {
+          this.aplicarDatosFormulario(this.borradoresMemoria.get(primerId)!.datosConsulta);
+        }
       }
     });
 
-    for (const pestana of this.pestanas) {
+    for (const idForm of ['signosVitales', 'antecedentes', 'sintomas', 'enfermedades'] as const) {
       this.form
-        .get(pestana.id)
+        .get(idForm)
         ?.valueChanges
         .subscribe(() => {
-          this.cambiosFormulario.update(
-            (cantidad) => cantidad + 1,
-          );
+          this.cambiosFormulario.update((cantidad) => cantidad + 1);
 
-          this.seccionesGuardadas.update(
-            (estado) => ({
-              ...estado,
-              [pestana.id]: false,
-            }),
-          );
+          this.seccionesGuardadas.update((estado) => ({
+            ...estado,
+            [idForm]: false,
+          }));
 
-          /*
-           * Si cambian los datos clínicos,
-           * la evaluación anterior deja de
-           * representar el formulario actual.
-           */
           this.resultadoInferencia.set(null);
           this.errorEvaluacion.set('');
+          this.guardarBorradorPacienteActual();
         });
     }
   }
 
+  private cargarBorradoresSessionStorage(): void {
+    try {
+      const crudo = sessionStorage.getItem(CLAVE_BORRADORES_CONSULTA);
+      if (!crudo) {
+        return;
+      }
+      const parsed = JSON.parse(crudo) as Record<string, BorradorPacienteConsulta>;
+      if (parsed && typeof parsed === 'object') {
+        for (const [idTxt, borrador] of Object.entries(parsed)) {
+          const idNum = Number(idTxt);
+          if (Number.isInteger(idNum) && borrador?.datosConsulta) {
+            this.borradoresMemoria.set(idNum, borrador);
+          }
+        }
+      }
+    } catch {
+      /* Ignorar fallos de sessionStorage */
+    }
+  }
+
+  private sincronizarBorradoresSessionStorage(): void {
+    try {
+      const serializable: Record<string, BorradorPacienteConsulta> = {};
+      for (const [id, borrador] of this.borradoresMemoria.entries()) {
+        serializable[String(id)] = borrador;
+      }
+      sessionStorage.setItem(CLAVE_BORRADORES_CONSULTA, JSON.stringify(serializable));
+    } catch {
+      /* Ignorar fallos de sessionStorage */
+    }
+  }
+
+  private construirSnapshotDatosConsulta(): DatosFormularioConsulta {
+    const raw = this.form.getRawValue();
+    const svRaw = raw.signosVitales;
+    const signosVitales: DatosSignosVitales = {
+      sistolica: this.numeroONull(svRaw['sistolica']),
+      diastolica: this.numeroONull(svRaw['diastolica']),
+      glucosa: this.numeroONull(svRaw['glucosa']),
+      temperatura: this.numeroONull(svRaw['temperatura']),
+      saturacion: this.numeroONull(svRaw['saturacion']),
+      frecuencia: this.numeroONull(svRaw['frecuencia']),
+      frecuenciaRespiratoria: this.numeroONull(svRaw['frecuenciaRespiratoria']),
+    };
+
+    const guardadas = this.seccionesGuardadas();
+    const estadoSecciones: EstadoSeccionesConsulta = {
+      signosVitales: guardadas['signosVitales'] ?? false,
+      antecedentes: guardadas['antecedentes'] ?? false,
+      sintomas: guardadas['sintomas'] ?? false,
+      examenPruebas: guardadas['examenPruebas'] ?? false,
+      enfermedades: guardadas['enfermedades'] ?? false,
+    };
+
+    return {
+      signosVitales,
+      antecedentes: raw.antecedentes as DatosAntecedentes,
+      sintomas: raw.sintomas as DatosSintomas,
+      enfermedades: raw.enfermedades as DatosEnfermedades,
+      variablesAmpliadas: { ...this.variablesAmpliadas() },
+      seccionesGuardadas: estadoSecciones,
+    };
+  }
+
+  private guardarBorradorPacienteActual(): void {
+    const idActual = this.pacienteId();
+    if (idActual === null) {
+      return;
+    }
+    this.borradoresMemoria.set(idActual, {
+      datosConsulta: this.construirSnapshotDatosConsulta(),
+    });
+    this.sincronizarBorradoresSessionStorage();
+  }
+
+  private reiniciarFormularioLimpio(): void {
+    this.form.controls.signosVitales.reset({}, { emitEvent: false });
+
+    const antGroup = this.form.controls.antecedentes;
+    antGroup.controls.respiratorios.patchValue(
+      {
+        neumonia: 'DESCONOCIDO',
+        insuficienciaRespiratoria: 'DESCONOCIDO',
+        epoc: 'DESCONOCIDO',
+        asma: 'DESCONOCIDO',
+      },
+      { emitEvent: false },
+    );
+    antGroup.controls.alergias.clear({ emitEvent: false });
+    antGroup.controls.cronicas.clear({ emitEvent: false });
+    antGroup.controls.medicacion.clear({ emitEvent: false });
+
+    for (const ctrl of this.form.controls.sintomas.controls.sintomas.controls) {
+      ctrl.patchValue(
+        {
+          presente: false,
+          intensidad: 'Leve',
+          duracionDias: null,
+        },
+        { emitEvent: false },
+      );
+    }
+
+    for (const ctrl of this.form.controls.enfermedades.controls.enfermedades.controls) {
+      ctrl.patchValue({ seleccionada: false }, { emitEvent: false });
+    }
+
+    this.variablesAmpliadas.set(crearEstadoInicialVariablesAmpliadas());
+    this.seccionesGuardadas.set({
+      signosVitales: false,
+      antecedentes: false,
+      sintomas: false,
+      examenPruebas: false,
+      enfermedades: false,
+    });
+    this.intentoGuardarSignos.set(false);
+    this.cambiosFormulario.update((c) => c + 1);
+  }
+
+  private aplicarDatosFormulario(datos: DatosFormularioConsulta): void {
+    this.reiniciarFormularioLimpio();
+
+    this.form.controls.signosVitales.patchValue(
+      { ...datos.signosVitales },
+      { emitEvent: false },
+    );
+
+    const antGroup = this.form.controls.antecedentes;
+    antGroup.controls.respiratorios.patchValue(
+      datos.antecedentes.respiratorios,
+      { emitEvent: false },
+    );
+
+    for (const alergia of datos.antecedentes.alergias) {
+      antGroup.controls.alergias.push(
+        this.fb.group({
+          agente: [alergia.agente, Validators.required],
+          tipo: [alergia.tipo],
+          severidad: [alergia.severidad],
+        }),
+        { emitEvent: false },
+      );
+    }
+
+    for (const cronica of datos.antecedentes.cronicas) {
+      antGroup.controls.cronicas.push(
+        this.fb.group({
+          nombre: [cronica.nombre, Validators.required],
+          anio: this.fb.control<number | null>(
+            cronica.anio,
+            [Validators.min(1900), Validators.max(2100)],
+          ),
+        }),
+        { emitEvent: false },
+      );
+    }
+
+    for (const med of datos.antecedentes.medicacion) {
+      antGroup.controls.medicacion.push(
+        this.fb.group({
+          nombre: [med.nombre, Validators.required],
+        }),
+        { emitEvent: false },
+      );
+    }
+
+    const sintomasMap = new Map(
+      datos.sintomas.sintomas.map((s) => [s.id, s]),
+    );
+    for (const ctrl of this.form.controls.sintomas.controls.sintomas.controls) {
+      const id = ctrl.get('id')?.value as number;
+      const previo = sintomasMap.get(id);
+      if (previo) {
+        ctrl.patchValue(
+          {
+            presente: previo.presente,
+            intensidad: previo.intensidad,
+            duracionDias: previo.duracionDias,
+          },
+          { emitEvent: false },
+        );
+      }
+    }
+
+    const enfMap = new Map(
+      datos.enfermedades.enfermedades.map((e) => [e.id, e]),
+    );
+    for (const ctrl of this.form.controls.enfermedades.controls.enfermedades.controls) {
+      const id = ctrl.get('id')?.value as number;
+      const previo = enfMap.get(id);
+      if (previo) {
+        ctrl.patchValue(
+          {
+            seleccionada: previo.seleccionada,
+          },
+          { emitEvent: false },
+        );
+      }
+    }
+
+    if (datos.seccionesGuardadas) {
+      this.seccionesGuardadas.set({
+        signosVitales: datos.seccionesGuardadas.signosVitales ?? false,
+        antecedentes: datos.seccionesGuardadas.antecedentes ?? false,
+        sintomas: datos.seccionesGuardadas.sintomas ?? false,
+        examenPruebas: datos.seccionesGuardadas.examenPruebas ?? false,
+        enfermedades: datos.seccionesGuardadas.enfermedades ?? false,
+      });
+    }
+
+    if (datos.variablesAmpliadas) {
+      this.variablesAmpliadas.set(
+        combinarEstadoVariablesAmpliadas(datos.variablesAmpliadas),
+      );
+    }
+
+    this.cambiosFormulario.update((c) => c + 1);
+  }
 
   private restaurarDesdeEvaluacionGuardada(
     guardado: ResultadoDiagnosticoGuardado,
   ): void {
     this.pacienteId.set(guardado.paciente.id);
 
-    const datos = guardado.datosConsulta;
-    if (datos) {
-      this.form.controls.signosVitales.patchValue(
-        { ...datos.signosVitales },
-        { emitEvent: false },
-      );
-
-      const antGroup = this.form.controls.antecedentes;
-      antGroup.controls.respiratorios.patchValue(
-        datos.antecedentes.respiratorios,
-        { emitEvent: false },
-      );
-
-      antGroup.controls.alergias.clear({ emitEvent: false });
-      for (const alergia of datos.antecedentes.alergias) {
-        antGroup.controls.alergias.push(
-          this.fb.group({
-            agente: [alergia.agente, Validators.required],
-            tipo: [alergia.tipo],
-            severidad: [alergia.severidad],
-          }),
-          { emitEvent: false },
-        );
-      }
-
-      antGroup.controls.cronicas.clear({ emitEvent: false });
-      for (const cronica of datos.antecedentes.cronicas) {
-        antGroup.controls.cronicas.push(
-          this.fb.group({
-            nombre: [cronica.nombre, Validators.required],
-            anio: this.fb.control<number | null>(
-              cronica.anio,
-              [Validators.min(1900), Validators.max(2100)],
-            ),
-          }),
-          { emitEvent: false },
-        );
-      }
-
-      antGroup.controls.medicacion.clear({ emitEvent: false });
-      for (const med of datos.antecedentes.medicacion) {
-        antGroup.controls.medicacion.push(
-          this.fb.group({
-            nombre: [med.nombre, Validators.required],
-          }),
-          { emitEvent: false },
-        );
-      }
-
-      const sintomasMap = new Map(
-        datos.sintomas.sintomas.map((s) => [s.id, s]),
-      );
-      for (const ctrl of this.form.controls.sintomas.controls.sintomas.controls) {
-        const id = ctrl.get('id')?.value as number;
-        const previo = sintomasMap.get(id);
-        if (previo) {
-          ctrl.patchValue(
-            {
-              presente: previo.presente,
-              intensidad: previo.intensidad,
-              duracionDias: previo.duracionDias,
-            },
-            { emitEvent: false },
-          );
-        }
-      }
-
-      const enfMap = new Map(
-        datos.enfermedades.enfermedades.map((e) => [e.id, e]),
-      );
-      for (const ctrl of this.form.controls.enfermedades.controls.enfermedades.controls) {
-        const id = ctrl.get('id')?.value as number;
-        const previo = enfMap.get(id);
-        if (previo) {
-          ctrl.patchValue(
-            {
-              seleccionada: previo.seleccionada,
-            },
-            { emitEvent: false },
-          );
-        }
-      }
-
-      if (datos.seccionesGuardadas) {
-        this.seccionesGuardadas.set({
-          signosVitales: datos.seccionesGuardadas.signosVitales ?? false,
-          antecedentes: datos.seccionesGuardadas.antecedentes ?? false,
-          sintomas: datos.seccionesGuardadas.sintomas ?? false,
-          enfermedades: datos.seccionesGuardadas.enfermedades ?? false,
-          variablesAmpliadas: datos.seccionesGuardadas.variablesAmpliadas ?? false,
-        });
-      }
-      if (datos.variablesAmpliadas) {
-        this.variablesAmpliadas.set(
-          combinarEstadoVariablesAmpliadas(datos.variablesAmpliadas),
-        );
-      }
+    if (guardado.datosConsulta) {
+      this.aplicarDatosFormulario(guardado.datosConsulta);
+      this.borradoresMemoria.set(guardado.paciente.id, {
+        datosConsulta: guardado.datosConsulta,
+      });
     }
 
     this.resultadoInferencia.set(guardado.respuesta);
     this.cambiosFormulario.update((c) => c + 1);
   }
 
-
   // ===================================================
   // VALIDACIÓN DE PESTAÑAS
   // ===================================================
 
   tieneErrores(id: string): boolean {
+    if (
+      id === 'signosVitales'
+      && this.intentoGuardarSignos()
+      && Object.keys(this.erroresAvanzadosSignos()).length > 0
+    ) {
+      return true;
+    }
+
     const grupo = this.form.get(id);
-
-    return Boolean(
-      grupo
-      && grupo.invalid
-      && grupo.touched,
-    );
+    return Boolean(grupo && grupo.invalid && grupo.touched);
   }
-
 
   seccionGuardada(id: string): boolean {
-    return (
-      this.seccionesGuardadas()[id]
-      ?? false
-    );
+    return this.seccionesGuardadas()[id] ?? false;
   }
 
-
   textoSeccionActual(): string {
-    const pestana = this.pestanas.find(
-      (elemento) => {
-        return (
-          elemento.id
-          === this.pestanaActiva()
-        );
-      },
-    );
-
+    const pestana = this.pestanas.find((el) => el.id === this.pestanaActiva());
     return pestana?.texto ?? 'sección';
   }
 
+  textoBotonGuardarActual(): string {
+    const pestana = this.pestanas.find((el) => el.id === this.pestanaActiva());
+    return pestana?.accionGuardar ?? 'sección';
+  }
 
   // ===================================================
   // DATOS DEL PACIENTE
   // ===================================================
 
   cambiarPaciente(valor: string): void {
-    this.pacienteId.set(
-      valor
-        ? Number(valor)
-        : null,
-    );
+    const idPrevio = this.pacienteId();
+    if (idPrevio !== null) {
+      this.guardarBorradorPacienteActual();
+    }
+
+    const nuevoId = valor ? Number(valor) : null;
+    this.pacienteId.set(nuevoId);
+
+    if (nuevoId !== null) {
+      const borradorNuevo = this.borradoresMemoria.get(nuevoId);
+      if (borradorNuevo) {
+        this.aplicarDatosFormulario(borradorNuevo.datosConsulta);
+      } else if (idPrevio !== null) {
+        this.reiniciarFormularioLimpio();
+      } else {
+        this.guardarBorradorPacienteActual();
+      }
+    }
 
     this.mensaje.set('');
     this.errorEvaluacion.set('');
     this.resultadoInferencia.set(null);
   }
 
-
   edad(paciente: Paciente): number {
-    return calcularEdad(
-      paciente.fechaNacimiento,
-    );
+    return calcularEdad(paciente.fechaNacimiento);
   }
-
 
   fecha(iso: string | null): string {
     return formatoFecha(iso);
   }
 
-
-  textoEstado(
-    estado: EstadoPaciente,
-  ): string {
+  textoEstado(estado: EstadoPaciente): string {
     return TEXTO_ESTADO[estado];
   }
-
 
   // ===================================================
   // CONTADORES DEL RESUMEN
   // ===================================================
 
-  cantidadAntecedentes(): number {
+  cantidadSignosVitales(): number {
     this.cambiosFormulario();
+    const controles = this.form.controls.signosVitales.controls;
+    const base = Object.values(controles).filter(
+      (control) => control.value !== null && control.value !== '',
+    ).length;
 
-    const antecedentes = (
-      this.form.controls.antecedentes
-    );
+    const reg = this.variablesAmpliadas();
+    const avanzados = obtenerVariablesPorPestana('signosVitales').filter((v) =>
+      variableFueTocadaClinicamente(reg[v.clave]),
+    ).length;
 
-    const cantidadListas = (
-      antecedentes.controls.alergias.length
-      + antecedentes.controls.cronicas.length
-      + antecedentes.controls.medicacion.length
-    );
-
-    const respiratorios = (
-      antecedentes.controls.respiratorios
-        .getRawValue()
-    );
-
-    const cantidadRespiratorios = (
-      Object.values(respiratorios)
-        .filter(
-          (valor) => valor === 'SI',
-        )
-        .length
-    );
-
-    return (
-      cantidadListas
-      + cantidadRespiratorios
-    );
+    return base + avanzados;
   }
 
+  cantidadAntecedentes(): number {
+    this.cambiosFormulario();
+    const antecedentes = this.form.controls.antecedentes;
+    const cantidadListas =
+      antecedentes.controls.alergias.length
+      + antecedentes.controls.cronicas.length
+      + antecedentes.controls.medicacion.length;
+
+    const respiratorios = antecedentes.controls.respiratorios.getRawValue();
+    const cantidadRespiratorios = Object.values(respiratorios).filter(
+      (valor) => valor === 'SI',
+    ).length;
+
+    const reg = this.variablesAmpliadas();
+    const ampliados = obtenerVariablesPorPestana('antecedentes').filter((v) =>
+      variableFueTocadaClinicamente(reg[v.clave]),
+    ).length;
+
+    return cantidadListas + cantidadRespiratorios + ampliados;
+  }
 
   cantidadAlergias(): number {
     this.cambiosFormulario();
-
-    return (
-      this.form
-        .controls
-        .antecedentes
-        .controls
-        .alergias
-        .length
-    );
+    return this.form.controls.antecedentes.controls.alergias.length;
   }
-
 
   cantidadSintomas(): number {
     this.cambiosFormulario();
+    const sintomas = this.form.controls.sintomas.controls.sintomas.getRawValue();
+    const marcadosForm = sintomas.filter((sintoma) => sintoma.presente === true).length;
 
-    const sintomas = (
-      this.form
-        .controls
-        .sintomas
-        .controls
-        .sintomas
-        .getRawValue()
-    );
+    const reg = this.variablesAmpliadas();
+    const duracionOInicio = ['duracion_sintomas_cat', 'inicio_subito_cat'].filter(
+      (k) => reg[k]?.estado === 'valor_registrado',
+    ).length;
 
-    return sintomas.filter(
-      (sintoma) => {
-        return sintoma.presente === true;
-      },
+    return marcadosForm + duracionOInicio;
+  }
+
+  cantidadExamenPruebas(): number {
+    const reg = this.variablesAmpliadas();
+    return obtenerVariablesPorPestana('examenPruebas').filter((v) =>
+      variableFueTocadaClinicamente(reg[v.clave]),
     ).length;
   }
-
-
-  cantidadSignosVitales(): number {
-    this.cambiosFormulario();
-
-    const controles = (
-      this.form
-        .controls
-        .signosVitales
-        .controls
-    );
-
-    return Object.values(controles)
-      .filter(
-        (control) => {
-          return (
-            control.value !== null
-            && control.value !== ''
-          );
-        },
-      )
-      .length;
-  }
-
 
   cantidadEnfermedades(): number {
     this.cambiosFormulario();
-
-    const enfermedades = (
-      this.form
-        .controls
-        .enfermedades
-        .controls
-        .enfermedades
-        .getRawValue()
-    );
-
-    return enfermedades.filter(
-      (enfermedad) => {
-        return (
-          enfermedad.seleccionada === true
-        );
-      },
-    ).length;
+    const enfermedades =
+      this.form.controls.enfermedades.controls.enfermedades.getRawValue();
+    return enfermedades.filter((enfermedad) => enfermedad.seleccionada === true).length;
   }
 
-  cantidadVariablesAmpliadas(): number {
-    const actual = this.variablesAmpliadas();
-    return CATALOGO_VARIABLES_AMPLIADAS.filter((v) => variableTieneDatoValido(actual[v.clave]))
-      .length;
-  }
-
-  actualizarVariablesAmpliadas(nuevo: RegistroVariablesAmpliadas): void {
+  actualizarVariablesDesdePestana(
+    pestana: PestanaClinicaDestino,
+    nuevo: RegistroVariablesAmpliadas,
+  ): void {
     this.variablesAmpliadas.set(nuevo);
     this.cambiosFormulario.update((c) => c + 1);
     this.seccionesGuardadas.update((estado) => ({
       ...estado,
-      variablesAmpliadas: false,
+      [pestana]: false,
     }));
     this.resultadoInferencia.set(null);
     this.errorEvaluacion.set('');
+    this.guardarBorradorPacienteActual();
   }
-
 
   // ===================================================
   // GUARDADO DE SECCIONES
@@ -630,483 +661,250 @@ private readonly resultadoDiagnosticoService = inject(
   guardarSeccion(): void {
     const id = this.pestanaActiva();
 
-    if (id === 'variablesAmpliadas') {
-      this.seccionesGuardadas.update(
-        (estado) => ({
-          ...estado,
-          variablesAmpliadas: true,
-        }),
-      );
-      this.mensaje.set(
-        `${this.textoSeccionActual()} guardada correctamente.`,
-      );
+    if (id === 'signosVitales') {
+      this.intentoGuardarSignos.set(true);
+      if (Object.keys(this.erroresAvanzadosSignos()).length > 0) {
+        this.mensaje.set(
+          'Revisa los parámetros respiratorios avanzados fuera de rango en Signos vitales.',
+        );
+        return;
+      }
+    }
+
+    if (id === 'examenPruebas') {
+      this.seccionesGuardadas.update((estado) => ({
+        ...estado,
+        examenPruebas: true,
+      }));
+      this.guardarBorradorPacienteActual();
+      this.mensaje.set(`${this.textoSeccionActual()} guardada correctamente.`);
       return;
     }
 
     const grupo = this.form.get(id);
-
     if (!grupo) {
       return;
     }
 
     if (grupo.invalid) {
       grupo.markAllAsTouched();
-
-      this.mensaje.set(
-        'Revisa los campos marcados '
-        + 'en rojo en esta sección.',
-      );
-
+      this.mensaje.set('Revisa los campos marcados en rojo en esta sección.');
       return;
     }
 
-    this.seccionesGuardadas.update(
-      (estado) => ({
-        ...estado,
-        [id]: true,
-      }),
-    );
+    this.seccionesGuardadas.update((estado) => ({
+      ...estado,
+      [id]: true,
+    }));
+    this.guardarBorradorPacienteActual();
 
-    this.mensaje.set(
-      `${this.textoSeccionActual()} `
-      + 'guardada correctamente.',
-    );
+    this.mensaje.set(`${this.textoSeccionActual()} guardada correctamente.`);
   }
-
 
   // ===================================================
   // UTILIDADES PARA LA INFERENCIA
   // ===================================================
 
-  private sintomaPresente(
-    idSintoma: number,
-  ): boolean {
-    const sintomas = (
-      this.form
-        .controls
-        .sintomas
-        .controls
-        .sintomas
-        .getRawValue()
-    );
-
+  private sintomaPresente(idSintoma: number): boolean {
+    const sintomas =
+      this.form.controls.sintomas.controls.sintomas.getRawValue();
     return sintomas.some(
-      (sintoma) => {
-        return (
-          sintoma.id === idSintoma
-          && sintoma.presente === true
-        );
-      },
+      (sintoma) => sintoma.id === idSintoma && sintoma.presente === true,
     );
   }
 
-
-  private numeroONull(
-    valor: unknown,
-  ): number | null {
-    if (
-      valor === null
-      || valor === undefined
-      || valor === ''
-    ) {
+  private numeroONull(valor: unknown): number | null {
+    if (valor === null || valor === undefined || valor === '') {
       return null;
     }
-
     const numero = Number(valor);
-
-    return Number.isFinite(numero)
-      ? numero
-      : null;
+    return Number.isFinite(numero) ? numero : null;
   }
 
-
-  private convertirAntecedente(
-    valor: unknown,
-  ): ValorBinario {
-    if (
-      valor === 'SI'
-      || valor === 'NO'
-      || valor === 'DESCONOCIDO'
-    ) {
+  private convertirAntecedente(valor: unknown): ValorBinario {
+    if (valor === 'SI' || valor === 'NO' || valor === 'DESCONOCIDO') {
       return valor;
     }
-
     return 'DESCONOCIDO';
   }
 
-
   private prepararEvidencias(): EvidenciasBayesianas {
-    const paciente = (
-      this.pacienteSeleccionado()
-    );
-
+    const paciente = this.pacienteSeleccionado();
     if (!paciente) {
-      throw new Error(
-        'No se seleccionó un paciente.',
-      );
+      throw new Error('No se seleccionó un paciente.');
     }
 
-    /*
-     * El grupo de signos vitales se crea
-     * dinámicamente, por lo que se accede
-     * a cada control mediante get().
-     */
-    const signosVitales = (
-      this.form.controls.signosVitales
-    );
-
-    const respiratorios = (
-      this.form
-        .controls
-        .antecedentes
-        .controls
-        .respiratorios
-        .getRawValue()
-    );
+    const signosVitales = this.form.controls.signosVitales;
+    const respiratorios =
+      this.form.controls.antecedentes.controls.respiratorios.getRawValue();
 
     /*
-     * Identificadores del catálogo:
-     *
+     * Identificadores del catálogo para los 4 modelos clínicos principales:
      * 3  = Disnea
      * 5  = Dolor torácico
      * 11 = Fiebre
      */
     return prepararEvidenciasBayesianas({
-      edad: this.edad(
-        paciente,
-      ),
-
+      edad: this.edad(paciente),
       sexo: paciente.sexo,
-
-      temperatura: this.numeroONull(
-        signosVitales
-          .get('temperatura')
-          ?.value,
+      temperatura: this.numeroONull(signosVitales.get('temperatura')?.value),
+      frecuenciaRespiratoria: this.numeroONull(
+        signosVitales.get('frecuenciaRespiratoria')?.value,
       ),
-
-      frecuenciaRespiratoria:
-        this.numeroONull(
-          signosVitales
-            .get('frecuenciaRespiratoria')
-            ?.value,
-        ),
-
-      saturacion: this.numeroONull(
-        signosVitales
-          .get('saturacion')
-          ?.value,
+      saturacion: this.numeroONull(signosVitales.get('saturacion')?.value),
+      frecuenciaCardiaca: this.numeroONull(
+        signosVitales.get('frecuencia')?.value,
       ),
-
-      frecuenciaCardiaca:
-        this.numeroONull(
-          signosVitales
-            .get('frecuencia')
-            ?.value,
-        ),
-
-      disnea: this.sintomaPresente(
-        3,
+      disnea: this.sintomaPresente(3),
+      dolorToracico: this.sintomaPresente(5),
+      fiebre: this.sintomaPresente(11),
+      antNeumonia: this.convertirAntecedente(respiratorios.neumonia),
+      antInsuficienciaRespiratoria: this.convertirAntecedente(
+        respiratorios.insuficienciaRespiratoria,
       ),
-
-      dolorToracico:
-        this.sintomaPresente(
-          5,
-        ),
-
-      fiebre: this.sintomaPresente(
-        11,
-      ),
-
-      antNeumonia:
-        this.convertirAntecedente(
-          respiratorios.neumonia,
-        ),
-
-      antInsuficienciaRespiratoria:
-        this.convertirAntecedente(
-          respiratorios
-            .insuficienciaRespiratoria,
-        ),
-
-      antEpoc:
-        this.convertirAntecedente(
-          respiratorios.epoc,
-        ),
-
-      antAsma:
-        this.convertirAntecedente(
-          respiratorios.asma,
-        ),
+      antEpoc: this.convertirAntecedente(respiratorios.epoc),
+      antAsma: this.convertirAntecedente(respiratorios.asma),
     });
   }
 
-
   // ===================================================
-  // EVALUACIÓN BAYESIANA
-  // ===================================================
-evaluarModelo(): void {
-  const paciente = (
-    this.pacienteSeleccionado()
-  );
-
-  if (!paciente) {
-    this.mensaje.set(
-      'Selecciona un paciente antes '
-      + 'de ejecutar la evaluación.',
-    );
-
-    return;
-  }
-
-  if (
-    this.form.controls.signosVitales.invalid
-  ) {
-    this.form
-      .controls
-      .signosVitales
-      .markAllAsTouched();
-
-    this.pestanaActiva.set(
-      'signosVitales',
-    );
-
-    this.mensaje.set(
-      'Completa correctamente los signos '
-      + 'vitales obligatorios.',
-    );
-
-    return;
-  }
-
-  this.evaluando.set(true);
-  this.errorEvaluacion.set('');
-  this.mensaje.set('');
-
-  let evidencias: EvidenciasBayesianas;
-
-  try {
-    evidencias = (
-      this.prepararEvidencias()
-    );
-  }
-  catch {
-    this.evaluando.set(false);
-
-    this.errorEvaluacion.set(
-      'No fue posible preparar '
-      + 'las evidencias clínicas.',
-    );
-
-    this.mensaje.set(
-      'No se pudo iniciar la evaluación.',
-    );
-
-    return;
-  }
-
-  const raw = this.form.getRawValue();
-  const svRaw = raw.signosVitales;
-  const signosVitales: DatosSignosVitales = {
-    sistolica: this.numeroONull(svRaw['sistolica']),
-    diastolica: this.numeroONull(svRaw['diastolica']),
-    glucosa: this.numeroONull(svRaw['glucosa']),
-    temperatura: this.numeroONull(svRaw['temperatura']),
-    saturacion: this.numeroONull(svRaw['saturacion']),
-    frecuencia: this.numeroONull(svRaw['frecuencia']),
-    frecuenciaRespiratoria: this.numeroONull(svRaw['frecuenciaRespiratoria']),
-  };
-
-  const sintomasLista = (raw.sintomas as DatosSintomas).sintomas ?? [];
-  const evidenciasAmpliadas = prepararPayloadEvidenciasAmpliadas(
-    this.variablesAmpliadas(),
-    sintomasLista,
-  );
-  const datosBasicos = this.datosBasicosConsulta();
-
-  const datosConsulta: DatosFormularioConsulta = {
-    signosVitales,
-    antecedentes: raw.antecedentes as DatosAntecedentes,
-    sintomas: raw.sintomas as DatosSintomas,
-    enfermedades: raw.enfermedades as DatosEnfermedades,
-    variablesAmpliadas: evidenciasAmpliadas,
-    seccionesGuardadas: {
-      signosVitales: this.seccionesGuardadas()['signosVitales'] ?? false,
-      antecedentes: this.seccionesGuardadas()['antecedentes'] ?? false,
-      sintomas: this.seccionesGuardadas()['sintomas'] ?? false,
-      enfermedades: this.seccionesGuardadas()['enfermedades'] ?? false,
-      variablesAmpliadas: this.seccionesGuardadas()['variablesAmpliadas'] ?? false,
-    },
-  };
-
-  this.diagnosticoService
-    .evaluarAmpliado({
-      evidencias,
-      evidencias_ampliadas: evidenciasAmpliadas,
-      datos_basicos: datosBasicos,
-    })
-    .pipe(
-      finalize(
-        () => {
-          this.evaluando.set(false);
-        },
-      ),
-    )
-    .subscribe({
-      next: (
-        respuestaAmpliada: RespuestaEvaluacionAmpliada,
-      ) => {
-        /*
-         * Conserva el paciente, los datos clínicos, las evidencias enviadas,
-         * la evaluación clínica de 4 modelos separada y los 12 experimentales.
-         */
-        this.resultadoDiagnosticoService.guardar({
-          paciente,
-          datosConsulta,
-          evidenciasEnviadas: evidencias,
-          respuesta: respuestaAmpliada.evaluacion_clinica,
-          experimentalesEnMejora: respuestaAmpliada.experimentales_en_mejora,
-          cobertura: respuestaAmpliada.cobertura,
-          advertenciaEspecialista: respuestaAmpliada.advertencia_especialista,
-          fechaEvaluacion:
-            new Date().toISOString(),
-        });
-
-        this.mensaje.set(
-          'Evaluación clínica y experimental '
-          + 'completada correctamente.',
-        );
-
-        /*
-         * Abre la página independiente
-         * de resultados.
-         */
-        void this.router.navigate([
-          '/diagnostico',
-        ]);
-      },
-
-      error: (
-        error: HttpErrorResponse,
-      ) => {
-        const detalle = (
-          typeof error.error?.detail
-            === 'string'
-            ? error.error.detail
-            : null
-        );
-
-        this.errorEvaluacion.set(
-          detalle
-          ?? (
-            'No fue posible comunicarse '
-            + 'con el backend de ProSys.'
-          ),
-        );
-
-        this.mensaje.set(
-          'No se pudo completar la '
-          + 'evaluación probabilística.',
-        );
-      },
-    });
-}
-
-
-  // ===================================================
-  // NOMBRES PARA LA INTERFAZ
+  // EVALUACIÓN BAYESIANA (4 CLÍNICOS + 12 EN MEJORA)
   // ===================================================
 
-  nombreEnfermedad(
-    enfermedad: string,
-  ): string {
-    const nombres: Record<
-      string,
-      string
-    > = {
-      neumonia: 'Neumonía',
-
-      insuficiencia_respiratoria:
-        'Insuficiencia respiratoria',
-
-      epoc: 'EPOC',
-
-      asma: 'Asma',
-    };
-
-    return (
-      nombres[enfermedad]
-      ?? enfermedad
-    );
-  }
-
-
-  // ===================================================
-  // GUARDADO GENERAL DE LA CONSULTA
-  // ===================================================
-
-  guardar(): void {
-    const paciente = (
-      this.pacienteSeleccionado()
-    );
+  evaluarModelo(): void {
+    const paciente = this.pacienteSeleccionado();
 
     if (!paciente) {
-      this.mensaje.set(
-        'Selecciona un paciente antes '
-        + 'de guardar la consulta.',
-      );
-
+      this.mensaje.set('Selecciona un paciente antes de ejecutar la evaluación.');
       return;
     }
 
-    const existenSeccionesPendientes = (
-      this.pestanas.some(
-        (pestana) => {
-          return !this.seccionGuardada(
-            pestana.id,
-          );
-        },
+    this.intentoGuardarSignos.set(true);
+    if (
+      this.form.controls.signosVitales.invalid
+      || Object.keys(this.erroresAvanzadosSignos()).length > 0
+    ) {
+      this.form.controls.signosVitales.markAllAsTouched();
+      this.pestanaActiva.set('signosVitales');
+      this.mensaje.set(
+        Object.keys(this.erroresAvanzadosSignos()).length > 0
+          ? 'Corrige los parámetros respiratorios avanzados fuera de rango antes de evaluar.'
+          : 'Completa correctamente los signos vitales obligatorios.',
+      );
+      return;
+    }
+
+    this.evaluando.set(true);
+    this.errorEvaluacion.set('');
+    this.mensaje.set('');
+
+    let evidencias: EvidenciasBayesianas;
+    try {
+      evidencias = this.prepararEvidencias();
+    } catch {
+      this.evaluando.set(false);
+      this.errorEvaluacion.set('No fue posible preparar las evidencias clínicas.');
+      this.mensaje.set('No se pudo iniciar la evaluación.');
+      return;
+    }
+
+    const snapshot = this.construirSnapshotDatosConsulta();
+    const sintomasLista = snapshot.sintomas.sintomas ?? [];
+    const evidenciasAmpliadas = prepararPayloadEvidenciasAmpliadas(
+      this.variablesAmpliadas(),
+      sintomasLista,
+    );
+    const datosBasicos = this.datosBasicosConsulta();
+
+    const datosConsulta: DatosFormularioConsulta = {
+      ...snapshot,
+      variablesAmpliadas: evidenciasAmpliadas,
+    };
+
+    this.guardarBorradorPacienteActual();
+
+    this.diagnosticoService
+      .evaluarAmpliado({
+        evidencias,
+        evidencias_ampliadas: evidenciasAmpliadas,
+        datos_basicos: datosBasicos,
+      })
+      .pipe(
+        finalize(() => {
+          this.evaluando.set(false);
+        }),
       )
+      .subscribe({
+        next: (respuestaAmpliada: RespuestaEvaluacionAmpliada) => {
+          this.resultadoDiagnosticoService.guardar({
+            paciente,
+            datosConsulta,
+            evidenciasEnviadas: evidencias,
+            respuesta: respuestaAmpliada.evaluacion_clinica,
+            experimentalesEnMejora: respuestaAmpliada.experimentales_en_mejora,
+            cobertura: respuestaAmpliada.cobertura,
+            advertenciaEspecialista: respuestaAmpliada.advertencia_especialista,
+            fechaEvaluacion: new Date().toISOString(),
+          });
+
+          this.mensaje.set(
+            'Evaluación clínica y experimental completada correctamente.',
+          );
+
+          void this.router.navigate(['/diagnostico']);
+        },
+
+        error: (error: HttpErrorResponse) => {
+          const detalle =
+            typeof error.error?.detail === 'string' ? error.error.detail : null;
+
+          this.errorEvaluacion.set(
+            detalle ?? 'No fue posible comunicarse con el backend de ProSys.',
+          );
+
+          this.mensaje.set('No se pudo completar la evaluación probabilística.');
+        },
+      });
+  }
+
+  nombreEnfermedad(enfermedad: string): string {
+    const nombres: Record<string, string> = {
+      neumonia: 'Neumonía',
+      insuficiencia_respiratoria: 'Insuficiencia respiratoria',
+      epoc: 'EPOC',
+      asma: 'Asma',
+    };
+    return nombres[enfermedad] ?? enfermedad;
+  }
+
+  guardar(): void {
+    const paciente = this.pacienteSeleccionado();
+
+    if (!paciente) {
+      this.mensaje.set('Selecciona un paciente antes de guardar la consulta.');
+      return;
+    }
+
+    const existenSeccionesPendientes = this.pestanas.some(
+      (pestana) => !this.seccionGuardada(pestana.id),
     );
 
     if (existenSeccionesPendientes) {
       this.mensaje.set(
-        'Guarda cada sección antes de '
-        + 'guardar la consulta completa.',
+        'Guarda cada sección antes de guardar la consulta completa.',
       );
-
       return;
     }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-
-      this.mensaje.set(
-        'Revisa los campos marcados '
-        + 'en rojo.',
-      );
-
+      this.mensaje.set('Revisa los campos marcados en rojo.');
       return;
     }
 
-    const consulta = {
-      pacienteId: paciente.id,
-
-      datos:
-        this.form.getRawValue(),
-
-      evaluacion:
-        this.resultadoInferencia(),
-    };
-
-    console.log(
-      'Consulta:',
-      consulta,
-    );
-
+    this.guardarBorradorPacienteActual();
     this.mensaje.set(
-      'Consulta lista para enviar. '
-      + 'El guardado clínico se conectará '
-      + 'en una siguiente etapa.',
+      'Borrador clínico guardado. Ejecuta la evaluación probabilística para continuar.',
     );
   }
 }

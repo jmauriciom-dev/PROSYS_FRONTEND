@@ -91,11 +91,29 @@ export type EstadoVariableAmpliada =
   | 'valor_registrado'
   | 'no_presente'
   | 'no_evaluado'
+  | 'no_disponible'
+  | 'pendiente';
+
+export type EstadoEvaluacionPrueba =
+  | 'no_evaluado'
+  | 'solicitado'
+  | 'resultado_disponible'
   | 'no_disponible';
+
+export interface DetalleEvidenciaAmpliada {
+  estadoEvaluacion?: EstadoEvaluacionPrueba;
+  resultadoClinico?: string | null;
+  valorNumerico?: number | null;
+  unidad?: string | null;
+  modoCalculo?: 'automatico' | 'manual' | 'guiado';
+  periodoFecha?: string | null;
+  criteriosWells?: Record<string, 'SI' | 'NO' | 'SIN_DATO'>;
+}
 
 export interface EvidenciaAmpliadaValor {
   estado: EstadoVariableAmpliada;
   valor: string | null;
+  detalle?: DetalleEvidenciaAmpliada | null;
 }
 
 export interface DatosBasicosConsulta {
