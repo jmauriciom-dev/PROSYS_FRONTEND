@@ -1,14 +1,15 @@
-h1 { margin: 0 0 16px; color: var(--color-primary-dark); }
+h1 { margin: 0 0 16px; color: var(--color-primary-dark); font-size: clamp(1.45rem, 2.4vw, 1.8rem); }
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; gap: 16px; }
 .tarjeta { min-width: 0; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; }
-h2 { margin: 0 0 14px; color: var(--color-primary-dark); font-size: 1.1rem; }
-dl, fieldset { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+h2 { margin: 0 0 14px; color: var(--color-primary-dark); font-size: var(--font-size-md, 1.125rem); }
+dl, fieldset { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; font-size: var(--font-size-sm, .875rem); }
 dt, label { font-weight: 650; }
 dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 label { display: grid; gap: 5px; }
-input { min-width: 0; padding: 9px 11px; border: 1px solid #c4d5e8; border-radius: 8px; font: inherit; }
-small { margin-top: -6px; color: var(--color-text-secondary); }
-button { justify-self: start; padding: 10px 14px; border: 0; border-radius: 8px; background: #1856a6; color: white; cursor: pointer; }
+input { min-width: 0; min-height: 40px; padding: 9px 11px; border: 1px solid #c4d5e8; border-radius: 8px; font: inherit; font-size: var(--font-size-sm, .875rem); }
+small { margin-top: -6px; color: var(--color-text-secondary); font-size: var(--font-size-caption, .8125rem); }
+button { justify-self: start; min-height: 40px; padding: 10px 16px; border: 0; border-radius: 8px; background: #1856a6; color: white; font-size: var(--font-size-sm, .875rem); font-weight: 600; cursor: pointer; }
 button:disabled { opacity: 0.55; }
-.error { color: #a92737; }
-.exito { color: #166338; }
+.error { color: #a92737; font-size: var(--font-size-caption, .8125rem); }
+.exito { color: #166338; font-size: var(--font-size-caption, .8125rem); }
+@media (max-width: 640px) { .tarjeta { padding: 16px; } button { width: 100%; justify-self: stretch; } }

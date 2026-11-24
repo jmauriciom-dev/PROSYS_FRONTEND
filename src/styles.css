@@ -60,10 +60,17 @@ body {
 
 body {
   background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font-family: inherit;
 }
 

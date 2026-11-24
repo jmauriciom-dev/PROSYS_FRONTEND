@@ -311,12 +311,13 @@ td.nombre { font-weight: 600; color: var(--color-primary-dark); }
 
 .detalle-datos dt {
   color: var(--color-text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-caption, 0.8125rem);
   font-weight: 600;
 }
 
 .detalle-datos dd {
   margin: 4px 0 0;
+  font-size: var(--font-size-sm, 0.875rem);
   overflow-wrap: anywhere;
 }
 
@@ -324,4 +325,50 @@ td.nombre { font-weight: 600; color: var(--color-primary-dark); }
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .pagina {
+    height: auto;
+  }
+  .cabecera {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .cabecera h1 {
+    font-size: 23px;
+  }
+  .barra {
+    flex-wrap: wrap;
+  }
+  .buscador {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .filtros-wrap,
+  .btn-agregar {
+    flex: 1 1 auto;
+  }
+  .btn-filtros,
+  .btn-agregar {
+    width: 100%;
+    justify-content: center;
+  }
+  .panel-filtros {
+    left: 0;
+    right: auto;
+    width: min(300px, calc(100vw - 28px));
+  }
+  .tabla-caja {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    min-width: 680px;
+  }
+  th,
+  td {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
 }

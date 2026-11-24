@@ -87,7 +87,7 @@
 }
 
 .campo-sim label {
-  font-size: 12.5px;
+  font-size: var(--font-size-caption, 13px);
   font-weight: 600;
   color: var(--color-text);
   display: flex;
@@ -111,7 +111,7 @@
 }
 
 .campo-sim label code {
-  font-size: 10.5px;
+  font-size: var(--font-size-xs, 12px);
   background: #edf3f8;
   color: #4f657d;
   padding: 1px 5px;
@@ -123,7 +123,7 @@
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid #d5e1ed;
-  font-size: 13px;
+  font-size: var(--font-size-sm, 14px);
   font-family: inherit;
   background: var(--color-white);
   color: var(--color-text);
@@ -226,7 +226,7 @@
 }
 
 .badge-neutro {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs, 12px);
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
@@ -266,8 +266,8 @@
   gap: 2px;
 }
 
-.res-kpi span { font-size: 11px; color: #5b728a; }
-.res-kpi strong { font-size: 14.5px; color: var(--color-primary-dark); font-variant-numeric: tabular-nums; }
+.res-kpi span { font-size: var(--font-size-xs, 12px); color: #5b728a; }
+.res-kpi strong { font-size: 15px; color: var(--color-primary-dark); font-variant-numeric: tabular-nums; }
 
 .evidencias-resumen h5 {
   margin: 0 0 6px;

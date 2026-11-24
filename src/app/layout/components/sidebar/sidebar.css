@@ -151,7 +151,7 @@
 
 .sidebar-section-title,
 .title-menu {
-  font-size: 11px;
+  font-size: var(--font-size-xs, 12px);
   color: #526375;
   font-weight: 700;
   letter-spacing: 0.5px;

@@ -110,13 +110,13 @@
 .completitud-titulo strong {
   display: block;
   color: var(--color-primary-dark);
-  font-size: 0.86rem;
+  font-size: var(--font-size-sm, 0.875rem);
 }
 
 .completitud-titulo small {
   display: block;
   color: var(--color-text-secondary);
-  font-size: 0.74rem;
+  font-size: var(--font-size-caption, 0.8125rem);
 }
 
 .completitud-metricas {
@@ -130,7 +130,7 @@
   border-radius: 999px;
   background: #edf4fc;
   color: #2c4c6e;
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption, 0.8125rem);
 }
 
 .comp-chip strong {
@@ -163,7 +163,7 @@
 .completitud-detalle summary {
   cursor: pointer;
   color: #1d5fd1;
-  font-size: 0.76rem;
+  font-size: var(--font-size-caption, 0.8125rem);
   font-weight: 600;
 }
 
@@ -183,7 +183,7 @@
   border: 1px solid #dfe9f4;
   border-radius: 7px;
   background: #fff;
-  font-size: 0.74rem;
+  font-size: var(--font-size-caption, 0.8125rem);
   color: #4a6075;
 }
 
@@ -205,7 +205,7 @@
   gap: 6px 14px;
   margin-top: 10px;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-caption, 13px);
 }
 
 .estado-secciones span {
@@ -570,17 +570,17 @@
 .modelo-version {
   display: block;
   margin-top: 0.25rem;
-  color: #778995;
-  font-size: 0.78rem;
+  color: #6b7d89;
+  font-size: var(--font-size-caption, 0.8125rem);
 }
 
 .estado-modelo {
   align-self: flex-start;
   border-radius: 999px;
-  padding: 0.3rem 0.55rem;
+  padding: 0.3rem 0.6rem;
   background: #eef3f6;
   color: #4d6474;
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs, 0.75rem);
   font-weight: 800;
 }
 

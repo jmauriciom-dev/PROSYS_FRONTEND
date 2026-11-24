@@ -12,9 +12,9 @@
 }
 .eyebrow {
   color: #078c9d;
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs, 0.75rem);
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
 }
 h1 {
   margin: 10px 0;
@@ -153,5 +153,8 @@ select:focus-visible {
   .questions,
   .basic-fields {
     grid-template-columns: 1fr;
+  }
+  .questionnaire button {
+    width: 100%;
   }
 }

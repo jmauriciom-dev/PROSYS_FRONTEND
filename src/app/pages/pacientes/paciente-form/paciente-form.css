@@ -28,7 +28,7 @@
 
 .campos { display: flex; flex-direction: column; gap: 14px; }
 .campo { display: flex; flex-direction: column; gap: 5px; }
-.campo label { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.campo label { font-size: var(--font-size-sm, 14px); font-weight: 600; color: var(--color-text); }
 .campo label small { font-weight: 400; color: var(--color-text-secondary); }
 .campo input, .campo select {
   padding: 10px 12px;
@@ -40,7 +40,7 @@
 }
 .campo input:focus, .campo select:focus { outline: 2px solid var(--color-blue); border-color: transparent; }
 .campo.invalido input, .campo.invalido select { border-color: var(--color-alerta); }
-.error { color: var(--color-alerta); font-size: 12px; }
+.error { color: var(--color-alerta); font-size: var(--font-size-caption, 13px); }
 
 /* ---- Foto ---- */
 .foto-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -93,6 +93,10 @@
 button:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
 
 @media (max-width: 720px) {
-  .contenido { grid-template-columns: 1fr; }
-  .foto-caja { min-height: 200px; }
+  .fondo { padding: 12px; }
+  .dialogo { padding: 20px 16px; }
+  .contenido { grid-template-columns: 1fr; gap: 18px; }
+  .foto-caja { min-height: 190px; }
+  .acciones { flex-wrap: wrap; }
+  .acciones button { flex: 1 1 auto; justify-content: center; }
 }
