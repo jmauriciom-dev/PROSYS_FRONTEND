@@ -10,12 +10,13 @@ import type {
 import { ConsultaService } from '../../core/services/consulta.service';
 import { nombreLegibleVariableAmpliada } from '../../core/utils/variables-ampliadas';
 import { PacientesService } from '../pacientes/pacientes.service';
+import { PerfilClusterComponent } from '../diagnostico/components/perfil-cluster/perfil-cluster';
 
 const LIMITE_POR_PAGINA = 10;
 
 @Component({
   selector: 'app-historial',
-  imports: [],
+  imports: [PerfilClusterComponent],
   templateUrl: './historial.html',
   styleUrl: './historial.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

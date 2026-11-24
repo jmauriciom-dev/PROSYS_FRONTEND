@@ -104,6 +104,26 @@ export interface ResultadoDiagnosticoGuardado {
   consultoModelosExperimentales?: boolean;
   modelosExperimentalesRevisados?: string[];
   fechaEvaluacion: string;
+  perfilCluster?: PerfilClusterPrevio | null;
+}
+
+export interface PerfilClusterPrevio {
+  id_paciente: number;
+  id_cluster: number;
+  distancia_al_medoid: number;
+  tamano_cluster: number;
+  confianza: string;
+  pacientes_con_diagnostico: number;
+  diagnosticos_frecuentes: { diagnostico: string; pacientes: number; porcentaje: number }[];
+}
+
+export interface SolicitudClusterPrevio {
+  id_paciente: number;
+  datos_consulta: {
+    signos_vitales: SignosVitalesApiPayload;
+    antecedentes: AntecedentesApiPayload;
+    sintomas: SintomaApiPayload[];
+  };
 }
 
 export interface ConclusionProfesional {
@@ -227,6 +247,7 @@ export interface DetalleConsultaHistorial {
   resultados_clinicos?: RespuestaInferencia;
   resultados_experimentales?: ResultadoExperimentalConsulta[];
   variables_ampliadas?: Record<string, EvidenciaAmpliadaValor>;
+  resultado_cluster_previo?: PerfilClusterPrevio | null;
   conclusion_profesional: ConclusionProfesional;
   version_modelos: string | null;
 }

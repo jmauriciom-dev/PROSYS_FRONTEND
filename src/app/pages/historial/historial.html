@@ -295,6 +295,10 @@
               </div>
             </section>
 
+            @if (det.resultado_cluster_previo) {
+              <app-perfil-cluster [perfil]="det.resultado_cluster_previo" />
+            }
+
             <section class="bloque">
               <h3>Conclusión clínica</h3>
               <dl class="grid-datos">

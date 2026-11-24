@@ -449,6 +449,12 @@
     </div>
 
     @if (pestanaActiva() === 'clinica') {
+    <app-perfil-cluster
+      class="resumen-cluster"
+      [perfil]="evaluacion.perfilCluster ?? null"
+      [cargando]="cargandoCluster()"
+      [error]="errorCluster()"
+    />
     <!-- =================================================
          DETALLE TÉCNICO DE LOS MODELOS
          ================================================= -->

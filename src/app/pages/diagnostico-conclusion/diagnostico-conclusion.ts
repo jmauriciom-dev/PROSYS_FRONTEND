@@ -33,6 +33,7 @@ import {
 import {
   calcularEdad,
 } from '../pacientes/pacientes.service';
+import { PerfilClusterComponent } from '../diagnostico/components/perfil-cluster/perfil-cluster';
 
 export type { NivelConcordancia, NivelPrioridad } from '../../core/models/consulta';
 
@@ -41,6 +42,7 @@ export type { NivelConcordancia, NivelPrioridad } from '../../core/models/consul
   selector: 'app-diagnostico-conclusion',
   imports: [
     ReactiveFormsModule,
+    PerfilClusterComponent,
   ],
   templateUrl:
     './diagnostico-conclusion.html',

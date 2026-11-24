@@ -58,6 +58,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.comparacion-algoritmos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.comparacion-algoritmos > .panel {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 940px) {
+  .comparacion-algoritmos { grid-template-columns: 1fr; }
+}
+
 
 /* =====================================================
    ELEMENTOS COMPARTIDOS
