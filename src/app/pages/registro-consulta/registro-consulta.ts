@@ -678,9 +678,9 @@ private readonly resultadoDiagnosticoService = inject(
   // UTILIDADES PARA LA INFERENCIA
   // ===================================================
 
-  private sintomaPresente(
+  private estadoSintoma(
     idSintoma: number,
-  ): boolean {
+  ): boolean | null {
     const sintomas = (
       this.form
         .controls
@@ -690,14 +690,7 @@ private readonly resultadoDiagnosticoService = inject(
         .getRawValue()
     );
 
-    return sintomas.some(
-      (sintoma) => {
-        return (
-          sintoma.id === idSintoma
-          && sintoma.presente === true
-        );
-      },
-    );
+    return sintomas.find((sintoma) => sintoma.id === idSintoma)?.presente ?? null;
   }
 
 
@@ -804,16 +797,16 @@ private readonly resultadoDiagnosticoService = inject(
             ?.value,
         ),
 
-      disnea: this.sintomaPresente(
+      disnea: this.estadoSintoma(
         3,
       ),
 
       dolorToracico:
-        this.sintomaPresente(
+        this.estadoSintoma(
           5,
         ),
 
-      fiebre: this.sintomaPresente(
+      fiebre: this.estadoSintoma(
         11,
       ),
 

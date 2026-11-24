@@ -30,7 +30,7 @@ export function crearFormSintomas(fb: FormBuilder) {
         id: [s.id],
         nombre: [s.nombre],
         categoria: [s.categoria],
-        presente: [false],
+        presente: fb.control<boolean | null>(null),
         intensidad: ['Leve'],
         duracionDias: fb.control<number | null>(null),
       }))
@@ -43,7 +43,7 @@ export function crearFormSintomas(fb: FormBuilder) {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './sintomas.html',
-  styleUrl: '../tab-comun.css',
+  styleUrls: ['../tab-comun.css', './sintomas.css'],
 })
 export class Sintomas {
   form = input.required<FormGroup>();
@@ -69,10 +69,9 @@ export class Sintomas {
       });
   }
 
-  toggleSintoma(index: number) {
+  marcarSintoma(index: number, valor: boolean | null) {
     const grupo = this.sintomasArray.at(index) as FormGroup;
-    const actual = grupo.get('presente')?.value;
-    grupo.get('presente')?.setValue(!actual);
+    grupo.get('presente')?.setValue(valor);
   }
 
   cambiarCategoria(categoria: string) {
