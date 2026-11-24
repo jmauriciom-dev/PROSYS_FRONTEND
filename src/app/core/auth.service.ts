@@ -9,7 +9,9 @@ import {
 
 import {
   catchError,
+  EMPTY,
   Observable,
+  of,
   shareReplay,
   tap,
   throwError,
@@ -28,6 +30,7 @@ const CLAVE_TOKEN = 'prosys_token';
 export interface TokenResponse {
   access_token: string;
   token_type: string;
+  cuenta?: Cuenta | null;
 }
 
 
@@ -88,9 +91,25 @@ export class AuthService {
             this.guardarToken(
               respuesta.access_token,
             );
+            if (respuesta.cuenta) {
+              this.cuentaCache$ = of(respuesta.cuenta).pipe(
+                shareReplay({
+                  bufferSize: 1,
+                  refCount: false,
+                }),
+              );
+            }
           },
         ),
       );
+  }
+
+
+  precalentarServidor(): void {
+    this.http
+      .get(`${API_URL}/health`, { responseType: 'text' })
+      .pipe(catchError(() => EMPTY))
+      .subscribe();
   }
 
 

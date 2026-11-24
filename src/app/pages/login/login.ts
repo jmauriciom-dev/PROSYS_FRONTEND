@@ -1,10 +1,10 @@
-import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common'; // Para *ngIf
 import { FormsModule } from '@angular/forms'; // Para [(ngModel)] y #variable="ngModel"
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
-import { switchMap } from 'rxjs';
+import { of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -13,10 +13,15 @@ import { switchMap } from 'rxjs';
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login {
+export class Login implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
+
+  ngOnInit(): void {
+    // Precalienta conexión TCP/TLS y despierta el backend en Render mientras el usuario escribe sus credenciales.
+    this.authService.precalentarServidor();
+  }
 
   // ===== Controla qué formulario se muestra: 'login' o 'registro' =====
   modo: 'login' | 'registro' = 'login';
@@ -68,7 +73,11 @@ export class Login {
 
     this.authService
       .login(this.usuario.trim(), this.contrasena)
-      .pipe(switchMap(() => this.authService.miCuenta()))
+      .pipe(
+        switchMap((resp) =>
+          resp.cuenta ? of(resp.cuenta) : this.authService.miCuenta(),
+        ),
+      )
       .subscribe({
         next: (cuenta) => {
           this.cargando = false;

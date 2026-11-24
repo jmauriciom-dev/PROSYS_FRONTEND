@@ -127,4 +127,21 @@ describe('AuthService — deduplicación de /auth/mi-cuenta e invalidación de c
     expect(pacientesService.pacientes().length).toBe(1);
     expect(localStorage.length).toBe(0);
   });
+
+  it('login() puebla el caché de miCuenta() cuando el backend incluye cuenta, evitando un segundo viaje HTTP', () => {
+    let cuentaObtenida: Cuenta | null = null;
+    service.login('especialista@prosys.pe', 'Secreta123!').subscribe();
+
+    const req = httpMock.expectOne(`${API_CONFIG.baseUrl}/auth/login`);
+    req.flush({
+      access_token: 'jwt-rapido',
+      token_type: 'bearer',
+      cuenta: CUENTA_MOCK,
+    });
+
+    service.miCuenta().subscribe((c) => (cuentaObtenida = c));
+    httpMock.expectNone(URL_MI_CUENTA);
+    expect(cuentaObtenida).toEqual(CUENTA_MOCK);
+    expect(service.obtenerToken()).toBe('jwt-rapido');
+  });
 });
