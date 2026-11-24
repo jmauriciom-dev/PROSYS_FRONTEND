@@ -5,6 +5,9 @@ import { Diagnostico } from './diagnostico';
 import { ResultadoDiagnosticoService } from '../../core/services/resultado-diagnostico.service';
 import type { ResultadoDiagnosticoGuardado } from '../../core/models/consulta';
 import type { ResultadoExperimentalConsulta } from '../../core/models/diagnostico';
+import { ClusterService } from '../../core/services/cluster.service';
+import type { SolicitudClusterPrevio } from '../../core/models/consulta';
+import { of } from 'rxjs';
 
 function crearEvaluacionMock(): ResultadoDiagnosticoGuardado {
   const mkExp = (
@@ -123,6 +126,49 @@ function crearEvaluacionMock(): ResultadoDiagnosticoGuardado {
 }
 
 describe('Diagnostico (vista especialista separada)', () => {
+  it('compara la consulta actual con el cluster sin enviar síntomas no evaluados', async () => {
+    let solicitud: SolicitudClusterPrevio | undefined;
+    await TestBed.configureTestingModule({
+      imports: [Diagnostico],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ClusterService,
+          useValue: {
+            previsualizar: (valor: SolicitudClusterPrevio) => {
+              solicitud = valor;
+              return of({
+                id_paciente: valor.id_paciente,
+                id_cluster: 3,
+                tamano_cluster: 7,
+                pacientes_con_diagnostico: 6,
+                distancia_al_medoid: 0.21,
+                confianza: 'normal',
+                diagnosticos_frecuentes: [{ diagnostico: 'asma', pacientes: 4, porcentaje: 66.7 }],
+              });
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const resultadoService = TestBed.inject(ResultadoDiagnosticoService);
+    const evaluacion = crearEvaluacionMock();
+    evaluacion.datosConsulta.sintomas.sintomas.push({
+      id: 99, nombre: 'No evaluado', categoria: 'Respiratorio',
+      presente: null, intensidad: '', duracionDias: null,
+    });
+    resultadoService.guardar(evaluacion);
+    const fixture = TestBed.createComponent(Diagnostico);
+    fixture.detectChanges();
+
+    expect(solicitud?.datos_consulta.sintomas.some(s => s.nombre === 'No evaluado')).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Pacientes similares');
+    expect(fixture.nativeElement.textContent).toContain('4 de 6');
+    expect(resultadoService.obtener()?.perfilCluster?.id_cluster).toBe(3);
+    resultadoService.limpiar();
+  });
+
   it('muestra Evaluación clínica (4 modelos) y Modelos en mejora ordenados, filtrables y sin metadatos técnicos', async () => {
     await TestBed.configureTestingModule({
       imports: [Diagnostico],

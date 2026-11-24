@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
 
@@ -13,6 +14,7 @@ import {
 import {
   ResultadoDiagnosticoService,
 } from '../../core/services/resultado-diagnostico.service';
+import { ClusterService } from '../../core/services/cluster.service';
 
 import type {
   ResultadoEnfermedad,
@@ -30,6 +32,7 @@ import {
 import {
   DiagnosticoTabsComponent,
 } from './components/diagnostico-tabs/diagnostico-tabs';
+import { PerfilClusterComponent } from './components/perfil-cluster/perfil-cluster';
 
 
 interface EvidenciaVisible {
@@ -50,12 +53,12 @@ const ADVERTENCIA_ESPECIALISTA_DEFECTO =
 
 @Component({
   selector: 'app-diagnostico',
-  imports: [DiagnosticoTabsComponent, ModelosExperimentalesMejoraComponent],
+  imports: [DiagnosticoTabsComponent, ModelosExperimentalesMejoraComponent, PerfilClusterComponent],
   templateUrl: './diagnostico.html',
   styleUrl: './diagnostico.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Diagnostico {
+export class Diagnostico implements OnInit {
   private readonly router = inject(
     Router,
   );
@@ -63,11 +66,67 @@ export class Diagnostico {
   private readonly resultadoService = inject(
     ResultadoDiagnosticoService,
   );
+  private readonly clusterService = inject(ClusterService);
+
+  readonly cargandoCluster = signal(false);
+  readonly errorCluster = signal('');
 
 
   readonly resultado = (
     this.resultadoService.resultado
   );
+
+  ngOnInit(): void {
+    const evaluacion = this.resultado();
+    if (!evaluacion || evaluacion.perfilCluster) return;
+    const sv = evaluacion.datosConsulta.signosVitales;
+    const ant = evaluacion.datosConsulta.antecedentes.respiratorios;
+    this.cargandoCluster.set(true);
+    this.clusterService.previsualizar({
+      id_paciente: evaluacion.paciente.id,
+      datos_consulta: {
+        signos_vitales: {
+          presion_sistolica: Number(sv.sistolica),
+          presion_diastolica: Number(sv.diastolica),
+          glucosa: Number(sv.glucosa),
+          temperatura: Number(sv.temperatura),
+          saturacion_o2: sv.saturacion,
+          frecuencia_cardiaca: sv.frecuencia,
+          frecuencia_respiratoria: sv.frecuenciaRespiratoria,
+        },
+        antecedentes: {
+          respiratorios: {
+            neumonia: ant.neumonia,
+            insuficiencia_respiratoria: ant.insuficienciaRespiratoria,
+            epoc: ant.epoc,
+            asma: ant.asma,
+          },
+          alergias: evaluacion.datosConsulta.antecedentes.alergias,
+          cronicas: evaluacion.datosConsulta.antecedentes.cronicas,
+          medicacion: evaluacion.datosConsulta.antecedentes.medicacion,
+        },
+        sintomas: evaluacion.datosConsulta.sintomas.sintomas
+          .filter(s => s.presente !== null)
+          .map(s => ({
+            id: s.id, nombre: s.nombre, categoria: s.categoria,
+            presente: s.presente === true, intensidad: s.intensidad,
+            duracion_dias: s.duracionDias,
+          })),
+      },
+    }).subscribe({
+      next: perfil => {
+        this.cargandoCluster.set(false);
+        const actual = this.resultadoService.obtener();
+        if (actual && actual.paciente.id === evaluacion.paciente.id) {
+          this.resultadoService.guardar({ ...actual, perfilCluster: perfil });
+        }
+      },
+      error: () => {
+        this.cargandoCluster.set(false);
+        this.errorCluster.set('El perfil de pacientes similares no está disponible ahora.');
+      },
+    });
+  }
 
   readonly pestanaActiva = signal<PestanaDiagnostico>('clinica');
   readonly filtroExperimental = signal<FiltroExperimental>('todos');

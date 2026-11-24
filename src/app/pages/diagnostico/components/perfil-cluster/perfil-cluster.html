@@ -1,0 +1,42 @@
+<section class="perfil" aria-labelledby="titulo-perfil-cluster">
+  <header class="cabecera-perfil">
+    <div>
+      <span class="etiqueta">K-Medoids · distancia de Gower</span>
+      <h2 id="titulo-perfil-cluster">Pacientes similares</h2>
+      <p>Frecuencias observadas en el grupo más parecido a esta consulta.</p>
+    </div>
+    <span class="distintivo">Datos de prueba</span>
+  </header>
+
+  @if (cargando()) {
+    <p class="estado" role="status">Comparando con los perfiles disponibles…</p>
+  } @else if (perfil(); as grupo) {
+    <div class="metricas">
+      <div><span>Perfil</span><strong>#{{ grupo.id_cluster }}</strong></div>
+      <div><span>Pacientes similares</span><strong>{{ grupo.tamano_cluster }}</strong></div>
+      <div><span>Con conclusión registrada</span><strong>{{ grupo.pacientes_con_diagnostico }}</strong></div>
+      <div><span>Distancia al medoide</span><strong>{{ grupo.distancia_al_medoid.toFixed(3) }}</strong></div>
+    </div>
+    @if (grupo.confianza === 'baja') {
+      <p class="alerta">Grupo pequeño: interpretar estas frecuencias con especial cautela.</p>
+    }
+    @if (grupo.diagnosticos_frecuentes.length) {
+      <div class="frecuencias">
+        @for (item of grupo.diagnosticos_frecuentes; track item.diagnostico) {
+          <div class="frecuencia">
+            <div class="frecuencia-texto">
+              <strong>{{ nombreDiagnostico(item.diagnostico) }}</strong>
+              <span>{{ item.pacientes }} de {{ grupo.pacientes_con_diagnostico }} · {{ item.porcentaje }} %</span>
+            </div>
+            <div class="barra" aria-hidden="true"><span [style.width.%]="item.porcentaje"></span></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="estado">Este grupo aún no tiene conclusiones profesionales registradas.</p>
+    }
+  } @else {
+    <p class="estado" role="status">{{ error() || 'Todavía no hay un perfil de clustering disponible para esta consulta.' }}</p>
+  }
+  <p class="nota">Son frecuencias históricas del grupo, no probabilidades de enfermedad ni diagnósticos. La conclusión corresponde al especialista.</p>
+</section>
