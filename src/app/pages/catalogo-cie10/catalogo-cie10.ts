@@ -85,6 +85,6 @@ export class CatalogoCie10 {
   }
 
   protected enlaceOms(codigo: string): string {
-    return `https://icd.who.int/browse10/2019/en/GetConcept?ConceptId=${encodeURIComponent(codigo)}`;
+    return `https://icd.who.int/browse10/2019/en#/${encodeURIComponent(codigo)}`;
   }
 }
