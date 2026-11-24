@@ -1,91 +1,461 @@
-<div class="seccion">
-
+<div class="seccion sintomas-wrapper">
   <!-- Banner superior con ícono + título + subtítulo -->
   <div class="banner-cabecera">
     <div class="banner-icono">
-      <i class="fa-solid fa-stethoscope"></i>
+      <i class="fa-solid fa-stethoscope" aria-hidden="true"></i>
     </div>
     <div class="banner-texto">
       <h3>Síntomas</h3>
-      <p class="ayuda">Indica si cada síntoma fue observado, descartado o no evaluado en esta consulta.</p>
+      <p class="ayuda">
+        Indica si cada síntoma fue observado, descartado o no evaluado en esta consulta. Un síntoma no evaluado no se asume como ausente.
+      </p>
     </div>
   </div>
 
-  <ng-container [formGroup]="form()">
-
-    <!-- Buscador -->
-    <div class="buscador">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input
-        type="text"
-        [(ngModel)]="busqueda"
-        [ngModelOptions]="{standalone: true}"
-        placeholder="Buscar síntoma..."
-      />
+  <!-- Curso temporal del cuadro sintomático -->
+  <section class="curso-sintomas-barra" aria-label="Curso temporal de los síntomas">
+    <div class="curso-item">
+      <label for="sin-duracion-global">
+        Duración de síntomas
+        <small>Bronquitis aguda · Laringitis aguda</small>
+      </label>
+      <select
+        id="sin-duracion-global"
+        [value]="seleccionDuracionGlobal()"
+        (change)="cambiarDuracionGlobal($any($event.target).value)"
+      >
+        <option value="no_evaluado">No evaluado</option>
+        <option value="<3_DIAS">Menor de 3 días</option>
+        <option value="3-7_DIAS">3 a 7 días</option>
+        <option value="8-21_DIAS">8 a 21 días</option>
+        <option value=">21_DIAS">Mayor de 21 días</option>
+        <option value="no_disponible">No disponible</option>
+      </select>
     </div>
 
-    <!-- Filtros de categoría CON íconos -->
-    <div class="filtros-categoria">
-      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Todos'" (click)="cambiarCategoria('Todos')">
-        <i class="fa-solid fa-table-cells"></i> Todos
-      </button>
-      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Respiratorio'" (click)="cambiarCategoria('Respiratorio')">
-        <i class="fa-solid fa-lungs"></i> Respiratorios
-      </button>
-      <button type="button" class="chip-filtro" [class.activo]="categoriaActiva === 'Sistemico'" (click)="cambiarCategoria('Sistemico')">
-        <i class="fa-solid fa-heart-pulse"></i> Sistémicos
-      </button>
+    <div class="curso-item">
+      <label for="sin-inicio-subito">
+        Inicio súbito (&lt; 24 h)
+        <small>Influenza</small>
+      </label>
+      <select
+        id="sin-inicio-subito"
+        [value]="seleccionSubBinaria('inicio_subito_cat')"
+        (change)="cambiarSubBinaria('inicio_subito_cat', $any($event.target).value)"
+      >
+        <option value="no_evaluado">No evaluado</option>
+        <option value="valor_registrado">Valor registrado (Sí)</option>
+        <option value="no_presente">No presente</option>
+        <option value="no_disponible">No disponible</option>
+      </select>
     </div>
+  </section>
 
-    <!-- Grid de tarjetas -->
-    <div class="grid-tarjetas" formArrayName="sintomas">
+  <!-- Buscador -->
+  <div class="buscador">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input
+      type="text"
+      [(ngModel)]="busqueda"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="Buscar síntoma o característica (ej. tos, esputo, hemoptisis, disnea)..."
+    />
+  </div>
+
+  <!-- Filtros de categoría -->
+  <div class="filtros-categoria">
+    <button
+      type="button"
+      class="chip-filtro"
+      [class.activo]="categoriaActiva === 'Todos'"
+      (click)="cambiarCategoria('Todos')"
+    >
+      <i class="fa-solid fa-table-cells" aria-hidden="true"></i> Todos
+    </button>
+    <button
+      type="button"
+      class="chip-filtro"
+      [class.activo]="categoriaActiva === 'Respiratorio'"
+      (click)="cambiarCategoria('Respiratorio')"
+    >
+      <i class="fa-solid fa-lungs" aria-hidden="true"></i> Respiratorios
+    </button>
+    <button
+      type="button"
+      class="chip-filtro"
+      [class.activo]="categoriaActiva === 'Sistemico'"
+      (click)="cambiarCategoria('Sistemico')"
+    >
+      <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Sistémicos
+    </button>
+  </div>
+
+  <!-- Grid de tarjetas -->
+  <div class="grid-tarjetas grid-sintomas">
+    @for (tarjeta of tarjetasFiltradas; track tarjeta.uid) {
+      @let est = estadoTarjeta(tarjeta);
+      @let activa = tarjetaActiva(tarjeta);
+      @let grupoCtrl = grupoPorId(tarjeta.idFormPrimario);
+
       <div
-        *ngFor="let index of indicesFiltrados"
-        [formGroupName]="index"
         class="tarjeta-seleccionable tarjeta-sintoma"
-        [class.seleccionada]="sintomasArray.at(index).get('presente')?.value === true"
-        [class.ausente]="sintomasArray.at(index).get('presente')?.value === false"
+        [class.seleccionada]="activa"
+        [class.ausente]="est === 'no_presente'"
+        [class.estado-ausente]="est === 'no_presente'"
+        [class.estado-nodisp]="est === 'no_disponible'"
+        [class.tarjeta-expandida]="activa && (tarjeta.tipo === 'tos_unificada' || tarjeta.tipo === 'disnea_unificada')"
+        (click)="alClicTarjeta(tarjeta)"
       >
         <div class="tarjeta-check">
-          <i class="fa-solid fa-check"></i>
+          <i class="fa-solid fa-check" aria-hidden="true"></i>
         </div>
 
         <div class="tarjeta-nombre">
-          {{ sintomasArray.at(index).get('nombre')?.value }}
+          {{ tarjeta.titulo }}
         </div>
 
-        <div class="estados-sintoma" role="group" [attr.aria-label]="'Estado de ' + sintomasArray.at(index).get('nombre')?.value">
-          <button type="button" [class.activo]="sintomasArray.at(index).get('presente')?.value === null"
-            [attr.aria-pressed]="sintomasArray.at(index).get('presente')?.value === null"
-            (click)="marcarSintoma(index, null)">No evaluado</button>
-          <button type="button" [class.activo]="sintomasArray.at(index).get('presente')?.value === true"
-            [attr.aria-pressed]="sintomasArray.at(index).get('presente')?.value === true"
-            (click)="marcarSintoma(index, true)">Presente</button>
-          <button type="button" [class.activo]="sintomasArray.at(index).get('presente')?.value === false"
-            [attr.aria-pressed]="sintomasArray.at(index).get('presente')?.value === false"
-            (click)="marcarSintoma(index, false)">Ausente</button>
-        </div>
+        @if (tarjeta.modelos?.length) {
+          <small class="sintoma-modelos" [title]="etiquetaModelos(tarjeta.modelos)">
+            {{ etiquetaModelos(tarjeta.modelos) }}
+          </small>
+        }
 
-        <!-- Los detalles corresponden a síntomas presentes. -->
-        <div
-          class="tarjeta-detalle"
-          *ngIf="sintomasArray.at(index).get('presente')?.value === true"
-        >
-          <select formControlName="intensidad">
-            <option value="Leve">Leve</option>
-            <option value="Moderado">Moderado</option>
-            <option value="Severo">Severo</option>
-          </select>
+        <!-- Estados explícitos de captura para síntomas vinculados a modelos -->
+        @if (tarjeta.clavePrincipal) {
+          <div
+            class="sintoma-estados"
+            role="group"
+            [attr.aria-label]="'Estado de ' + tarjeta.titulo"
+            (click)="$event.stopPropagation()"
+          >
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'valor_registrado'"
+              [attr.aria-pressed]="est === 'valor_registrado'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'valor_registrado')"
+            >
+              Valor registrado
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo-ausente]="est === 'no_presente'"
+              [attr.aria-pressed]="est === 'no_presente'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_presente')"
+            >
+              No presente
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo-neutro]="est === 'no_evaluado'"
+              [attr.aria-pressed]="est === 'no_evaluado'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_evaluado')"
+            >
+              No evaluado
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo-nodisp]="est === 'no_disponible'"
+              [attr.aria-pressed]="est === 'no_disponible'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_disponible')"
+            >
+              No disponible
+            </button>
+          </div>
+        } @else {
+          <!-- Tres estados explícitos (No evaluado / Presente / Ausente) para síntomas clásicos -->
+          <div
+            class="estados-sintoma sintoma-estados"
+            role="group"
+            [attr.aria-label]="'Estado de ' + tarjeta.titulo"
+            (click)="$event.stopPropagation()"
+          >
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'no_evaluado'"
+              [class.activo-neutro]="est === 'no_evaluado'"
+              [attr.aria-pressed]="est === 'no_evaluado'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_evaluado')"
+            >
+              No evaluado
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'valor_registrado'"
+              [attr.aria-pressed]="est === 'valor_registrado'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'valor_registrado')"
+            >
+              Presente
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'no_presente'"
+              [class.activo-ausente]="est === 'no_presente'"
+              [attr.aria-pressed]="est === 'no_presente'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_presente')"
+            >
+              Ausente
+            </button>
+          </div>
+        }
 
-          <input
-            type="number"
-            formControlName="duracionDias"
-            placeholder="Días"
-            min="0"
-          />
-        </div>
+        <!-- =================================================
+             DETALLE UNIFICADO DE TOS (EVITA DUPLICACIÓN)
+             ================================================= -->
+        @if (tarjeta.tipo === 'tos_unificada' && activa) {
+          <div class="panel-subdetalle" (click)="$event.stopPropagation()">
+            <div class="subdetalle-grid">
+              <div class="subcampo">
+                <label for="tos-tipo-sel">Carácter de la tos</label>
+                <select
+                  id="tos-tipo-sel"
+                  [value]="seleccionTipoTos()"
+                  (change)="cambiarTipoTos($any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="SECA">Seca</option>
+                  <option value="PRODUCTIVA">Productiva</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="tos-seca-sel">Tos seca irritativa</label>
+                <select
+                  id="tos-seca-sel"
+                  [value]="seleccionSubBinaria('tos_seca_cat')"
+                  (change)="cambiarSubBinaria('tos_seca_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="tos-2sem-sel">Mayor de 2 semanas (TB)</label>
+                <select
+                  id="tos-2sem-sel"
+                  [value]="seleccionSubBinaria('tos_mayor_2_semanas_cat')"
+                  (change)="cambiarSubBinaria('tos_mayor_2_semanas_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="tos-pers-sel">Persistente &gt;= 3 semanas</label>
+                <select
+                  id="tos-pers-sel"
+                  [value]="seleccionSubBinaria('tos_persistente_cat')"
+                  (change)="cambiarSubBinaria('tos_persistente_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="tos-cron-sel">Crónica &gt;= 8 semanas</label>
+                <select
+                  id="tos-cron-sel"
+                  [value]="seleccionSubBinaria('tos_cronica_cat')"
+                  (change)="cambiarSubBinaria('tos_cronica_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="tos-esputo-sel">Expectoración / esputo</label>
+                <select
+                  id="tos-esputo-sel"
+                  [value]="seleccionEsputo()"
+                  (change)="cambiarEsputo($any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="MUCOSO">Mucoso</option>
+                  <option value="PURULENTO">Purulento</option>
+                  <option value="no_presente">No presente (sin esputo)</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="tos-esp-pur-sel">Esputo purulento habitual</label>
+                <select
+                  id="tos-esp-pur-sel"
+                  [value]="seleccionSubBinaria('esputo_purulento_cat')"
+                  (change)="cambiarSubBinaria('esputo_purulento_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+            </div>
+
+            @if (grupoCtrl) {
+              <div class="tarjeta-detalle" [formGroup]="grupoCtrl">
+                <select formControlName="intensidad" aria-label="Intensidad de tos">
+                  <option value="Leve">Leve</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Severo">Severo</option>
+                </select>
+                <input
+                  type="number"
+                  formControlName="duracionDias"
+                  placeholder="Días"
+                  min="0"
+                  aria-label="Días de tos"
+                />
+              </div>
+            }
+          </div>
+        }
+
+        <!-- =================================================
+             DETALLE UNIFICADO DE DISNEA
+             ================================================= -->
+        @if (tarjeta.tipo === 'disnea_unificada' && activa) {
+          <div class="panel-subdetalle" (click)="$event.stopPropagation()">
+            <div class="subdetalle-grid">
+              <div class="subcampo">
+                <label for="disnea-sev-sel">Grado de disnea</label>
+                <select
+                  id="disnea-sev-sel"
+                  [value]="valorVariable('disnea_cat') || 'LEVE'"
+                  (change)="cambiarSeveridadDisnea($any($event.target).value)"
+                >
+                  <option value="LEVE">Disnea leve</option>
+                  <option value="MODERADA_SEVERA">Disnea moderada o severa</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="disnea-sub-sel">Disnea súbita (TEP)</label>
+                <select
+                  id="disnea-sub-sel"
+                  [value]="seleccionSubBinaria('disnea_subita_cat')"
+                  (change)="cambiarSubBinaria('disnea_subita_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+
+              <div class="subcampo">
+                <label for="disnea-cron-sel">Disnea crónica progresiva</label>
+                <select
+                  id="disnea-cron-sel"
+                  [value]="seleccionSubBinaria('disnea_cronica_cat')"
+                  (change)="cambiarSubBinaria('disnea_cronica_cat', $any($event.target).value)"
+                >
+                  <option value="no_evaluado">No evaluado</option>
+                  <option value="valor_registrado">Valor registrado (Sí)</option>
+                  <option value="no_presente">No presente</option>
+                  <option value="no_disponible">No disponible</option>
+                </select>
+              </div>
+            </div>
+
+            @if (grupoCtrl) {
+              <div class="tarjeta-detalle" [formGroup]="grupoCtrl">
+                <input
+                  type="number"
+                  formControlName="duracionDias"
+                  placeholder="Duración en días"
+                  min="0"
+                  aria-label="Días de disnea"
+                />
+              </div>
+            }
+          </div>
+        }
+
+        <!-- =================================================
+             DETALLE DE DOLOR TORÁCICO / PLEURÍTICO
+             ================================================= -->
+        @if (tarjeta.tipo === 'dolor_toracico_unificado') {
+          <div class="panel-subdetalle compacto" (click)="$event.stopPropagation()">
+            <div class="subcampo">
+              <label for="dolor-pleu-sel">Dolor pleurítico (punzante al inspirar)</label>
+              <select
+                id="dolor-pleu-sel"
+                [value]="seleccionSubBinaria('dolor_pleuritico_cat')"
+                (change)="cambiarSubBinaria('dolor_pleuritico_cat', $any($event.target).value)"
+              >
+                <option value="no_evaluado">No evaluado</option>
+                <option value="valor_registrado">Valor registrado (Sí)</option>
+                <option value="no_presente">No presente</option>
+                <option value="no_disponible">No disponible</option>
+              </select>
+            </div>
+
+            @if (activa && grupoCtrl) {
+              <div class="tarjeta-detalle" [formGroup]="grupoCtrl">
+                <select formControlName="intensidad" aria-label="Intensidad de dolor torácico">
+                  <option value="Leve">Leve</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Severo">Severo</option>
+                </select>
+                <input
+                  type="number"
+                  formControlName="duracionDias"
+                  placeholder="Días"
+                  min="0"
+                />
+              </div>
+            }
+          </div>
+        }
+
+        <!-- =================================================
+             DETALLE DE INTENSIDAD Y DÍAS (OTRAS TARJETAS)
+             ================================================= -->
+        @if (
+          activa
+          && grupoCtrl
+          && (tarjeta.tipo === 'modelo_binario' || tarjeta.tipo === 'clasico')
+        ) {
+          <div
+            class="tarjeta-detalle"
+            [formGroup]="grupoCtrl"
+            (click)="$event.stopPropagation()"
+          >
+            <select formControlName="intensidad">
+              <option value="Leve">Leve</option>
+              <option value="Moderado">Moderado</option>
+              <option value="Severo">Severo</option>
+            </select>
+
+            <input
+              type="number"
+              formControlName="duracionDias"
+              placeholder="Días"
+              min="0"
+            />
+          </div>
+        }
       </div>
-    </div>
-
-  </ng-container>
+    }
+  </div>
 </div>

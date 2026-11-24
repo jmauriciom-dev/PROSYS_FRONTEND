@@ -488,6 +488,16 @@ export class DiagnosticoConclusion {
           `${respuesta.mensaje} (Consulta #${respuesta.id_consulta}).`,
         );
         this.resultadoService.limpiar();
+        try {
+          const crudo = sessionStorage.getItem('prosys_borradores_consulta');
+          if (crudo) {
+            const mapa = JSON.parse(crudo) as Record<string, unknown>;
+            delete mapa[String(evaluacion.paciente.id)];
+            sessionStorage.setItem('prosys_borradores_consulta', JSON.stringify(mapa));
+          }
+        } catch {
+          /* Ignorar fallos de sessionStorage */
+        }
         void this.router.navigate(['/historial'], {
           queryParams: { nueva: respuesta.id_consulta },
         });

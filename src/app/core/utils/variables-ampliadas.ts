@@ -1,5 +1,6 @@
 import type {
   DatosBasicosConsulta,
+  DetalleEvidenciaAmpliada,
   EstadoVariableAmpliada,
   EvidenciaAmpliadaValor,
   NivelCompletitudExperimental,
@@ -14,19 +15,50 @@ export type IdSeccionVariableAmpliada =
   | 'pruebas_auxiliares'
   | 'variables_criticas';
 
+export type PestanaClinicaDestino =
+  | 'signosVitales'
+  | 'antecedentes'
+  | 'sintomas'
+  | 'examenPruebas';
+
+export type GrupoExamenPruebas =
+  | 'examen_respiratorio'
+  | 'imagenes'
+  | 'laboratorio_microbiologia'
+  | 'funcion_criterios';
+
+export type TipoEntradaExamen =
+  | 'binario'
+  | 'categorico_hallazgo'
+  | 'prueba_estructurada'
+  | 'dimero_d'
+  | 'cvf'
+  | 'wells';
+
 export interface OpcionVariableAmpliada {
   valor: string;
   etiqueta: string;
+}
+
+export interface OpcionResultadoPruebaEstructurada {
+  codigo: string;
+  etiqueta: string;
+  estadoModelo: EstadoVariableAmpliada;
+  valorModelo: string | null;
 }
 
 export interface DefinicionVariableAmpliada {
   clave: string;
   nombreLegible: string;
   seccion: IdSeccionVariableAmpliada;
+  pestanaDestino: PestanaClinicaDestino;
+  grupoExamen?: GrupoExamenPruebas;
+  tipoEntradaExamen?: TipoEntradaExamen;
   compartida: boolean;
   permiteNoPresente: boolean;
   modelosAsociados: readonly string[];
   opciones: readonly OpcionVariableAmpliada[];
+  opcionesResultadoPrueba?: readonly OpcionResultadoPruebaEstructurada[];
   ayuda?: string;
 }
 
@@ -34,6 +66,13 @@ export interface SeccionVariablesAmpliadas {
   id: IdSeccionVariableAmpliada;
   titulo: string;
   descripcion: string;
+}
+
+export interface GrupoExamenPruebasMeta {
+  id: GrupoExamenPruebas;
+  titulo: string;
+  subtitulo: string;
+  icono: string;
 }
 
 export interface ModeloExperimentalMeta {
@@ -51,7 +90,117 @@ export interface ResumenCompletitudModelo {
   nivel: NivelCompletitudExperimental;
 }
 
+export interface EstadisticasCompletitudConsulta {
+  variablesRegistradas: number;
+  variablesEvaluadas: number;
+  pruebasPendientes: number;
+  modelosInterpretables: number;
+  modelosIncompletos: number;
+  modelosInsuficientes: number;
+  modelos: ResumenCompletitudModelo[];
+}
+
+export type UnidadDimeroD = 'ng_ml_feu' | 'mg_l_feu' | 'ng_ml_ddu';
+
+export type RespuestaCriterioWells = 'SI' | 'NO' | 'SIN_DATO';
+
+export interface CriterioWellsMeta {
+  id: string;
+  etiqueta: string;
+  puntos: number;
+}
+
 export type RegistroVariablesAmpliadas = Record<string, EvidenciaAmpliadaValor>;
+
+/**
+ * Conjunto inmutable de las 82 claves técnicas previas a la reorganización
+ * del formulario de consulta. Permite verificar en pruebas automatizadas
+ * cero pérdida, cero duplicación y cero renombrado de claves.
+ */
+export const CLAVES_ORIGINALES_VARIABLES_AMPLIADAS: readonly string[] = Object.freeze([
+  'tos_cat',
+  'disnea_cat',
+  'fiebre_cat',
+  'dolor_toracico_cat',
+  'dolor_pleuritico_cat',
+  'hemoptisis_cat',
+  'fatiga_cat',
+  'mialgias_cat',
+  'odinofagia_cat',
+  'tos_seca_cat',
+  'perdida_peso_cat',
+  'disfonia_cat',
+  'estridor_cat',
+  'cefalea_cat',
+  'perdida_olfato_gusto_cat',
+  'sudoracion_nocturna_cat',
+  'duracion_sintomas_cat',
+  'tipo_tos_cat',
+  'esputo_cat',
+  'inicio_subito_cat',
+  'disnea_subita_cat',
+  'disnea_cronica_cat',
+  'tos_mayor_2_semanas_cat',
+  'tos_persistente_cat',
+  'tos_cronica_cat',
+  'esputo_purulento_cat',
+  'inicio_menor_7_dias_cat',
+  'tabaquismo_cat',
+  'exposicion_ocupacional_cat',
+  'paquetes_anio_cat',
+  'infeccion_respiratoria_previa_cat',
+  'contacto_covid_cat',
+  'vacunacion_covid_cat',
+  'contacto_influenza_cat',
+  'vacunacion_influenza_cat',
+  'antecedente_cancer_cat',
+  'antecedente_autoinmune_cat',
+  'infecciones_recurrentes_cat',
+  'antecedente_tuberculosis_cat',
+  'contacto_tuberculosis_cat',
+  'inmunosupresion_cat',
+  'antecedente_cardiaco_cat',
+  'inmovilizacion_cat',
+  'cirugia_reciente_cat',
+  'cancer_activo_cat',
+  'antecedente_tromboembolico_cat',
+  'sepsis_neumonia_aspiracion_cat',
+  'causa_precipitante_cat',
+  'crepitantes_cat',
+  'sibilancias_cat',
+  'hipocratismo_digital_cat',
+  'matidez_cat',
+  'disminucion_murmullo_cat',
+  'signos_tvp_cat',
+  'baciloscopia_cat',
+  'genexpert_cat',
+  'radiografia_tuberculosis_cat',
+  'wells_cat',
+  'dimero_d_cat',
+  'angiotomografia_cat',
+  'prueba_covid_cat',
+  'prueba_influenza_cat',
+  'imagen_pulmon_cat',
+  'patron_espirometrico_cat',
+  'capacidad_vital_cat',
+  'tcar_cat',
+  'tac_bronquiectasias_cat',
+  'radiografia_derrame_cat',
+  'ecografia_pleural_cat',
+  'liquido_pleural_cat',
+  'pao2_cat',
+  'fio2_cat',
+  'relacion_pao2_fio2_cat',
+  'peep_cat',
+  'opacidades_bilaterales_cat',
+  'edema_no_cardiogenico_cat',
+  'ventilacion_cat',
+  'apnea_cat',
+  'nivel_conciencia_cat',
+  'cianosis_cat',
+  'pulso_cat',
+  'ventilacion_asistida_cat',
+]);
 
 export const SECCIONES_VARIABLES_AMPLIADAS: readonly SeccionVariablesAmpliadas[] = [
   {
@@ -83,6 +232,33 @@ export const SECCIONES_VARIABLES_AMPLIADAS: readonly SeccionVariablesAmpliadas[]
     id: 'variables_criticas',
     titulo: '6. Variables críticas',
     descripcion: 'Oxigenación arterial, mecánica ventilatoria y parámetros de soporte vital.',
+  },
+];
+
+export const GRUPOS_EXAMEN_PRUEBAS: readonly GrupoExamenPruebasMeta[] = [
+  {
+    id: 'examen_respiratorio',
+    titulo: 'Examen respiratorio',
+    subtitulo: 'Auscultación, percusión, perfusión periférica y estado neurológico.',
+    icono: 'fa-solid fa-stethoscope',
+  },
+  {
+    id: 'imagenes',
+    titulo: 'Imágenes',
+    subtitulo: 'Hallazgos estructurados en radiografía, tomografía, TCAR, AngioTC y ecografía pleural.',
+    icono: 'fa-solid fa-x-ray',
+  },
+  {
+    id: 'laboratorio_microbiologia',
+    titulo: 'Laboratorio y microbiología',
+    subtitulo: 'Pruebas virales, microbiología de tuberculosis, dímero D y líquido pleural.',
+    icono: 'fa-solid fa-vial-virus',
+  },
+  {
+    id: 'funcion_criterios',
+    titulo: 'Función respiratoria y criterios',
+    subtitulo: 'Espirometría, capacidad vital, escala de Wells y criterios clínicos agudos.',
+    icono: 'fa-solid fa-lungs-virus',
   },
 ];
 
@@ -203,11 +379,14 @@ export const MODELOS_EXPERIMENTALES_CATALOGO: readonly ModeloExperimentalMeta[] 
 ];
 
 export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[] = [
-  // 1. Síntomas respiratorios (compartidas primero)
+  // =========================================================================
+  // SÍNTOMAS (26 variables)
+  // =========================================================================
   {
     clave: 'tos_cat',
     nombreLegible: 'Tos',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['bronquitis_aguda', 'covid_19', 'influenza', 'derrame_pleural'],
@@ -217,6 +396,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'disnea_cat',
     nombreLegible: 'Disnea',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['covid_19', 'cancer_pulmon', 'bronquiectasias', 'derrame_pleural'],
@@ -230,6 +410,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'fiebre_cat',
     nombreLegible: 'Fiebre',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['bronquitis_aguda', 'laringitis_aguda', 'covid_19', 'influenza', 'tuberculosis_pulmonar'],
@@ -239,6 +420,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'dolor_toracico_cat',
     nombreLegible: 'Dolor torácico',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['bronquitis_aguda', 'cancer_pulmon'],
@@ -248,6 +430,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'dolor_pleuritico_cat',
     nombreLegible: 'Dolor pleurítico',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['derrame_pleural', 'embolia_pulmonar'],
@@ -257,6 +440,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'hemoptisis_cat',
     nombreLegible: 'Hemoptisis',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['cancer_pulmon', 'bronquiectasias', 'tuberculosis_pulmonar', 'embolia_pulmonar'],
@@ -266,6 +450,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'fatiga_cat',
     nombreLegible: 'Fatiga o malestar general',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['covid_19', 'influenza'],
@@ -275,6 +460,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'mialgias_cat',
     nombreLegible: 'Mialgias (dolor muscular)',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['covid_19', 'influenza'],
@@ -284,6 +470,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'odinofagia_cat',
     nombreLegible: 'Odinofagia (dolor de garganta)',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['laringitis_aguda', 'influenza'],
@@ -293,6 +480,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'tos_seca_cat',
     nombreLegible: 'Tos seca no productiva',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['laringitis_aguda', 'fibrosis_pulmonar'],
@@ -302,6 +490,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'perdida_peso_cat',
     nombreLegible: 'Pérdida de peso no intencionada (>=5 %)',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['cancer_pulmon', 'tuberculosis_pulmonar'],
@@ -311,15 +500,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'disfonia_cat',
     nombreLegible: 'Disfonía / ronquera',
     seccion: 'sintomas_respiratorios',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['laringitis_aguda'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'estridor_cat',
-    nombreLegible: 'Estridor laríngeo',
-    seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['laringitis_aguda'],
@@ -329,6 +510,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'cefalea_cat',
     nombreLegible: 'Cefalea',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['influenza'],
@@ -336,8 +518,9 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'perdida_olfato_gusto_cat',
-    nombreLegible: 'Anosmia o disgeusia (pérdida olfato/gusto)',
+    nombreLegible: 'Pérdida de olfato o gusto',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['covid_19'],
@@ -347,17 +530,27 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'sudoracion_nocturna_cat',
     nombreLegible: 'Sudoración nocturna',
     seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['tuberculosis_pulmonar'],
     opciones: OPCIONES_SI_NO,
   },
-
-  // 2. Características y duración
+  {
+    clave: 'sibilancias_cat',
+    nombreLegible: 'Sibilancias',
+    seccion: 'examen_respiratorio',
+    pestanaDestino: 'sintomas',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['bronquitis_aguda'],
+    opciones: OPCIONES_SI_NO,
+  },
   {
     clave: 'duracion_sintomas_cat',
-    nombreLegible: 'Duración de síntomas agudos',
+    nombreLegible: 'Duración de síntomas',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: true,
     permiteNoPresente: false,
     modelosAsociados: ['bronquitis_aguda', 'laringitis_aguda'],
@@ -372,6 +565,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'tipo_tos_cat',
     nombreLegible: 'Tipo de tos',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['bronquitis_aguda'],
@@ -385,6 +579,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'esputo_cat',
     nombreLegible: 'Expectoración / esputo',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['bronquitis_aguda'],
@@ -398,6 +593,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'inicio_subito_cat',
     nombreLegible: 'Inicio súbito (<24 horas)',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['influenza'],
@@ -405,8 +601,9 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'disnea_subita_cat',
-    nombreLegible: 'Disnea de inicio súbito',
+    nombreLegible: 'Disnea súbita',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['embolia_pulmonar'],
@@ -414,8 +611,9 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'disnea_cronica_cat',
-    nombreLegible: 'Disnea progresiva crónica',
+    nombreLegible: 'Disnea crónica progresiva',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['fibrosis_pulmonar'],
@@ -425,6 +623,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'tos_mayor_2_semanas_cat',
     nombreLegible: 'Tos mayor de 2 semanas',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['tuberculosis_pulmonar'],
@@ -434,6 +633,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'tos_persistente_cat',
     nombreLegible: 'Tos persistente (>=3 semanas)',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['cancer_pulmon'],
@@ -443,6 +643,7 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'tos_cronica_cat',
     nombreLegible: 'Tos crónica (>=8 semanas)',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['bronquiectasias'],
@@ -450,50 +651,37 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'esputo_purulento_cat',
-    nombreLegible: 'Esputo mucopurulento diario',
+    nombreLegible: 'Esputo purulento habitual',
     seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'sintomas',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['bronquiectasias'],
     opciones: OPCIONES_SI_NO,
   },
-  {
-    clave: 'inicio_menor_7_dias_cat',
-    nombreLegible: 'Empeoramiento agudo menor de 7 días',
-    seccion: 'caracteristicas_duracion',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['sdra'],
-    opciones: OPCIONES_SI_NO,
-  },
 
-  // 3. Antecedentes y factores de riesgo
+  // =========================================================================
+  // ANTECEDENTES (19 variables)
+  // =========================================================================
   {
     clave: 'tabaquismo_cat',
     nombreLegible: 'Tabaquismo',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: true,
     permiteNoPresente: true,
     modelosAsociados: ['bronquitis_aguda', 'cancer_pulmon'],
     opciones: [
-      { valor: 'ACTIVO', etiqueta: 'Fumador activo' },
-      { valor: 'EXFUMADOR', etiqueta: 'Exfumador' },
-      { valor: 'NUNCA', etiqueta: 'Nunca fumó' },
+      { valor: 'NUNCA', etiqueta: 'Nunca' },
+      { valor: 'EXFUMADOR', etiqueta: 'Anterior (exfumador)' },
+      { valor: 'ACTIVO', etiqueta: 'Actual (fumador activo)' },
     ],
   },
   {
-    clave: 'exposicion_ocupacional_cat',
-    nombreLegible: 'Exposición ocupacional inhalatoria (sílice, polvo, asbesto)',
-    seccion: 'antecedentes_riesgo',
-    compartida: true,
-    permiteNoPresente: true,
-    modelosAsociados: ['cancer_pulmon', 'fibrosis_pulmonar'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
     clave: 'paquetes_anio_cat',
-    nombreLegible: 'Carga tabáquica (paquetes-año)',
+    nombreLegible: 'Paquetes-año',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['cancer_pulmon'],
@@ -505,121 +693,74 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     ],
   },
   {
-    clave: 'infeccion_respiratoria_previa_cat',
-    nombreLegible: 'Infección respiratoria alta reciente',
+    clave: 'exposicion_ocupacional_cat',
+    nombreLegible: 'Exposición ocupacional inhalatoria',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: true,
+    permiteNoPresente: true,
+    modelosAsociados: ['cancer_pulmon', 'fibrosis_pulmonar'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'contacto_tuberculosis_cat',
+    nombreLegible: 'Contacto con tuberculosis',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
-    modelosAsociados: ['laringitis_aguda'],
+    modelosAsociados: ['tuberculosis_pulmonar'],
     opciones: OPCIONES_SI_NO,
   },
   {
     clave: 'contacto_covid_cat',
-    nombreLegible: 'Contacto estrecho COVID-19',
+    nombreLegible: 'Contacto con COVID-19',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['covid_19'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'contacto_influenza_cat',
+    nombreLegible: 'Contacto con influenza',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['influenza'],
     opciones: OPCIONES_SI_NO,
   },
   {
     clave: 'vacunacion_covid_cat',
     nombreLegible: 'Vacunación COVID-19',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['covid_19'],
     opciones: [
       { valor: 'COMPLETO', etiqueta: 'Esquema completo' },
-      { valor: 'INCOMPLETO', etiqueta: 'Incompleto' },
+      { valor: 'INCOMPLETO', etiqueta: 'Esquema incompleto' },
       { valor: 'NO_VACUNADO', etiqueta: 'No vacunado' },
     ],
   },
   {
-    clave: 'contacto_influenza_cat',
-    nombreLegible: 'Contacto con síndrome gripal / influenza',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['influenza'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
     clave: 'vacunacion_influenza_cat',
-    nombreLegible: 'Vacunación estacional influenza',
+    nombreLegible: 'Vacunación influenza',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['influenza'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'antecedente_cancer_cat',
-    nombreLegible: 'Antecedente personal o familiar de cáncer',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['cancer_pulmon'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'antecedente_autoinmune_cat',
-    nombreLegible: 'Enfermedad autoinmune / tejido conectivo',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['fibrosis_pulmonar'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'infecciones_recurrentes_cat',
-    nombreLegible: 'Infecciones broncopulmonares recurrentes',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['bronquiectasias'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'antecedente_tuberculosis_cat',
-    nombreLegible: 'Antecedente previo de tuberculosis',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['bronquiectasias'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'contacto_tuberculosis_cat',
-    nombreLegible: 'Contacto cercano con tuberculosis',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['tuberculosis_pulmonar'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'inmunosupresion_cat',
-    nombreLegible: 'Inmunosupresión',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['tuberculosis_pulmonar'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'antecedente_cardiaco_cat',
-    nombreLegible: 'Cardiopatía o insuficiencia cardíaca',
-    seccion: 'antecedentes_riesgo',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['derrame_pleural'],
     opciones: OPCIONES_SI_NO,
   },
   {
     clave: 'inmovilizacion_cat',
-    nombreLegible: 'Inmovilización >=3 días o viaje prolongado',
+    nombreLegible: 'Inmovilización reciente (>=3 días)',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['embolia_pulmonar'],
@@ -627,8 +768,9 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'cirugia_reciente_cat',
-    nombreLegible: 'Cirugía mayor en últimas 4 semanas',
+    nombreLegible: 'Cirugía reciente (últimas 4 semanas)',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['embolia_pulmonar'],
@@ -638,24 +780,864 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     clave: 'cancer_activo_cat',
     nombreLegible: 'Cáncer activo',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['embolia_pulmonar'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'antecedente_cancer_cat',
+    nombreLegible: 'Antecedente personal o familiar de cáncer',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['cancer_pulmon'],
     opciones: OPCIONES_SI_NO,
   },
   {
     clave: 'antecedente_tromboembolico_cat',
-    nombreLegible: 'Antecedente de TVP o embolia pulmonar',
+    nombreLegible: 'Antecedente tromboembólico (TVP / TEP)',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['embolia_pulmonar'],
     opciones: OPCIONES_SI_NO,
   },
   {
-    clave: 'sepsis_neumonia_aspiracion_cat',
-    nombreLegible: 'Desencadenante agudo (sepsis / neumonía / aspiración)',
+    clave: 'antecedente_autoinmune_cat',
+    nombreLegible: 'Enfermedad autoinmune / tejido conectivo',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['fibrosis_pulmonar'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'infecciones_recurrentes_cat',
+    nombreLegible: 'Infecciones respiratorias recurrentes',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['bronquiectasias'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'antecedente_tuberculosis_cat',
+    nombreLegible: 'Antecedente previo de tuberculosis',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['bronquiectasias'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'infeccion_respiratoria_previa_cat',
+    nombreLegible: 'Infección respiratoria alta reciente',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['laringitis_aguda'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'inmunosupresion_cat',
+    nombreLegible: 'Inmunosupresión',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['tuberculosis_pulmonar'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'antecedente_cardiaco_cat',
+    nombreLegible: 'Cardiopatía o insuficiencia cardíaca',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'antecedentes',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['derrame_pleural'],
+    opciones: OPCIONES_SI_NO,
+  },
+
+  // =========================================================================
+  // EXAMEN Y PRUEBAS — A. Examen respiratorio (11 variables)
+  // =========================================================================
+  {
+    clave: 'crepitantes_cat',
+    nombreLegible: 'Crepitantes pulmonares',
+    seccion: 'examen_respiratorio',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'categorico_hallazgo',
+    compartida: true,
+    permiteNoPresente: true,
+    modelosAsociados: ['fibrosis_pulmonar', 'bronquiectasias'],
+    opciones: [
+      { valor: 'BASALES', etiqueta: 'Basales' },
+      { valor: 'DIFUSOS', etiqueta: 'Difusos' },
+      { valor: 'NO', etiqueta: 'Ausentes' },
+    ],
+  },
+  {
+    clave: 'estridor_cat',
+    nombreLegible: 'Estridor',
+    seccion: 'sintomas_respiratorios',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['laringitis_aguda'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'cianosis_cat',
+    nombreLegible: 'Cianosis central o periférica',
+    seccion: 'variables_criticas',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['paro_respiratorio'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'matidez_cat',
+    nombreLegible: 'Matidez a la percusión',
+    seccion: 'examen_respiratorio',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['derrame_pleural'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'disminucion_murmullo_cat',
+    nombreLegible: 'Disminución del murmullo vesicular',
+    seccion: 'examen_respiratorio',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['derrame_pleural'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'hipocratismo_digital_cat',
+    nombreLegible: 'Hipocratismo digital',
+    seccion: 'examen_respiratorio',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['fibrosis_pulmonar'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'signos_tvp_cat',
+    nombreLegible: 'Signos de trombosis venosa profunda (TVP)',
+    seccion: 'examen_respiratorio',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['embolia_pulmonar'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'nivel_conciencia_cat',
+    nombreLegible: 'Nivel de conciencia (AVPU)',
+    seccion: 'variables_criticas',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'categorico_hallazgo',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['paro_respiratorio'],
+    opciones: [
+      { valor: 'ALERTA', etiqueta: 'Alerta' },
+      { valor: 'SOMNOLIENTO', etiqueta: 'Somnoliento / responde a voz' },
+      { valor: 'ESTUPOR_COMA', etiqueta: 'Estupor / coma' },
+    ],
+  },
+  {
+    clave: 'apnea_cat',
+    nombreLegible: 'Apnea o esfuerzo agónico',
+    seccion: 'variables_criticas',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['paro_respiratorio'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'pulso_cat',
+    nombreLegible: 'Pulso arterial central',
+    seccion: 'variables_criticas',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'categorico_hallazgo',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['paro_respiratorio'],
+    opciones: [
+      { valor: 'PRESENTE_REGULAR', etiqueta: 'Presente y regular' },
+      { valor: 'DEBIL_FILIFORME', etiqueta: 'Débil / filiforme' },
+      { valor: 'AUSENTE_MUY_DEBIL', etiqueta: 'Ausente o muy débil' },
+    ],
+  },
+  {
+    clave: 'edema_no_cardiogenico_cat',
+    nombreLegible: 'Edema no cardiogénico',
+    seccion: 'variables_criticas',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'examen_respiratorio',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['sdra'],
+    opciones: [
+      { valor: 'NO_CARDIOGENICO', etiqueta: 'No cardiogénico confirmado' },
+      { valor: 'CARDIOGENICO_PROBABLE', etiqueta: 'Cardiogénico probable' },
+      { valor: 'NO_EVALUADO', etiqueta: 'No evaluado en imagen/eco' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NO_CARDIOGENICO',
+        etiqueta: 'Edema no cardiogénico confirmado',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NO_CARDIOGENICO',
+      },
+      {
+        codigo: 'CARDIOGENICO_PROBABLE',
+        etiqueta: 'Sobrecarga / edema cardiogénico probable',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'CARDIOGENICO_PROBABLE',
+      },
+      {
+        codigo: 'INDETERMINADO',
+        etiqueta: 'Indeterminado en valoración clínica/eco',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // EXAMEN Y PRUEBAS — B. Imágenes (8 variables)
+  // =========================================================================
+  {
+    clave: 'radiografia_tuberculosis_cat',
+    nombreLegible: 'Radiografía de tórax (hallazgos de tuberculosis)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['tuberculosis_pulmonar'],
+    opciones: [
+      { valor: 'SUGESTIVA_TB', etiqueta: 'Compatible / sugestiva de TB' },
+      { valor: 'NORMAL_NO_SUGESTIVA', etiqueta: 'Normal o no sugestiva de TB' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'SUGESTIVA_TB',
+        etiqueta: 'Infiltrados apicales / cavitación compatible con TB',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'SUGESTIVA_TB',
+      },
+      {
+        codigo: 'NORMAL_NO_SUGESTIVA',
+        etiqueta: 'Normal o sin hallazgos sugestivos de TB',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NORMAL_NO_SUGESTIVA',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Hallazgos inespecíficos / indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'radiografia_derrame_cat',
+    nombreLegible: 'Radiografía de tórax (evidencia de derrame pleural)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['derrame_pleural'],
+    opciones: [
+      { valor: 'DERRAME_PROBABLE', etiqueta: 'Evidencia de derrame pleural' },
+      { valor: 'SIN_DERRAME', etiqueta: 'Sin derrame pleural' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'DERRAME_PROBABLE',
+        etiqueta: 'Borramiento costofrénico / derrame pleural probable',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'DERRAME_PROBABLE',
+      },
+      {
+        codigo: 'SIN_DERRAME',
+        etiqueta: 'Sin evidencia de derrame pleural',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'SIN_DERRAME',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'opacidades_bilaterales_cat',
+    nombreLegible: 'Opacidades bilaterales (radiografía / TAC de tórax)',
+    seccion: 'variables_criticas',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['sdra'],
+    opciones: OPCIONES_SI_NO,
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'SI',
+        etiqueta: 'Opacidades bilaterales difusas presentes',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'SI',
+      },
+      {
+        codigo: 'NO',
+        etiqueta: 'Sin opacidades bilaterales',
+        estadoModelo: 'no_presente',
+        valorModelo: null,
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Estudio limitado / indeterminado',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'imagen_pulmon_cat',
+    nombreLegible: 'Radiografía / Tomografía de tórax (imagen compatible con cáncer pulmonar)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['cancer_pulmon'],
+    opciones: [
+      { valor: 'NODULO_MASA', etiqueta: 'Nódulo o masa pulmonar sospechosa' },
+      { valor: 'NORMAL', etiqueta: 'Normal / sin lesiones sospechosas' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NODULO_MASA',
+        etiqueta: 'Nódulo o masa compatible con cáncer pulmonar',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NODULO_MASA',
+      },
+      {
+        codigo: 'NORMAL',
+        etiqueta: 'Normal / sin lesiones sospechosas',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NORMAL',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Hallazgo indeterminado en seguimiento',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'tac_bronquiectasias_cat',
+    nombreLegible: 'Tomografía de tórax / TAC (compatible con bronquiectasias)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['bronquiectasias'],
+    opciones: [
+      { valor: 'COMPATIBLE', etiqueta: 'Compatible con bronquiectasias' },
+      { valor: 'NEGATIVO', etiqueta: 'Sin bronquiectasias' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'COMPATIBLE',
+        etiqueta: 'Dilatación bronquial compatible con bronquiectasias',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'COMPATIBLE',
+      },
+      {
+        codigo: 'NEGATIVO',
+        etiqueta: 'Sin dilataciones bronquiales',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NEGATIVO',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'tcar_cat',
+    nombreLegible: 'TCAR de tórax (alta resolución)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['fibrosis_pulmonar'],
+    opciones: [
+      { valor: 'FIBROSIS_TIPICA', etiqueta: 'Patrón compatible con fibrosis' },
+      { valor: 'INDETERMINADO', etiqueta: 'Indeterminada' },
+      { valor: 'SIN_FIBROSIS', etiqueta: 'Sin patrón compatible' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'SIN_FIBROSIS',
+        etiqueta: 'Sin patrón compatible',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'SIN_FIBROSIS',
+      },
+      {
+        codigo: 'FIBROSIS_TIPICA',
+        etiqueta: 'Patrón compatible con fibrosis',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'FIBROSIS_TIPICA',
+      },
+      {
+        codigo: 'INDETERMINADO',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'INDETERMINADO',
+      },
+    ],
+  },
+  {
+    clave: 'angiotomografia_cat',
+    nombreLegible: 'Angiotomografía pulmonar',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['embolia_pulmonar'],
+    opciones: [
+      { valor: 'POSITIVA', etiqueta: 'Compatible con embolia pulmonar' },
+      { valor: 'NEGATIVA', etiqueta: 'Sin hallazgos compatibles' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NEGATIVA',
+        etiqueta: 'Sin hallazgos compatibles',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NEGATIVA',
+      },
+      {
+        codigo: 'POSITIVA',
+        etiqueta: 'Compatible con embolia pulmonar',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'POSITIVA',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'ecografia_pleural_cat',
+    nombreLegible: 'Ecografía pleural',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'imagenes',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['derrame_pleural'],
+    opciones: [
+      { valor: 'POSITIVA', etiqueta: 'Positiva (líquido pleural confirmado)' },
+      { valor: 'NEGATIVA', etiqueta: 'Negativa (sin derrame)' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NEGATIVA',
+        etiqueta: 'Sin líquido libre pleural (negativa)',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NEGATIVA',
+      },
+      {
+        codigo: 'POSITIVA',
+        etiqueta: 'Líquido pleural confirmado (positiva)',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'POSITIVA',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // EXAMEN Y PRUEBAS — C. Laboratorio y microbiología (6 variables)
+  // =========================================================================
+  {
+    clave: 'prueba_covid_cat',
+    nombreLegible: 'Prueba COVID-19',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'laboratorio_microbiologia',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['covid_19'],
+    opciones: [
+      { valor: 'POSITIVA', etiqueta: 'Positiva' },
+      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NEGATIVA',
+        etiqueta: 'Negativa',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NEGATIVA',
+      },
+      {
+        codigo: 'POSITIVA',
+        etiqueta: 'Positiva',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'POSITIVA',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'prueba_influenza_cat',
+    nombreLegible: 'Prueba influenza',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'laboratorio_microbiologia',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['influenza'],
+    opciones: [
+      { valor: 'POSITIVA', etiqueta: 'Positiva' },
+      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NEGATIVA',
+        etiqueta: 'Negativa',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NEGATIVA',
+      },
+      {
+        codigo: 'POSITIVA',
+        etiqueta: 'Positiva',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'POSITIVA',
+      },
+      {
+        codigo: 'INDETERMINADA',
+        etiqueta: 'Indeterminada',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'baciloscopia_cat',
+    nombreLegible: 'Baciloscopía',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'laboratorio_microbiologia',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['tuberculosis_pulmonar'],
+    opciones: [
+      { valor: 'POSITIVA', etiqueta: 'Positiva' },
+      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NEGATIVA',
+        etiqueta: 'Negativa',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NEGATIVA',
+      },
+      {
+        codigo: 'POSITIVA',
+        etiqueta: 'Positiva',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'POSITIVA',
+      },
+    ],
+  },
+  {
+    clave: 'genexpert_cat',
+    nombreLegible: 'GeneXpert',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'laboratorio_microbiologia',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['tuberculosis_pulmonar'],
+    opciones: [
+      { valor: 'DETECTADO', etiqueta: 'MTB detectado' },
+      { valor: 'NO_DETECTADO', etiqueta: 'MTB no detectado' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NO_DETECTADO',
+        etiqueta: 'MTB no detectado',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NO_DETECTADO',
+      },
+      {
+        codigo: 'DETECTADO',
+        etiqueta: 'MTB detectado',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'DETECTADO',
+      },
+      {
+        codigo: 'INDETERMINADO',
+        etiqueta: 'Resultado indeterminado',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'dimero_d_cat',
+    nombreLegible: 'Dímero D',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'laboratorio_microbiologia',
+    tipoEntradaExamen: 'dimero_d',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['embolia_pulmonar'],
+    opciones: [
+      { valor: 'ELEVADO', etiqueta: 'Elevado' },
+      { valor: 'NORMAL', etiqueta: 'Normal' },
+      { valor: 'NO_REALIZADO', etiqueta: 'No realizado' },
+    ],
+  },
+  {
+    clave: 'liquido_pleural_cat',
+    nombreLegible: 'Análisis de líquido pleural',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'laboratorio_microbiologia',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['derrame_pleural'],
+    opciones: [
+      { valor: 'EXUDADO', etiqueta: 'Exudado' },
+      { valor: 'TRASUDADO', etiqueta: 'Trasudado' },
+      { valor: 'NO_REALIZADO', etiqueta: 'No realizado' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'TRASUDADO',
+        etiqueta: 'Trasudado',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'TRASUDADO',
+      },
+      {
+        codigo: 'EXUDADO',
+        etiqueta: 'Exudado',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'EXUDADO',
+      },
+      {
+        codigo: 'HEMATICO',
+        etiqueta: 'Hemático (rango exudativo)',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'EXUDADO',
+      },
+      {
+        codigo: 'PURULENTO',
+        etiqueta: 'Purulento / empiema (exudativo)',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'EXUDADO',
+      },
+      {
+        codigo: 'INDETERMINADO',
+        etiqueta: 'Indeterminado',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // EXAMEN Y PRUEBAS — D. Función respiratoria y criterios (6 variables)
+  // =========================================================================
+  {
+    clave: 'patron_espirometrico_cat',
+    nombreLegible: 'Espirometría (patrón espirométrico)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'funcion_criterios',
+    tipoEntradaExamen: 'prueba_estructurada',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['fibrosis_pulmonar'],
+    opciones: [
+      { valor: 'RESTRICTIVO', etiqueta: 'Restrictiva' },
+      { valor: 'OBSTRUCTIVO', etiqueta: 'Obstructiva' },
+      { valor: 'NORMAL', etiqueta: 'Normal' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+    opcionesResultadoPrueba: [
+      {
+        codigo: 'NORMAL',
+        etiqueta: 'Normal',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'NORMAL',
+      },
+      {
+        codigo: 'OBSTRUCTIVO',
+        etiqueta: 'Obstructiva',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'OBSTRUCTIVO',
+      },
+      {
+        codigo: 'RESTRICTIVO',
+        etiqueta: 'Restrictiva',
+        estadoModelo: 'valor_registrado',
+        valorModelo: 'RESTRICTIVO',
+      },
+      {
+        codigo: 'MIXTA',
+        etiqueta: 'Mixta',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+      {
+        codigo: 'NO_INTERPRETABLE',
+        etiqueta: 'No interpretable',
+        estadoModelo: 'no_disponible',
+        valorModelo: null,
+      },
+    ],
+  },
+  {
+    clave: 'capacidad_vital_cat',
+    nombreLegible: 'Capacidad vital forzada (CVF %)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'funcion_criterios',
+    tipoEntradaExamen: 'cvf',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['fibrosis_pulmonar'],
+    opciones: [
+      { valor: '>=80', etiqueta: '80 % o más' },
+      { valor: '50-79', etiqueta: '50 a 79 %' },
+      { valor: '<50', etiqueta: 'Menor de 50 %' },
+      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
+    ],
+  },
+  {
+    clave: 'wells_cat',
+    nombreLegible: 'Puntuación de Wells (embolia pulmonar)',
+    seccion: 'pruebas_auxiliares',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'funcion_criterios',
+    tipoEntradaExamen: 'wells',
+    compartida: false,
+    permiteNoPresente: false,
+    modelosAsociados: ['embolia_pulmonar'],
+    opciones: [
+      { valor: 'BAJA', etiqueta: 'Probabilidad baja (<2 pts)' },
+      { valor: 'MODERADA', etiqueta: 'Probabilidad moderada (2 a 6 pts)' },
+      { valor: 'ALTA', etiqueta: 'Probabilidad alta (>6 pts)' },
+    ],
+  },
+  {
+    clave: 'inicio_menor_7_dias_cat',
+    nombreLegible: 'Inicio o empeoramiento menor de 7 días',
+    seccion: 'caracteristicas_duracion',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'funcion_criterios',
+    tipoEntradaExamen: 'binario',
+    compartida: false,
+    permiteNoPresente: true,
+    modelosAsociados: ['sdra'],
+    opciones: OPCIONES_SI_NO,
+  },
+  {
+    clave: 'sepsis_neumonia_aspiracion_cat',
+    nombreLegible: 'Sepsis, neumonía o aspiración desencadenante',
+    seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'funcion_criterios',
+    tipoEntradaExamen: 'categorico_hallazgo',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['sdra'],
@@ -668,8 +1650,11 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'causa_precipitante_cat',
-    nombreLegible: 'Causa precipitante aguda de deterioro ventilatorio',
+    nombreLegible: 'Causa precipitante aguda',
     seccion: 'antecedentes_riesgo',
+    pestanaDestino: 'examenPruebas',
+    grupoExamen: 'funcion_criterios',
+    tipoEntradaExamen: 'categorico_hallazgo',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['paro_respiratorio'],
@@ -682,284 +1667,14 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
     ],
   },
 
-  // 4. Examen respiratorio
-  {
-    clave: 'crepitantes_cat',
-    nombreLegible: 'Crepitantes pulmonares',
-    seccion: 'examen_respiratorio',
-    compartida: true,
-    permiteNoPresente: true,
-    modelosAsociados: ['fibrosis_pulmonar', 'bronquiectasias'],
-    opciones: [
-      { valor: 'BASALES', etiqueta: 'Basales' },
-      { valor: 'DIFUSOS', etiqueta: 'Difusos' },
-      { valor: 'NO', etiqueta: 'Ausentes' },
-    ],
-  },
-  {
-    clave: 'sibilancias_cat',
-    nombreLegible: 'Sibilancias',
-    seccion: 'examen_respiratorio',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['bronquitis_aguda'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'hipocratismo_digital_cat',
-    nombreLegible: 'Hipocratismo digital / acropaquias',
-    seccion: 'examen_respiratorio',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['fibrosis_pulmonar'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'matidez_cat',
-    nombreLegible: 'Matidez a la percusión torácica',
-    seccion: 'examen_respiratorio',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['derrame_pleural'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'disminucion_murmullo_cat',
-    nombreLegible: 'Disminución del murmullo vesicular',
-    seccion: 'examen_respiratorio',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['derrame_pleural'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'signos_tvp_cat',
-    nombreLegible: 'Signos clínicos de trombosis venosa profunda (TVP)',
-    seccion: 'examen_respiratorio',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['embolia_pulmonar'],
-    opciones: OPCIONES_SI_NO,
-  },
-
-  // 5. Pruebas auxiliares
-  {
-    clave: 'baciloscopia_cat',
-    nombreLegible: 'Baciloscopía de esputo (BK)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['tuberculosis_pulmonar'],
-    opciones: [
-      { valor: 'POSITIVA', etiqueta: 'Positiva' },
-      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'genexpert_cat',
-    nombreLegible: 'GeneXpert MTB/RIF',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['tuberculosis_pulmonar'],
-    opciones: [
-      { valor: 'DETECTADO', etiqueta: 'Detectado' },
-      { valor: 'NO_DETECTADO', etiqueta: 'No detectado' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'radiografia_tuberculosis_cat',
-    nombreLegible: 'Radiografía de tórax (patrón tuberculosis)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['tuberculosis_pulmonar'],
-    opciones: [
-      { valor: 'SUGESTIVA_TB', etiqueta: 'Sugestiva de TB' },
-      { valor: 'NORMAL_NO_SUGESTIVA', etiqueta: 'Normal o no sugestiva' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'wells_cat',
-    nombreLegible: 'Escala clínica de Wells (TEP)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['embolia_pulmonar'],
-    opciones: [
-      { valor: 'BAJA', etiqueta: 'Probabilidad baja' },
-      { valor: 'MODERADA', etiqueta: 'Probabilidad moderada' },
-      { valor: 'ALTA', etiqueta: 'Probabilidad alta' },
-    ],
-  },
-  {
-    clave: 'dimero_d_cat',
-    nombreLegible: 'Dímero D',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['embolia_pulmonar'],
-    opciones: [
-      { valor: 'ELEVADO', etiqueta: 'Elevado' },
-      { valor: 'NORMAL', etiqueta: 'Normal' },
-      { valor: 'NO_REALIZADO', etiqueta: 'No realizado' },
-    ],
-  },
-  {
-    clave: 'angiotomografia_cat',
-    nombreLegible: 'Angiotomografía pulmonar (AngioTC)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['embolia_pulmonar'],
-    opciones: [
-      { valor: 'POSITIVA', etiqueta: 'Positiva para TEP' },
-      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'prueba_covid_cat',
-    nombreLegible: 'Prueba COVID-19 (antígeno / PCR)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['covid_19'],
-    opciones: [
-      { valor: 'POSITIVA', etiqueta: 'Positiva' },
-      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'prueba_influenza_cat',
-    nombreLegible: 'Prueba de influenza',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['influenza'],
-    opciones: [
-      { valor: 'POSITIVA', etiqueta: 'Positiva' },
-      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'imagen_pulmon_cat',
-    nombreLegible: 'Imagen pulmonar (Rx / TAC sospecha tumoral)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['cancer_pulmon'],
-    opciones: [
-      { valor: 'NODULO_MASA', etiqueta: 'Nódulo o masa' },
-      { valor: 'NORMAL', etiqueta: 'Normal' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'patron_espirometrico_cat',
-    nombreLegible: 'Patrón espirométrico',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['fibrosis_pulmonar'],
-    opciones: [
-      { valor: 'RESTRICTIVO', etiqueta: 'Restrictivo' },
-      { valor: 'OBSTRUCTIVO', etiqueta: 'Obstructivo' },
-      { valor: 'NORMAL', etiqueta: 'Normal' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'capacidad_vital_cat',
-    nombreLegible: 'Capacidad vital forzada (CVF %)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['fibrosis_pulmonar'],
-    opciones: [
-      { valor: '>=80', etiqueta: '80 % o más' },
-      { valor: '50-79', etiqueta: '50 a 79 %' },
-      { valor: '<50', etiqueta: 'Menor de 50 %' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'tcar_cat',
-    nombreLegible: 'TCAR de tórax (alta resolución)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['fibrosis_pulmonar'],
-    opciones: [
-      { valor: 'FIBROSIS_TIPICA', etiqueta: 'Fibrosis típica' },
-      { valor: 'INDETERMINADO', etiqueta: 'Indeterminado' },
-      { valor: 'SIN_FIBROSIS', etiqueta: 'Sin fibrosis' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'tac_bronquiectasias_cat',
-    nombreLegible: 'TAC de tórax (bronquiectasias)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['bronquiectasias'],
-    opciones: [
-      { valor: 'COMPATIBLE', etiqueta: 'Compatible' },
-      { valor: 'NEGATIVO', etiqueta: 'Negativo' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'radiografia_derrame_cat',
-    nombreLegible: 'Radiografía de tórax (derrame)',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['derrame_pleural'],
-    opciones: [
-      { valor: 'DERRAME_PROBABLE', etiqueta: 'Derrame probable' },
-      { valor: 'SIN_DERRAME', etiqueta: 'Sin derrame' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'ecografia_pleural_cat',
-    nombreLegible: 'Ecografía pleural',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['derrame_pleural'],
-    opciones: [
-      { valor: 'POSITIVA', etiqueta: 'Positiva' },
-      { valor: 'NEGATIVA', etiqueta: 'Negativa' },
-      { valor: 'NO_REALIZADA', etiqueta: 'No realizada' },
-    ],
-  },
-  {
-    clave: 'liquido_pleural_cat',
-    nombreLegible: 'Estudio de líquido pleural',
-    seccion: 'pruebas_auxiliares',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['derrame_pleural'],
-    opciones: [
-      { valor: 'EXUDADO', etiqueta: 'Exudado' },
-      { valor: 'TRASUDADO', etiqueta: 'Trasudado' },
-      { valor: 'NO_REALIZADO', etiqueta: 'No realizado' },
-    ],
-  },
-
-  // 6. Variables críticas
+  // =========================================================================
+  // SIGNOS VITALES — Parámetros respiratorios avanzados (6 variables)
+  // =========================================================================
   {
     clave: 'pao2_cat',
-    nombreLegible: 'PaO2 arterial (mmHg)',
+    nombreLegible: 'PaO₂ arterial (mmHg)',
     seccion: 'variables_criticas',
+    pestanaDestino: 'signosVitales',
     compartida: false,
     permiteNoPresente: false,
     modelosAsociados: ['sdra'],
@@ -971,21 +1686,23 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'fio2_cat',
-    nombreLegible: 'FiO2 administrada',
+    nombreLegible: 'FiO₂ administrada (%)',
     seccion: 'variables_criticas',
+    pestanaDestino: 'signosVitales',
     compartida: false,
     permiteNoPresente: false,
     modelosAsociados: ['sdra'],
     opciones: [
-      { valor: '<=0.40', etiqueta: '0.40 o menor' },
-      { valor: '0.41-0.60', etiqueta: '0.41 a 0.60' },
-      { valor: '>0.60', etiqueta: 'Mayor de 0.60' },
+      { valor: '<=0.40', etiqueta: '21 % a 40 % (<= 0.40)' },
+      { valor: '0.41-0.60', etiqueta: '41 % a 60 % (0.41 a 0.60)' },
+      { valor: '>0.60', etiqueta: 'Mayor de 60 % (> 0.60)' },
     ],
   },
   {
     clave: 'relacion_pao2_fio2_cat',
-    nombreLegible: 'Relación PaO2/FiO2',
+    nombreLegible: 'Relación PaO₂/FiO₂',
     seccion: 'variables_criticas',
+    pestanaDestino: 'signosVitales',
     compartida: false,
     permiteNoPresente: false,
     modelosAsociados: ['sdra'],
@@ -998,44 +1715,34 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
   },
   {
     clave: 'peep_cat',
-    nombreLegible: 'PEEP aplicada (cmH2O)',
+    nombreLegible: 'PEEP (cmH₂O)',
     seccion: 'variables_criticas',
+    pestanaDestino: 'signosVitales',
     compartida: false,
     permiteNoPresente: true,
     modelosAsociados: ['sdra'],
     opciones: [
-      { valor: '<5', etiqueta: 'Menor de 5 cmH2O' },
-      { valor: '5-10', etiqueta: '5 a 10 cmH2O' },
-      { valor: '>10', etiqueta: 'Mayor de 10 cmH2O' },
+      { valor: '<5', etiqueta: 'Menor de 5 cmH₂O' },
+      { valor: '5-10', etiqueta: '5 a 10 cmH₂O' },
+      { valor: '>10', etiqueta: 'Mayor de 10 cmH₂O' },
       { valor: 'SIN_PEEP', etiqueta: 'Sin PEEP' },
     ],
   },
   {
-    clave: 'opacidades_bilaterales_cat',
-    nombreLegible: 'Opacidades pulmonares bilaterales',
+    clave: 'ventilacion_asistida_cat',
+    nombreLegible: 'Ventilación asistida inmediata',
     seccion: 'variables_criticas',
+    pestanaDestino: 'signosVitales',
     compartida: false,
     permiteNoPresente: true,
-    modelosAsociados: ['sdra'],
+    modelosAsociados: ['paro_respiratorio'],
     opciones: OPCIONES_SI_NO,
   },
   {
-    clave: 'edema_no_cardiogenico_cat',
-    nombreLegible: 'Edema pulmonar no cardiogénico',
-    seccion: 'variables_criticas',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['sdra'],
-    opciones: [
-      { valor: 'NO_CARDIOGENICO', etiqueta: 'No cardiogénico confirmado' },
-      { valor: 'CARDIOGENICO_PROBABLE', etiqueta: 'Cardiogénico probable' },
-      { valor: 'NO_EVALUADO', etiqueta: 'No evaluado en imagen/eco' },
-    ],
-  },
-  {
     clave: 'ventilacion_cat',
-    nombreLegible: 'Modalidad de ventilación (SDRA)',
+    nombreLegible: 'Modalidad de soporte ventilatorio',
     seccion: 'variables_criticas',
+    pestanaDestino: 'signosVitales',
     compartida: false,
     permiteNoPresente: false,
     modelosAsociados: ['sdra'],
@@ -1045,65 +1752,37 @@ export const CATALOGO_VARIABLES_AMPLIADAS: readonly DefinicionVariableAmpliada[]
       { valor: 'INVASIVA', etiqueta: 'Ventilación mecánica invasiva' },
     ],
   },
-  {
-    clave: 'apnea_cat',
-    nombreLegible: 'Apnea o esfuerzo agónico',
-    seccion: 'variables_criticas',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['paro_respiratorio'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'nivel_conciencia_cat',
-    nombreLegible: 'Nivel de conciencia (AVPU)',
-    seccion: 'variables_criticas',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['paro_respiratorio'],
-    opciones: [
-      { valor: 'ALERTA', etiqueta: 'Alerta' },
-      { valor: 'SOMNOLIENTO', etiqueta: 'Somnoliento / responde a voz' },
-      { valor: 'ESTUPOR_COMA', etiqueta: 'Estupor / coma' },
-    ],
-  },
-  {
-    clave: 'cianosis_cat',
-    nombreLegible: 'Cianosis central o periférica',
-    seccion: 'variables_criticas',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['paro_respiratorio'],
-    opciones: OPCIONES_SI_NO,
-  },
-  {
-    clave: 'pulso_cat',
-    nombreLegible: 'Pulso arterial central',
-    seccion: 'variables_criticas',
-    compartida: false,
-    permiteNoPresente: false,
-    modelosAsociados: ['paro_respiratorio'],
-    opciones: [
-      { valor: 'PRESENTE_REGULAR', etiqueta: 'Presente y regular' },
-      { valor: 'DEBIL_FILIFORME', etiqueta: 'Débil / filiforme' },
-      { valor: 'AUSENTE_MUY_DEBIL', etiqueta: 'Ausente o muy débil' },
-    ],
-  },
-  {
-    clave: 'ventilacion_asistida_cat',
-    nombreLegible: 'Ventilación asistida inmediata',
-    seccion: 'variables_criticas',
-    compartida: false,
-    permiteNoPresente: true,
-    modelosAsociados: ['paro_respiratorio'],
-    opciones: OPCIONES_SI_NO,
-  },
 ];
 
 export const VARIABLES_NO_EVALUADAS_ESTADOS: readonly EstadoVariableAmpliada[] = [
   'no_evaluado',
   'no_disponible',
+  'pendiente',
 ];
+
+export const CRITERIOS_WELLS_DEFINICION: readonly CriterioWellsMeta[] = [
+  { id: 'signos_tvp', etiqueta: 'Signos o síntomas clínicos de TVP', puntos: 3.0 },
+  { id: 'alternativo_menos_probable', etiqueta: 'Otro diagnóstico es menos probable que TEP', puntos: 3.0 },
+  { id: 'fc_mayor_100', etiqueta: 'Frecuencia cardíaca > 100 lpm', puntos: 1.5 },
+  { id: 'inmovilizacion_cirugia', etiqueta: 'Inmovilización >= 3 días o cirugía en últimas 4 semanas', puntos: 1.5 },
+  { id: 'antecedente_tev', etiqueta: 'Antecedente previo de TVP o embolia pulmonar', puntos: 1.5 },
+  { id: 'hemoptisis', etiqueta: 'Hemoptisis', puntos: 1.0 },
+  { id: 'cancer_activo', etiqueta: 'Cáncer activo o en tratamiento (< 6 meses)', puntos: 1.0 },
+];
+
+export function obtenerVariablesPorPestana(
+  pestana: PestanaClinicaDestino,
+): readonly DefinicionVariableAmpliada[] {
+  return CATALOGO_VARIABLES_AMPLIADAS.filter((v) => v.pestanaDestino === pestana);
+}
+
+export function obtenerVariablesExamenPorGrupo(
+  grupo: GrupoExamenPruebas,
+): readonly DefinicionVariableAmpliada[] {
+  return CATALOGO_VARIABLES_AMPLIADAS.filter(
+    (v) => v.pestanaDestino === 'examenPruebas' && v.grupoExamen === grupo,
+  );
+}
 
 export function crearEstadoInicialVariablesAmpliadas(): RegistroVariablesAmpliadas {
   const estado: RegistroVariablesAmpliadas = {};
@@ -1122,10 +1801,14 @@ export function combinarEstadoVariablesAmpliadas(
   }
   for (const [clave, valor] of Object.entries(previo)) {
     if (clave in base && valor && typeof valor.estado === 'string') {
-      base[clave] = {
+      const entrada: EvidenciaAmpliadaValor = {
         estado: valor.estado,
         valor: valor.valor ?? null,
       };
+      if (valor.detalle !== undefined) {
+        entrada.detalle = valor.detalle;
+      }
+      base[clave] = entrada;
     }
   }
   return base;
@@ -1142,6 +1825,165 @@ export function variableTieneDatoValido(entrada?: EvidenciaAmpliadaValor | null)
     return typeof entrada.valor === 'string' && entrada.valor.trim().length > 0;
   }
   return false;
+}
+
+export function variableFueTocadaClinicamente(entrada?: EvidenciaAmpliadaValor | null): boolean {
+  if (!entrada) {
+    return false;
+  }
+  if (entrada.estado === 'pendiente') {
+    return true;
+  }
+  if (entrada.estado === 'no_disponible' && entrada.detalle?.resultadoClinico) {
+    return true;
+  }
+  return variableTieneDatoValido(entrada);
+}
+
+export function categorizarPaO2(mmHg: number): string {
+  if (mmHg <= 60) {
+    return '<=60';
+  }
+  if (mmHg <= 80) {
+    return '61-80';
+  }
+  return '>80';
+}
+
+export function normalizarFiO2Porcentaje(valor: number): number {
+  if (valor >= 0.21 && valor <= 1.0) {
+    return Math.round(valor * 1000) / 10;
+  }
+  return valor;
+}
+
+export function categorizarFiO2(valorPorcentajeODecimal: number): string {
+  const pct = normalizarFiO2Porcentaje(valorPorcentajeODecimal);
+  if (pct <= 40) {
+    return '<=0.40';
+  }
+  if (pct <= 60) {
+    return '0.41-0.60';
+  }
+  return '>0.60';
+}
+
+export function calcularRelacionPaO2FiO2(
+  pao2MmHg: number | null,
+  fio2PorcentajeODecimal: number | null,
+): number | null {
+  if (
+    pao2MmHg === null
+    || fio2PorcentajeODecimal === null
+    || !Number.isFinite(pao2MmHg)
+    || !Number.isFinite(fio2PorcentajeODecimal)
+  ) {
+    return null;
+  }
+  const pct = normalizarFiO2Porcentaje(fio2PorcentajeODecimal);
+  if (pao2MmHg < 20 || pao2MmHg > 700 || pct < 21 || pct > 100) {
+    return null;
+  }
+  const fraccion = pct / 100;
+  return Math.round(pao2MmHg / fraccion);
+}
+
+export function categorizarRelacionPaO2FiO2(pafi: number): string {
+  if (pafi <= 100) {
+    return '<=100';
+  }
+  if (pafi <= 200) {
+    return '101-200';
+  }
+  if (pafi <= 300) {
+    return '201-300';
+  }
+  return '>300';
+}
+
+export function categorizarPeep(cmH2O: number): string {
+  if (cmH2O <= 0) {
+    return 'SIN_PEEP';
+  }
+  if (cmH2O < 5) {
+    return '<5';
+  }
+  if (cmH2O <= 10) {
+    return '5-10';
+  }
+  return '>10';
+}
+
+export function categorizarPaquetesAnio(paquetesAnio: number): string {
+  if (paquetesAnio <= 0) {
+    return '0';
+  }
+  if (paquetesAnio < 20) {
+    return '1-19';
+  }
+  if (paquetesAnio < 40) {
+    return '20-39';
+  }
+  return '>=40';
+}
+
+export function categorizarDimeroD(
+  valor: number,
+  unidad: UnidadDimeroD,
+): 'NORMAL' | 'ELEVADO' {
+  if (unidad === 'mg_l_feu') {
+    return valor >= 0.5 ? 'ELEVADO' : 'NORMAL';
+  }
+  if (unidad === 'ng_ml_ddu') {
+    return valor >= 250 ? 'ELEVADO' : 'NORMAL';
+  }
+  return valor >= 500 ? 'ELEVADO' : 'NORMAL';
+}
+
+export function categorizarCapacidadVital(cvfPorcentaje: number): string {
+  if (cvfPorcentaje >= 80) {
+    return '>=80';
+  }
+  if (cvfPorcentaje >= 50) {
+    return '50-79';
+  }
+  return '<50';
+}
+
+export function calcularWellsGuiado(
+  respuestas: Record<string, RespuestaCriterioWells | undefined>,
+): {
+  completo: boolean;
+  faltantes: number;
+  puntaje: number | null;
+  categoria: 'BAJA' | 'MODERADA' | 'ALTA' | null;
+} {
+  let faltantes = 0;
+  let puntaje = 0;
+  for (const crit of CRITERIOS_WELLS_DEFINICION) {
+    const resp = respuestas[crit.id] ?? 'SIN_DATO';
+    if (resp === 'SIN_DATO') {
+      faltantes += 1;
+    } else if (resp === 'SI') {
+      puntaje += crit.puntos;
+    }
+  }
+  if (faltantes > 0) {
+    return {
+      completo: false,
+      faltantes,
+      puntaje: null,
+      categoria: null,
+    };
+  }
+  const categoria: 'BAJA' | 'MODERADA' | 'ALTA' =
+    puntaje < 2 ? 'BAJA' : puntaje <= 6 ? 'MODERADA' : 'ALTA';
+  return {
+    completo: true,
+    faltantes: 0,
+    puntaje,
+    categoria,
+  };
 }
 
 export function derivarVariablesBasicasDesdeConsulta(
@@ -1186,16 +2028,21 @@ export function prepararPayloadEvidenciasAmpliadas(
 ): RegistroVariablesAmpliadas {
   const payload: RegistroVariablesAmpliadas = {};
   for (const [clave, valor] of Object.entries(variables)) {
-    payload[clave] = {
+    const entrada: EvidenciaAmpliadaValor = {
       estado: valor.estado,
       valor: valor.estado === 'valor_registrado' ? valor.valor : null,
     };
+    if (valor.detalle !== undefined && valor.detalle !== null) {
+      entrada.detalle = valor.detalle as DetalleEvidenciaAmpliada;
+    }
+    payload[clave] = entrada;
   }
 
   /*
    * Solo promovemos síntomas explícitamente marcados como presentes (presente === true)
    * si el especialista dejó la variable ampliada en 'no_evaluado'.
-   * NUNCA convertimos síntomas no marcados (presente === false) en 'NO'.
+   * NUNCA convertimos síntomas no marcados (presente === false), 'no_disponible' ni
+   * 'pendiente' en 'NO'.
    */
   const promotoresPositivos: { id: number; clave: string; valor: string }[] = [
     { id: 1, clave: 'tos_seca_cat', valor: 'SI' },
@@ -1267,6 +2114,66 @@ export function calcularResumenCompletitudModelos(
       nivel: clasificarCompletitud(fraccion),
     };
   });
+}
+
+export function calcularEstadisticasCompletitudConsulta(
+  variables: RegistroVariablesAmpliadas,
+  datosBasicos?: DatosBasicosConsulta | null,
+): EstadisticasCompletitudConsulta {
+  const basicas = derivarVariablesBasicasDesdeConsulta(datosBasicos);
+  let registradas = basicas.size;
+  let evaluadas = basicas.size;
+  let pendientes = 0;
+
+  for (const def of CATALOGO_VARIABLES_AMPLIADAS) {
+    const entrada = variables[def.clave];
+    if (!entrada) {
+      continue;
+    }
+    if (entrada.estado === 'pendiente') {
+      pendientes += 1;
+      continue;
+    }
+    if (entrada.estado === 'valor_registrado' && entrada.valor && entrada.valor.trim().length > 0) {
+      registradas += 1;
+      evaluadas += 1;
+    } else if (entrada.estado === 'no_presente') {
+      evaluadas += 1;
+    }
+  }
+
+  const modelos = calcularResumenCompletitudModelos(variables, datosBasicos);
+  let modelosInterpretables = 0;
+  let modelosIncompletos = 0;
+  let modelosInsuficientes = 0;
+
+  for (const m of modelos) {
+    if (m.nivel === 'interpretable') {
+      modelosInterpretables += 1;
+    } else if (m.nivel === 'incompleto') {
+      modelosIncompletos += 1;
+    } else {
+      modelosInsuficientes += 1;
+    }
+  }
+
+  return {
+    variablesRegistradas: registradas,
+    variablesEvaluadas: evaluadas,
+    pruebasPendientes: pendientes,
+    modelosInterpretables,
+    modelosIncompletos,
+    modelosInsuficientes,
+    modelos,
+  };
+}
+
+export function nombreModeloExperimental(modeloId: string): string {
+  return MODELOS_EXPERIMENTALES_CATALOGO.find((m) => m.modeloId === modeloId)?.nombre ?? modeloId;
+}
+
+export function etiquetasModelosAsociados(modelos: readonly string[]): string {
+  return modelos.map((id) => nombreModeloExperimental(id)).join(' · ');
 }
 
 export function nombreLegibleVariableAmpliada(clave: string): string {

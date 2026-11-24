@@ -1,4 +1,4 @@
-<section class="vitales" [formGroup]="form()" aria-labelledby="vitales-titulo">
+<section class="vitales" aria-labelledby="vitales-titulo">
   <header class="vitales-cabecera">
     <span class="vitales-icono"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
     <div>
@@ -7,26 +7,318 @@
     </div>
   </header>
 
-  @for (grupo of grupos; track grupo.titulo) {
-    <fieldset class="mediciones">
-      <legend>{{ grupo.titulo }}</legend>
-      <div class="mediciones-grid">
-        @for (c of grupo.campos; track c.nombre) {
-          <div class="medicion" [class.invalida]="invalido(c.nombre)">
-            <label [for]="c.nombre">{{ c.etiqueta }}</label>
-            <div class="medicion-control">
-              <input [id]="c.nombre" type="number" [formControlName]="c.nombre"
-                [attr.aria-required]="c.requerido"
-                [attr.aria-invalid]="invalido(c.nombre)"
-                [attr.aria-describedby]="c.nombre + '-unidad' + (invalido(c.nombre) ? ' ' + c.nombre + '-error' : '')" />
-              <span class="unidad" [id]="c.nombre + '-unidad'">{{ c.unidad }}</span>
+  <div [formGroup]="form()">
+    @for (grupo of grupos; track grupo.titulo) {
+      <fieldset class="mediciones">
+        <legend>{{ grupo.titulo }}</legend>
+        <div class="mediciones-grid">
+          @for (c of grupo.campos; track c.nombre) {
+            <div class="medicion" [class.invalida]="invalido(c.nombre)">
+              <label [for]="c.nombre">{{ c.etiqueta }}</label>
+              <div class="medicion-control">
+                <input
+                  [id]="c.nombre"
+                  type="number"
+                  [formControlName]="c.nombre"
+                  [attr.aria-required]="c.requerido"
+                  [attr.aria-invalid]="invalido(c.nombre)"
+                  [attr.aria-describedby]="c.nombre + '-unidad' + (invalido(c.nombre) ? ' ' + c.nombre + '-error' : '')"
+                />
+                <span class="unidad" [id]="c.nombre + '-unidad'">{{ c.unidad }}</span>
+              </div>
+              @if (invalido(c.nombre)) {
+                <span class="error" [id]="c.nombre + '-error'">
+                  {{ mensajeError(c.nombre, c.min, c.max) }}
+                </span>
+              }
             </div>
-            @if (invalido(c.nombre)) {
-              <span class="error" [id]="c.nombre + '-error'">{{ mensajeError(c.nombre, c.min, c.max) }}</span>
+          }
+        </div>
+      </fieldset>
+    }
+  </div>
+
+  <!-- =====================================================
+       PARÁMETROS RESPIRATORIOS AVANZADOS (DESPLEGABLE)
+       ===================================================== -->
+  <section class="avanzados-panel" [class.abierto]="avanzadosAbierto()">
+    <button
+      type="button"
+      class="avanzados-toggle"
+      [attr.aria-expanded]="avanzadosAbierto()"
+      aria-controls="contenido-parametros-avanzados"
+      (click)="alternarAvanzados()"
+    >
+      <div class="avanzados-titulo">
+        <i class="fa-solid fa-lungs" aria-hidden="true"></i>
+        <div>
+          <strong>Parámetros respiratorios avanzados</strong>
+          <span>Gasometría arterial, relación PaO₂/FiO₂, PEEP y soporte ventilatorio (opcionales)</span>
+        </div>
+      </div>
+
+      <div class="avanzados-meta">
+        <span class="avanzados-badge">
+          {{ cantidadAvanzadosEvaluados() }} / 6 evaluados
+        </span>
+        <i
+          class="fa-solid"
+          [class.fa-chevron-up]="avanzadosAbierto()"
+          [class.fa-chevron-down]="!avanzadosAbierto()"
+          aria-hidden="true"
+        ></i>
+      </div>
+    </button>
+
+    @if (avanzadosAbierto()) {
+      <div id="contenido-parametros-avanzados" class="avanzados-cuerpo">
+        <div class="avanzados-grid">
+          <!-- PaO2 -->
+          <div class="medicion medicion-avanzada" [class.invalida]="!!errorAvanzadoVisible('pao2_cat')">
+            <div class="medicion-top">
+              <label for="sv-pao2">PaO₂ arterial</label>
+              <span class="modelo-tag" title="Utilizada por el modelo experimental de SDRA">SDRA</span>
+            </div>
+
+            <select
+              aria-label="Estado de PaO₂"
+              class="estado-mini-select"
+              [value]="estadoParametro('pao2_cat')"
+              (change)="cambiarEstadoNumerico('pao2_cat', $any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="valor_registrado">Valor registrado</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+
+            @if (estadoParametro('pao2_cat') !== 'no_disponible') {
+              <div class="medicion-control">
+                <input
+                  id="sv-pao2"
+                  type="number"
+                  min="20"
+                  max="700"
+                  step="1"
+                  placeholder="20–700"
+                  [value]="valorNumericoTexto('pao2_cat')"
+                  (input)="actualizarNumeroAvanzado('pao2_cat', $any($event.target).value)"
+                />
+                <span class="unidad">mmHg</span>
+              </div>
+            }
+
+            @if (valorCategoria('pao2_cat') && !errorAvanzadoVisible('pao2_cat')) {
+              <small class="categoria-derivada">Categoría red: {{ valorCategoria('pao2_cat') }} mmHg</small>
+            }
+            @if (errorAvanzadoVisible('pao2_cat')) {
+              <span class="error">{{ errorAvanzadoVisible('pao2_cat') }}</span>
             }
           </div>
-        }
+
+          <!-- FiO2 -->
+          <div class="medicion medicion-avanzada" [class.invalida]="!!errorAvanzadoVisible('fio2_cat')">
+            <div class="medicion-top">
+              <label for="sv-fio2">FiO₂</label>
+              <span class="modelo-tag" title="Utilizada por el modelo experimental de SDRA">SDRA</span>
+            </div>
+
+            <select
+              aria-label="Estado de FiO₂"
+              class="estado-mini-select"
+              [value]="estadoParametro('fio2_cat')"
+              (change)="cambiarEstadoNumerico('fio2_cat', $any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="valor_registrado">Valor registrado</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+
+            @if (estadoParametro('fio2_cat') !== 'no_disponible') {
+              <div class="medicion-control">
+                <input
+                  id="sv-fio2"
+                  type="number"
+                  min="21"
+                  max="100"
+                  step="1"
+                  placeholder="21–100"
+                  [value]="valorNumericoTexto('fio2_cat')"
+                  (input)="actualizarNumeroAvanzado('fio2_cat', $any($event.target).value)"
+                />
+                <span class="unidad">%</span>
+              </div>
+            }
+
+            @if (valorCategoria('fio2_cat') && !errorAvanzadoVisible('fio2_cat')) {
+              <small class="categoria-derivada">Fracción red: {{ valorCategoria('fio2_cat') }}</small>
+            }
+            @if (errorAvanzadoVisible('fio2_cat')) {
+              <span class="error">{{ errorAvanzadoVisible('fio2_cat') }}</span>
+            }
+          </div>
+
+          <!-- Relación PaO2/FiO2 -->
+          <div
+            class="medicion medicion-avanzada"
+            [class.invalida]="!!errorAvanzadoVisible('relacion_pao2_fio2_cat')"
+          >
+            <div class="medicion-top">
+              <label for="sv-pafi">Relación PaO₂/FiO₂</label>
+              <span class="modelo-tag" title="Utilizada por el modelo experimental de SDRA">SDRA</span>
+            </div>
+
+            <div class="pafi-modo-fila">
+              <label class="check-inline">
+                <input
+                  type="checkbox"
+                  [checked]="esPaFiManual()"
+                  (change)="alternarModoPaFiManual($any($event.target).checked)"
+                />
+                <span>Ingreso manual</span>
+              </label>
+
+              @if (!esPaFiManual() && valorNumericoTexto('relacion_pao2_fio2_cat')) {
+                <span class="modo-pill">Automático</span>
+              } @else if (esPaFiManual()) {
+                <span class="modo-pill manual">Manual</span>
+              }
+            </div>
+
+            @if (esPaFiManual()) {
+              <select
+                aria-label="Estado de relación PaO₂/FiO₂"
+                class="estado-mini-select"
+                [value]="estadoParametro('relacion_pao2_fio2_cat')"
+                (change)="cambiarEstadoNumerico('relacion_pao2_fio2_cat', $any($event.target).value)"
+              >
+                <option value="no_evaluado">No evaluado</option>
+                <option value="valor_registrado">Valor registrado (manual)</option>
+                <option value="no_disponible">No disponible</option>
+              </select>
+
+              @if (estadoParametro('relacion_pao2_fio2_cat') !== 'no_disponible') {
+                <div class="medicion-control">
+                  <input
+                    id="sv-pafi"
+                    type="number"
+                    min="20"
+                    max="700"
+                    step="1"
+                    placeholder="20–700"
+                    [value]="valorNumericoTexto('relacion_pao2_fio2_cat')"
+                    (input)="actualizarNumeroAvanzado('relacion_pao2_fio2_cat', $any($event.target).value)"
+                  />
+                  <span class="unidad">mmHg</span>
+                </div>
+              }
+            } @else {
+              <div class="medicion-control lectura-auto">
+                <input
+                  id="sv-pafi"
+                  type="text"
+                  readonly
+                  [value]="valorNumericoTexto('relacion_pao2_fio2_cat') || 'Se calcula con PaO₂ y FiO₂'"
+                />
+              </div>
+            }
+
+            @if (valorCategoria('relacion_pao2_fio2_cat') && !errorAvanzadoVisible('relacion_pao2_fio2_cat')) {
+              <small class="categoria-derivada">
+                Clasificación Berlín: {{ valorCategoria('relacion_pao2_fio2_cat') }}
+              </small>
+            }
+            @if (errorAvanzadoVisible('relacion_pao2_fio2_cat')) {
+              <span class="error">{{ errorAvanzadoVisible('relacion_pao2_fio2_cat') }}</span>
+            }
+          </div>
+
+          <!-- PEEP -->
+          <div class="medicion medicion-avanzada" [class.invalida]="!!errorAvanzadoVisible('peep_cat')">
+            <div class="medicion-top">
+              <label for="sv-peep">PEEP</label>
+              <span class="modelo-tag" title="Utilizada por el modelo experimental de SDRA">SDRA</span>
+            </div>
+
+            <select
+              aria-label="Estado de PEEP"
+              class="estado-mini-select"
+              [value]="estadoParametro('peep_cat')"
+              (change)="cambiarEstadoNumerico('peep_cat', $any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="no_presente">Sin PEEP (no presente)</option>
+              <option value="valor_registrado">Valor registrado</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+
+            @if (estadoParametro('peep_cat') === 'valor_registrado' || estadoParametro('peep_cat') === 'no_evaluado') {
+              <div class="medicion-control">
+                <input
+                  id="sv-peep"
+                  type="number"
+                  min="0"
+                  max="30"
+                  step="0.5"
+                  placeholder="0–30"
+                  [value]="valorNumericoTexto('peep_cat')"
+                  (input)="actualizarNumeroAvanzado('peep_cat', $any($event.target).value)"
+                />
+                <span class="unidad">cmH₂O</span>
+              </div>
+            }
+
+            @if (valorCategoria('peep_cat') && !errorAvanzadoVisible('peep_cat')) {
+              <small class="categoria-derivada">Categoría red: {{ valorCategoria('peep_cat') }}</small>
+            }
+            @if (errorAvanzadoVisible('peep_cat')) {
+              <span class="error">{{ errorAvanzadoVisible('peep_cat') }}</span>
+            }
+          </div>
+
+          <!-- Ventilación asistida inmediata -->
+          <div class="medicion medicion-avanzada">
+            <div class="medicion-top">
+              <label for="sv-vent-asistida">Ventilación asistida</label>
+              <span class="modelo-tag" title="Utilizada por el modelo experimental de Paro respiratorio">
+                Paro respiratorio
+              </span>
+            </div>
+
+            <select
+              id="sv-vent-asistida"
+              class="selector-categorico"
+              [value]="seleccionVentilacionAsistida()"
+              (change)="cambiarVentilacionAsistida($any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="no_presente">No presente (sin asistencia inmediata)</option>
+              <option value="SI">Sí (bolsa-mascarilla / vía aérea avanzada)</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+          </div>
+
+          <!-- Modalidad de soporte ventilatorio -->
+          <div class="medicion medicion-avanzada">
+            <div class="medicion-top">
+              <label for="sv-modalidad-vent">Modalidad ventilatoria</label>
+              <span class="modelo-tag" title="Utilizada por el modelo experimental de SDRA">SDRA</span>
+            </div>
+
+            <select
+              id="sv-modalidad-vent"
+              class="selector-categorico"
+              [value]="seleccionModalidadVentilatoria()"
+              (change)="cambiarModalidadVentilatoria($any($event.target).value)"
+            >
+              <option value="no_evaluado">No evaluado</option>
+              <option value="ESPONTANEA">Ventilación espontánea</option>
+              <option value="NO_INVASIVA">Ventilación mecánica no invasiva</option>
+              <option value="INVASIVA">Ventilación mecánica invasiva</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+          </div>
+        </div>
       </div>
-    </fieldset>
-  }
+    }
+  </section>
 </section>

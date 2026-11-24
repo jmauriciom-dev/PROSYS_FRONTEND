@@ -246,7 +246,20 @@ export class Diagnostico {
 
 
   nuevaEvaluacion(): void {
+    const idPac = this.resultado()?.paciente.id;
     this.resultadoService.limpiar();
+    if (idPac !== undefined) {
+      try {
+        const crudo = sessionStorage.getItem('prosys_borradores_consulta');
+        if (crudo) {
+          const mapa = JSON.parse(crudo) as Record<string, unknown>;
+          delete mapa[String(idPac)];
+          sessionStorage.setItem('prosys_borradores_consulta', JSON.stringify(mapa));
+        }
+      } catch {
+        /* Ignorar fallos de sessionStorage */
+      }
+    }
 
     void this.router.navigate([
       '/consulta',

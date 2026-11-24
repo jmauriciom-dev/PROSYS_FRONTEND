@@ -414,6 +414,15 @@
                       <li><code>{{ ev.variable }}</code>: <strong>{{ ev.valor }}</strong></li>
                     }
                   </ul>
+
+                  @if (variablesClinicasAdicionales(det).length > 0) {
+                    <h4>Hallazgos de examen, pruebas y antecedentes adicionales ({{ variablesClinicasAdicionales(det).length }})</h4>
+                    <ul class="lista-simple">
+                      @for (va of variablesClinicasAdicionales(det); track va.nombre) {
+                        <li>{{ va.nombre }}: <strong>{{ va.texto }}</strong></li>
+                      }
+                    </ul>
+                  }
                 </div>
               </div>
             </section>

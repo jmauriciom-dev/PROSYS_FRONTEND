@@ -1,45 +1,177 @@
-.tarjeta-sintoma {
-  cursor: default;
+.curso-sintomas-barra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #d7e6f7;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f3f8ff, #fbfdff);
 }
 
+.curso-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.curso-item label {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--color-primary-dark);
+}
+
+.curso-item label small {
+  display: block;
+  font-weight: 400;
+  color: #4b6a8c;
+  font-size: 0.72rem;
+}
+
+.curso-item select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+
+.grid-sintomas {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  align-items: start;
+}
+
+.tarjeta-sintoma {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tarjeta-sintoma.tarjeta-expandida {
+  grid-column: span 2;
+}
+
+@media (max-width: 680px) {
+  .tarjeta-sintoma.tarjeta-expandida {
+    grid-column: span 1;
+  }
+}
+
+.tarjeta-sintoma.estado-ausente,
 .tarjeta-sintoma.ausente {
   border-color: #9fb6c8;
   background: #f3f7fa;
 }
 
+.tarjeta-sintoma.estado-nodisp {
+  border-style: dashed;
+  border-color: #c8d5e3;
+  background: #fafbfd;
+}
+
+.sintoma-modelos {
+  display: block;
+  color: #4d6d8e;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sintoma-estados,
 .estados-sintoma {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 12px;
+  gap: 4px;
+  margin-top: 4px;
 }
 
-.estados-sintoma button {
-  border: 1px solid #c5d7e8;
-  border-radius: 8px;
-  background: #f7fbff;
-  color: #36536b;
+.pill-estado {
+  padding: 3px 8px;
+  border: 1px solid #d1dfef;
+  border-radius: 999px;
+  background: #fff;
+  color: #49637e;
+  font-size: 0.7rem;
+  font-weight: 600;
   cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  min-height: 32px;
-  padding: 5px 8px;
+  transition: all 0.14s ease;
 }
 
-.estados-sintoma button:hover,
-.estados-sintoma button:focus-visible {
-  border-color: #278bd3;
+.pill-estado:hover,
+.pill-estado:focus-visible {
+  border-color: #3b8bf5;
   outline: none;
 }
 
-.estados-sintoma button.activo {
-  background: #dcefff;
-  border-color: #2676bf;
-  color: #0c4b7d;
+.pill-estado.activo {
+  border-color: #1d5fd1;
+  background: #1d5fd1;
+  color: #fff;
 }
 
-.tarjeta-sintoma.ausente .estados-sintoma button.activo {
-  background: #e2ebf1;
-  border-color: #698ba4;
-  color: #28465b;
+.pill-estado.activo-ausente,
+.tarjeta-sintoma.ausente .estados-sintoma .pill-estado.activo-ausente {
+  border-color: #456b90;
+  background: #e3edf7;
+  color: #1b3d5f;
+}
+
+.pill-estado.activo-neutro {
+  border-color: #b8cadc;
+  background: #f1f5f9;
+  color: #334e68;
+}
+
+.pill-estado.activo-nodisp {
+  border-color: #a97c2f;
+  background: #fff5e3;
+  color: #7c5206;
+}
+
+.panel-subdetalle {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(29, 95, 209, 0.2);
+}
+
+.panel-subdetalle.compacto {
+  margin-top: 4px;
+}
+
+.subdetalle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 8px;
+}
+
+.subcampo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.subcampo label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #1d3f66;
+}
+
+.subcampo select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #c6daf1;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.79rem;
 }

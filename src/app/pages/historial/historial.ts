@@ -8,6 +8,7 @@ import type {
   ResumenConsultaHistorial,
 } from '../../core/models/consulta';
 import { ConsultaService } from '../../core/services/consulta.service';
+import { nombreLegibleVariableAmpliada } from '../../core/utils/variables-ampliadas';
 import { PacientesService } from '../pacientes/pacientes.service';
 
 const LIMITE_POR_PAGINA = 10;
@@ -266,5 +267,38 @@ export class Historial {
 
   porcentajeCompletitudExp(completitud: number): number {
     return Math.round((completitud ?? 0) * 100);
+  }
+
+  variablesClinicasAdicionales(
+    detalle: DetalleConsultaHistorial,
+  ): { nombre: string; texto: string }[] {
+    const mapa = detalle.variables_ampliadas || {};
+    const salida: { nombre: string; texto: string }[] = [];
+    for (const [clave, entrada] of Object.entries(mapa)) {
+      if (!entrada || typeof entrada !== 'object') {
+        continue;
+      }
+      if (entrada.estado === 'valor_registrado' && entrada.valor) {
+        const extraNum =
+          entrada.detalle?.valorNumerico !== undefined && entrada.detalle?.valorNumerico !== null
+            ? ` (${entrada.detalle.valorNumerico}${entrada.detalle.unidad ? ' ' + entrada.detalle.unidad : ''})`
+            : '';
+        salida.push({
+          nombre: nombreLegibleVariableAmpliada(clave),
+          texto: `${entrada.valor}${extraNum}`,
+        });
+      } else if (entrada.estado === 'pendiente') {
+        salida.push({
+          nombre: nombreLegibleVariableAmpliada(clave),
+          texto: 'Pendiente de resultado',
+        });
+      } else if (entrada.estado === 'no_presente') {
+        salida.push({
+          nombre: nombreLegibleVariableAmpliada(clave),
+          texto: 'No presente',
+        });
+      }
+    }
+    return salida;
   }
 }
