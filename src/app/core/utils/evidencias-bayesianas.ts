@@ -18,9 +18,9 @@ export interface DatosPreparacionEvidencias {
   saturacion: number | null;
   frecuenciaCardiaca: number | null;
 
-  disnea: boolean;
-  fiebre: boolean;
-  dolorToracico: boolean;
+  disnea: boolean | null;
+  fiebre: boolean | null;
+  dolorToracico: boolean | null;
 
   antNeumonia: ValorBinario;
 
@@ -199,19 +199,6 @@ export function prepararEvidenciasBayesianas(
 
     sexo_cat: datos.sexo,
 
-    disnea_cat: convertirBooleano(
-      datos.disnea,
-    ),
-
-    fiebre_cat: convertirBooleano(
-      datos.fiebre,
-    ),
-
-    dolor_toracico_cat:
-      convertirBooleano(
-        datos.dolorToracico,
-      ),
-
     temperatura_cat:
       categorizarTemperatura(
         datos.temperatura,
@@ -231,6 +218,16 @@ export function prepararEvidenciasBayesianas(
         datos.frecuenciaCardiaca,
       ),
   };
+
+  if (datos.disnea !== null) {
+    evidencias['disnea_cat'] = convertirBooleano(datos.disnea);
+  }
+  if (datos.fiebre !== null) {
+    evidencias['fiebre_cat'] = convertirBooleano(datos.fiebre);
+  }
+  if (datos.dolorToracico !== null) {
+    evidencias['dolor_toracico_cat'] = convertirBooleano(datos.dolorToracico);
+  }
 
   if (
     datos.temperatura !== null

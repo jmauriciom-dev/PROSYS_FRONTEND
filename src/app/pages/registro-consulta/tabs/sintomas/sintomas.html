@@ -7,7 +7,7 @@
     </div>
     <div class="banner-texto">
       <h3>Síntomas</h3>
-      <p class="ayuda">Marca los síntomas presentes en el paciente durante esta consulta.</p>
+      <p class="ayuda">Indica si cada síntoma fue observado, descartado o no evaluado en esta consulta.</p>
     </div>
   </div>
 
@@ -37,15 +37,14 @@
       </button>
     </div>
 
-    <!-- El resto (grid de tarjetas) queda exactamente igual, no lo toques -->
     <!-- Grid de tarjetas -->
     <div class="grid-tarjetas" formArrayName="sintomas">
       <div
         *ngFor="let index of indicesFiltrados"
         [formGroupName]="index"
-        class="tarjeta-seleccionable"
-        [class.seleccionada]="sintomasArray.at(index).get('presente')?.value"
-        (click)="toggleSintoma(index)"
+        class="tarjeta-seleccionable tarjeta-sintoma"
+        [class.seleccionada]="sintomasArray.at(index).get('presente')?.value === true"
+        [class.ausente]="sintomasArray.at(index).get('presente')?.value === false"
       >
         <div class="tarjeta-check">
           <i class="fa-solid fa-check"></i>
@@ -55,14 +54,23 @@
           {{ sintomasArray.at(index).get('nombre')?.value }}
         </div>
 
-        <!-- Solo se muestra si el síntoma está marcado -->
+        <div class="estados-sintoma" role="group" [attr.aria-label]="'Estado de ' + sintomasArray.at(index).get('nombre')?.value">
+          <button type="button" [class.activo]="sintomasArray.at(index).get('presente')?.value === null"
+            [attr.aria-pressed]="sintomasArray.at(index).get('presente')?.value === null"
+            (click)="marcarSintoma(index, null)">No evaluado</button>
+          <button type="button" [class.activo]="sintomasArray.at(index).get('presente')?.value === true"
+            [attr.aria-pressed]="sintomasArray.at(index).get('presente')?.value === true"
+            (click)="marcarSintoma(index, true)">Presente</button>
+          <button type="button" [class.activo]="sintomasArray.at(index).get('presente')?.value === false"
+            [attr.aria-pressed]="sintomasArray.at(index).get('presente')?.value === false"
+            (click)="marcarSintoma(index, false)">Ausente</button>
+        </div>
+
+        <!-- Los detalles corresponden a síntomas presentes. -->
         <div
           class="tarjeta-detalle"
-          *ngIf="sintomasArray.at(index).get('presente')?.value"
-          (click)="$event.stopPropagation()"
+          *ngIf="sintomasArray.at(index).get('presente')?.value === true"
         >
-          <!-- stopPropagation evita que el clic en el select/input desmarque la tarjeta entera -->
-
           <select formControlName="intensidad">
             <option value="Leve">Leve</option>
             <option value="Moderado">Moderado</option>
