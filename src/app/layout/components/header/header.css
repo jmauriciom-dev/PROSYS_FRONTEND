@@ -6,7 +6,7 @@ body {
 
 .header {
   margin: 0px;
-  height: 64px;
+  height: var(--header-height, 64px);
   width: auto;
   background: radial-gradient(ellipse at 87% 48%, #2b7d9e, transparent 50%),
     linear-gradient(115deg, #102e56, #174e84);

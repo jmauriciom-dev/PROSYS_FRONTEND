@@ -1,5 +1,6 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
@@ -26,6 +27,7 @@ export class Historial {
   private readonly pacientesService = inject(PacientesService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
   readonly pacientes = this.pacientesService.pacientes;
 
@@ -50,6 +52,9 @@ export class Historial {
   readonly detalleSeleccionado = signal<DetalleConsultaHistorial | null>(null);
   readonly cargandoDetalle = signal(false);
   readonly errorDetalle = signal('');
+  readonly modalDetalleAbierto = computed(
+    () => this.cargandoDetalle() || Boolean(this.errorDetalle()) || this.detalleSeleccionado() !== null,
+  );
 
   readonly paginaActual = computed(() => Math.floor(this.salto() / this.limite) + 1);
   readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.total() / this.limite)));
@@ -95,6 +100,14 @@ export class Historial {
           this.consultaDestacada.set(nueva);
         }
       });
+
+    effect(() => {
+      this.document.body.classList.toggle('modal-detalle-abierto', this.modalDetalleAbierto());
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.document.body.classList.remove('modal-detalle-abierto');
+    });
 
     this.cargarHistorial();
   }
