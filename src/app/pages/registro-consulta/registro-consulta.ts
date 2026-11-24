@@ -355,7 +355,7 @@ export class RegistroConsulta {
     for (const ctrl of this.form.controls.sintomas.controls.sintomas.controls) {
       ctrl.patchValue(
         {
-          presente: false,
+          presente: null,
           intensidad: 'Leve',
           duracionDias: null,
         },
@@ -705,12 +705,10 @@ export class RegistroConsulta {
   // UTILIDADES PARA LA INFERENCIA
   // ===================================================
 
-  private sintomaPresente(idSintoma: number): boolean {
+  private estadoSintoma(idSintoma: number): boolean | null {
     const sintomas =
       this.form.controls.sintomas.controls.sintomas.getRawValue();
-    return sintomas.some(
-      (sintoma) => sintoma.id === idSintoma && sintoma.presente === true,
-    );
+    return sintomas.find((sintoma) => sintoma.id === idSintoma)?.presente ?? null;
   }
 
   private numeroONull(valor: unknown): number | null {
@@ -755,9 +753,9 @@ export class RegistroConsulta {
       frecuenciaCardiaca: this.numeroONull(
         signosVitales.get('frecuencia')?.value,
       ),
-      disnea: this.sintomaPresente(3),
-      dolorToracico: this.sintomaPresente(5),
-      fiebre: this.sintomaPresente(11),
+      disnea: this.estadoSintoma(3),
+      dolorToracico: this.estadoSintoma(5),
+      fiebre: this.estadoSintoma(11),
       antNeumonia: this.convertirAntecedente(respiratorios.neumonia),
       antInsuficienciaRespiratoria: this.convertirAntecedente(
         respiratorios.insuficienciaRespiratoria,

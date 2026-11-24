@@ -55,7 +55,7 @@ export interface DatoSintomaItem {
   id: number;
   nombre: string;
   categoria: string;
-  presente: boolean;
+  presente: boolean | null;
   intensidad: string;
   duracionDias: number | null;
 }

@@ -1,6 +1,5 @@
 :host {
-  display: flex;
-  flex-direction: column;
+  display: block;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -9,7 +8,11 @@
 .layout-container.main-layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  flex: 1;
+  grid-template-rows: 64px minmax(0, 1fr);
+  grid-template-areas:
+    'sidebar header'
+    'sidebar content';
+  height: 100%;
   min-height: 0;
   width: 100%;
   position: relative;
@@ -17,11 +20,28 @@
   transition: grid-template-columns 210ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+app-sidebar {
+  grid-area: sidebar;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  z-index: 30;
+}
+
+app-header {
+  grid-area: header;
+  display: block;
+  min-width: 0;
+  height: 64px;
+  z-index: 100;
+}
+
 .layout-container.main-layout.sidebar-collapsed {
   --sidebar-width: var(--sidebar-collapsed-width, 76px);
 }
 
 .content {
+  grid-area: content;
   min-width: 0;
   min-height: 0;
   padding: 20px;
@@ -58,6 +78,22 @@
 @media (max-width: 767px) {
   .layout-container.main-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 58px minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'content';
+  }
+
+  app-sidebar {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 0;
+    height: 0;
+    z-index: 220;
+  }
+
+  app-header {
+    height: 58px;
   }
 
   .content {

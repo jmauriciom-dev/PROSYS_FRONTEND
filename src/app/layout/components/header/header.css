@@ -17,13 +17,6 @@ body {
   box-shadow: 0 4px 16px #0b294022;
 }
 
-.logo {
-  height: 44px;
-  width: auto;
-  background-color: #ffff;
-  border-radius: 50%;
-}
-
 #h-1 {
   flex: 1;
   min-width: 0;
@@ -36,15 +29,6 @@ body {
   color: aliceblue;
   padding-left: 20px;
   gap: 12px;
-}
-
-#h-1 h1 {
-  overflow: hidden;
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
-  font-weight: 700;
-  letter-spacing: -.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 #h-2 {
@@ -160,9 +144,7 @@ body {
 
 @media (max-width: 640px) {
   .header { height: 58px; }
-  .logo { height: 38px; }
   #h-1 { padding-left: 12px; gap: 8px; }
-  #h-1 h1 { font-size: .9rem; }
   #h-2 { padding-right: 10px; }
   .cuenta-nombre { max-width: 90px; }
   .avatar { width: 32px; height: 32px; }
@@ -309,18 +291,6 @@ body {
     gap: 10px;
   }
 
-  #h-1 h1 {
-    font-size: clamp(14px, 4vw, 18px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .logo {
-    height: 40px;
-    flex-shrink: 0;
-  }
-
   #h-2 {
     width: auto;
     padding-right: 0;
@@ -343,11 +313,6 @@ body {
   }
 }
 
-@media (max-width: 380px) {
-  #h-1 h1 {
-    font-size: 13.5px;
-  }
-}
 /* Encabezado azul del administrador */
 .header.admin-header-host {
   background:

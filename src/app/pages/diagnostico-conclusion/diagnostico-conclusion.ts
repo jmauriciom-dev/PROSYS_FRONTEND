@@ -444,11 +444,11 @@ export class DiagnosticoConclusion {
           cronicas: datosConsulta.antecedentes.cronicas,
           medicacion: datosConsulta.antecedentes.medicacion,
         },
-        sintomas: datosConsulta.sintomas.sintomas.map((s) => ({
+        sintomas: datosConsulta.sintomas.sintomas.filter((s) => s.presente !== null).map((s) => ({
           id: s.id,
           nombre: s.nombre,
           categoria: s.categoria,
-          presente: s.presente,
+          presente: s.presente === true,
           intensidad: s.intensidad,
           duracion_dias: s.duracionDias,
         })),

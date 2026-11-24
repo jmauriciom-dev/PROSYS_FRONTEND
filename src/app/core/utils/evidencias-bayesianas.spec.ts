@@ -104,4 +104,26 @@ describe('evidencias-bayesianas', () => {
       ant_asma: 'NO',
     });
   });
+
+  it('omite los síntomas no evaluados sin confundirlos con síntomas ausentes', () => {
+    const evidencias = prepararEvidenciasBayesianas({
+      edad: 30,
+      sexo: 'F',
+      temperatura: 37,
+      frecuenciaRespiratoria: 20,
+      saturacion: 98,
+      frecuenciaCardiaca: 80,
+      disnea: null,
+      fiebre: false,
+      dolorToracico: null,
+      antNeumonia: 'DESCONOCIDO',
+      antInsuficienciaRespiratoria: 'DESCONOCIDO',
+      antEpoc: 'DESCONOCIDO',
+      antAsma: 'DESCONOCIDO',
+    });
+
+    expect(evidencias['disnea_cat']).toBeUndefined();
+    expect(evidencias['dolor_toracico_cat']).toBeUndefined();
+    expect(evidencias['fiebre_cat']).toBe('NO');
+  });
 });

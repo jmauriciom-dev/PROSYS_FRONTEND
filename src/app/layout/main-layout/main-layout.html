@@ -1,8 +1,3 @@
-<app-header
-  [mobileMenuOpen]="mobileMenuOpen()"
-  (toggleMobileMenu)="toggleMobileMenu($event)"
-></app-header>
-
 <div class="layout-container main-layout" [class.sidebar-collapsed]="layoutContraido()">
   @if (mostrarOverlay()) {
     <div
@@ -22,6 +17,11 @@
     (closeMobile)="closeMobileMenu(true)"
     (navigate)="onSidebarNavigate()"
   ></app-sidebar>
+
+  <app-header
+    [mobileMenuOpen]="mobileMenuOpen()"
+    (toggleMobileMenu)="toggleMobileMenu($event)"
+  ></app-header>
 
   <main class="content">
     <router-outlet></router-outlet>

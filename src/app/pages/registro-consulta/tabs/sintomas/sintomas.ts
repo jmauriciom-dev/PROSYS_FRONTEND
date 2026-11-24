@@ -297,7 +297,7 @@ export function crearFormSintomas(fb: FormBuilder) {
           id: [s.id],
           nombre: [s.nombre],
           categoria: [s.categoria],
-          presente: [false],
+          presente: fb.control<boolean | null>(null),
           intensidad: ['Leve'],
           duracionDias: fb.control<number | null>(null),
         }),
@@ -373,6 +373,11 @@ export class Sintomas {
     });
   }
 
+  marcarSintoma(index: number, valor: boolean | null): void {
+    const grupo = this.sintomasArray.at(index) as FormGroup | undefined;
+    grupo?.get('presente')?.setValue(valor);
+  }
+
   cambiarCategoria(categoria: string): void {
     this.categoriaActiva = categoria;
   }
@@ -399,17 +404,20 @@ export class Sintomas {
 
   tarjetaActiva(tarjeta: TarjetaSintomaVista): boolean {
     if (tarjeta.tipo === 'clasico') {
-      return Boolean(this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.value);
+      return this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.value === true;
     }
     if (tarjeta.tipo === 'tos_unificada') {
       const est = this.estadoVariable('tos_cat');
       if (est === 'valor_registrado') {
         return true;
       }
-      return (
-        Boolean(this.grupoPorId(1)?.get('presente')?.value)
-        || Boolean(this.grupoPorId(2)?.get('presente')?.value)
-      );
+      if (est === 'no_evaluado') {
+        return (
+          this.grupoPorId(1)?.get('presente')?.value === true
+          || this.grupoPorId(2)?.get('presente')?.value === true
+        );
+      }
+      return false;
     }
     if (tarjeta.clavePrincipal) {
       const est = this.estadoVariable(tarjeta.clavePrincipal);
@@ -417,7 +425,7 @@ export class Sintomas {
         return true;
       }
       if (est === 'no_evaluado') {
-        return Boolean(this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.value);
+        return this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.value === true;
       }
     }
     return false;
@@ -425,20 +433,48 @@ export class Sintomas {
 
   estadoTarjeta(tarjeta: TarjetaSintomaVista): EstadoVariableAmpliada {
     if (!tarjeta.clavePrincipal) {
-      return this.tarjetaActiva(tarjeta) ? 'valor_registrado' : 'no_evaluado';
+      const valorPresente = this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.value;
+      if (valorPresente === true) {
+        return 'valor_registrado';
+      }
+      if (valorPresente === false) {
+        return 'no_presente';
+      }
+      return 'no_evaluado';
     }
+
     const est = this.estadoVariable(tarjeta.clavePrincipal);
-    if (est === 'no_evaluado' && this.tarjetaActiva(tarjeta)) {
+    if (est !== 'no_evaluado') {
+      return est;
+    }
+
+    if (tarjeta.tipo === 'tos_unificada') {
+      const p1 = this.grupoPorId(1)?.get('presente')?.value;
+      const p2 = this.grupoPorId(2)?.get('presente')?.value;
+      if (p1 === true || p2 === true) {
+        return 'valor_registrado';
+      }
+      if (p1 === false && p2 === false) {
+        return 'no_presente';
+      }
+      return 'no_evaluado';
+    }
+
+    const valorPresente = this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.value;
+    if (valorPresente === true) {
       return 'valor_registrado';
     }
-    return est;
+    if (valorPresente === false) {
+      return 'no_presente';
+    }
+    return 'no_evaluado';
   }
 
   alClicTarjeta(tarjeta: TarjetaSintomaVista): void {
     if (tarjeta.tipo === 'clasico') {
       const grupo = this.grupoPorId(tarjeta.idFormPrimario);
-      const actual = Boolean(grupo?.get('presente')?.value);
-      grupo?.get('presente')?.setValue(!actual);
+      const actual = grupo?.get('presente')?.value;
+      grupo?.get('presente')?.setValue(actual === true ? null : true);
       return;
     }
     const actualEst = this.estadoTarjeta(tarjeta);
@@ -452,10 +488,19 @@ export class Sintomas {
     nuevoEstado: EstadoVariableAmpliada,
   ): void {
     if (!tarjeta.clavePrincipal) {
+      const valorPresente: boolean | null =
+        nuevoEstado === 'valor_registrado'
+          ? true
+          : nuevoEstado === 'no_presente'
+            ? false
+            : null;
+      this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.setValue(valorPresente);
       return;
     }
 
     const actual = this.clonarEstadoActual();
+    const presenteBaseNoActivo: boolean | null =
+      nuevoEstado === 'no_presente' ? false : null;
 
     if (tarjeta.tipo === 'tos_unificada') {
       if (nuevoEstado === 'valor_registrado') {
@@ -465,10 +510,9 @@ export class Sintomas {
         this.grupoPorId(2)?.get('presente')?.setValue(prod);
       } else {
         actual['tos_cat'] = { estado: nuevoEstado, valor: null };
-        this.grupoPorId(1)?.get('presente')?.setValue(false);
-        this.grupoPorId(2)?.get('presente')?.setValue(false);
+        this.grupoPorId(1)?.get('presente')?.setValue(presenteBaseNoActivo);
+        this.grupoPorId(2)?.get('presente')?.setValue(presenteBaseNoActivo);
         if (nuevoEstado === 'no_presente') {
-          // Si no hay tos, las subcaracterísticas ausentes quedan coherentes si no estaban evaluadas
           actual['tipo_tos_cat'] = { estado: 'no_presente', valor: null };
           actual['tos_seca_cat'] = { estado: 'no_presente', valor: null };
         }
@@ -486,7 +530,7 @@ export class Sintomas {
         this.grupoPorId(3)?.get('presente')?.setValue(true);
       } else {
         actual['disnea_cat'] = { estado: nuevoEstado, valor: null };
-        this.grupoPorId(3)?.get('presente')?.setValue(false);
+        this.grupoPorId(3)?.get('presente')?.setValue(presenteBaseNoActivo);
       }
       this.emitirEstado(actual);
       return;
@@ -499,7 +543,9 @@ export class Sintomas {
       } else {
         actual['dolor_toracico_cat'] = { estado: nuevoEstado, valor: null };
         const pleuActivo = actual['dolor_pleuritico_cat']?.estado === 'valor_registrado';
-        this.grupoPorId(5)?.get('presente')?.setValue(pleuActivo);
+        this.grupoPorId(5)?.get('presente')?.setValue(
+          pleuActivo ? true : presenteBaseNoActivo,
+        );
       }
       this.emitirEstado(actual);
       return;
@@ -511,7 +557,9 @@ export class Sintomas {
       this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.setValue(true);
     } else {
       actual[tarjeta.clavePrincipal] = { estado: nuevoEstado, valor: null };
-      this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.setValue(false);
+      this.grupoPorId(tarjeta.idFormPrimario)?.get('presente')?.setValue(
+        presenteBaseNoActivo,
+      );
     }
     this.emitirEstado(actual);
   }

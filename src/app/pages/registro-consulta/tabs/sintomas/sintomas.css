@@ -62,9 +62,10 @@
   }
 }
 
-.tarjeta-sintoma.estado-ausente {
-  border-color: #b7c9dc;
-  background: #f6f9fc;
+.tarjeta-sintoma.estado-ausente,
+.tarjeta-sintoma.ausente {
+  border-color: #9fb6c8;
+  background: #f3f7fa;
 }
 
 .tarjeta-sintoma.estado-nodisp {
@@ -83,7 +84,8 @@
   white-space: nowrap;
 }
 
-.sintoma-estados {
+.sintoma-estados,
+.estados-sintoma {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -102,8 +104,10 @@
   transition: all 0.14s ease;
 }
 
-.pill-estado:hover {
+.pill-estado:hover,
+.pill-estado:focus-visible {
   border-color: #3b8bf5;
+  outline: none;
 }
 
 .pill-estado.activo {
@@ -112,7 +116,8 @@
   color: #fff;
 }
 
-.pill-estado.activo-ausente {
+.pill-estado.activo-ausente,
+.tarjeta-sintoma.ausente .estados-sintoma .pill-estado.activo-ausente {
   border-color: #456b90;
   background: #e3edf7;
   color: #1b3d5f;

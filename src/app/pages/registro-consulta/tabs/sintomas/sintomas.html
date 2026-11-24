@@ -7,7 +7,7 @@
     <div class="banner-texto">
       <h3>Síntomas</h3>
       <p class="ayuda">
-        Registra los síntomas evaluados en el paciente. Un síntoma no evaluado no se asume como ausente.
+        Indica si cada síntoma fue observado, descartado o no evaluado en esta consulta. Un síntoma no evaluado no se asume como ausente.
       </p>
     </div>
   </div>
@@ -100,6 +100,7 @@
       <div
         class="tarjeta-seleccionable tarjeta-sintoma"
         [class.seleccionada]="activa"
+        [class.ausente]="est === 'no_presente'"
         [class.estado-ausente]="est === 'no_presente'"
         [class.estado-nodisp]="est === 'no_disponible'"
         [class.tarjeta-expandida]="activa && (tarjeta.tipo === 'tos_unificada' || tarjeta.tipo === 'disnea_unificada')"
@@ -131,6 +132,7 @@
               type="button"
               class="pill-estado"
               [class.activo]="est === 'valor_registrado'"
+              [attr.aria-pressed]="est === 'valor_registrado'"
               (click)="fijarEstadoTarjeta(tarjeta, 'valor_registrado')"
             >
               Valor registrado
@@ -139,6 +141,7 @@
               type="button"
               class="pill-estado"
               [class.activo-ausente]="est === 'no_presente'"
+              [attr.aria-pressed]="est === 'no_presente'"
               (click)="fijarEstadoTarjeta(tarjeta, 'no_presente')"
             >
               No presente
@@ -147,6 +150,7 @@
               type="button"
               class="pill-estado"
               [class.activo-neutro]="est === 'no_evaluado'"
+              [attr.aria-pressed]="est === 'no_evaluado'"
               (click)="fijarEstadoTarjeta(tarjeta, 'no_evaluado')"
             >
               No evaluado
@@ -155,9 +159,48 @@
               type="button"
               class="pill-estado"
               [class.activo-nodisp]="est === 'no_disponible'"
+              [attr.aria-pressed]="est === 'no_disponible'"
               (click)="fijarEstadoTarjeta(tarjeta, 'no_disponible')"
             >
               No disponible
+            </button>
+          </div>
+        } @else {
+          <!-- Tres estados explícitos (No evaluado / Presente / Ausente) para síntomas clásicos -->
+          <div
+            class="estados-sintoma sintoma-estados"
+            role="group"
+            [attr.aria-label]="'Estado de ' + tarjeta.titulo"
+            (click)="$event.stopPropagation()"
+          >
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'no_evaluado'"
+              [class.activo-neutro]="est === 'no_evaluado'"
+              [attr.aria-pressed]="est === 'no_evaluado'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_evaluado')"
+            >
+              No evaluado
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'valor_registrado'"
+              [attr.aria-pressed]="est === 'valor_registrado'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'valor_registrado')"
+            >
+              Presente
+            </button>
+            <button
+              type="button"
+              class="pill-estado"
+              [class.activo]="est === 'no_presente'"
+              [class.activo-ausente]="est === 'no_presente'"
+              [attr.aria-pressed]="est === 'no_presente'"
+              (click)="fijarEstadoTarjeta(tarjeta, 'no_presente')"
+            >
+              Ausente
             </button>
           </div>
         }

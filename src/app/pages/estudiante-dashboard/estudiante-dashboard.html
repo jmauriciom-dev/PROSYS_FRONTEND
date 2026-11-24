@@ -1,16 +1,23 @@
 <main class="student-home">
   <section class="hero">
-    <span class="eyebrow"
-      ><i class="fa-solid fa-sparkles" aria-hidden="true"></i> ESPACIO DE APRENDIZAJE</span
-    >
-    <h1>Explora el sistema respiratorio</h1>
-    <p>
-      Aprende sobre las enfermedades respiratorias y prueba una orientación probabilística con los
-      datos que conoces. No necesitas registrar pacientes ni medir signos vitales.
-    </p>
-    <a routerLink="/estudiante/consulta"
-      >Iniciar consulta orientativa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i
-    ></a>
+    <div class="hero-copy">
+      <span class="eyebrow"
+        ><i class="fa-solid fa-sparkles" aria-hidden="true"></i> ESPACIO DE APRENDIZAJE</span
+      >
+      <h1>Explora el sistema respiratorio</h1>
+      <p>
+        Aprende sobre afecciones respiratorias y prueba una orientación probabilística con los
+        datos que conoces. Este espacio no registra pacientes ni mediciones clínicas.
+      </p>
+      <a routerLink="/estudiante/consulta"
+        >Iniciar consulta orientativa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i
+      ></a>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <span class="orb orb-one"></span>
+      <span class="orb orb-two"></span>
+      <img src="prosys-dashboard/pulmones.png" alt="" width="190" height="190" decoding="async" />
+    </div>
   </section>
   <section class="student-links" aria-label="Explorar ProSys">
     <a routerLink="/estudiante/consulta"
