@@ -230,11 +230,11 @@
 }
 
 .modelo-tag {
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: #edf4fc;
   color: #355c87;
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs, 0.75rem);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -243,18 +243,18 @@
 .selector-categorico {
   width: 100%;
   min-width: 0;
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 10px;
   border: 1px solid #c6d8ec;
   border-radius: 8px;
   background: #fff;
   color: var(--color-text);
-  font-size: 0.82rem;
+  font-size: var(--font-size-sm, 0.875rem);
 }
 
 .selector-categorico {
   min-height: 40px;
-  font-size: 0.86rem;
+  font-size: var(--font-size-sm, 0.875rem);
 }
 
 .pafi-modo-fila {
@@ -268,18 +268,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: var(--font-size-caption, 0.8125rem);
   font-weight: 500;
   color: var(--color-text-secondary);
   cursor: pointer;
 }
 
 .modo-pill {
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: #e6f4ea;
   color: #1f7a4c;
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs, 0.75rem);
   font-weight: 700;
 }
 
@@ -290,7 +290,7 @@
 
 .categoria-derivada {
   color: #486889;
-  font-size: 0.74rem;
+  font-size: var(--font-size-caption, 0.8125rem);
 }
 
 @media (max-width: 600px) {

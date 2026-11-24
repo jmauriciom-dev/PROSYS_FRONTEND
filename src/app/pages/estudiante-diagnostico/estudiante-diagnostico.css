@@ -17,9 +17,9 @@
 }
 .result-hero span {
   color: #a8f1ec;
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs, 0.75rem);
   font-weight: 800;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.13em;
 }
 h1 {
   margin: 10px 0;
@@ -60,7 +60,7 @@ h1 {
 }
 .model-label {
   color: #0b889e;
-  font-size: 0.68rem;
+  font-size: var(--font-size-xs, 0.75rem);
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -105,5 +105,14 @@ h2 {
 @media (max-width: 680px) {
   .results {
     grid-template-columns: 1fr;
+  }
+  .empty {
+    padding: 28px 20px;
+  }
+  .restart,
+  .empty a {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
   }
 }

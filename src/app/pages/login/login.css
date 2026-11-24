@@ -657,9 +657,9 @@
 .registro-etiqueta {
   display: block;
   color: #0b8dbb;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1.8px;
 }
 
 .registro-titulo {
@@ -711,9 +711,9 @@
 .registro-role-icon.doctor { background: linear-gradient(145deg, #2678d8, #123b79); }
 .registro-role-copy { display: grid; gap: 4px; flex: 1; }
 .registro-role-copy strong { font-size: 15px; }
-.registro-role-copy small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.4; }
+.registro-role-copy small { color: var(--color-text-secondary); font-size: 13px; line-height: 1.4; }
 .registro-role-arrow { color: #1689d4; }
-.registro-picker-note { display: flex; align-items: center; gap: 8px; margin: 1px 2px 0; color: #7187a0; font-size: 11px; }
+.registro-picker-note { display: flex; align-items: center; gap: 8px; margin: 1px 2px 0; color: #647b94; font-size: 12.5px; }
 .registro-picker-note i { color: #1698b5; }
 .registro-back { display: block; margin: 12px auto 0; border: 0; background: transparent; color: #1873c7; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .login-container.registro-activo { overflow-y: auto; }
@@ -745,12 +745,13 @@
 
 @media (max-width: 480px) {
   .login-form-side { padding: 15px; }
-  .login-inner-content { padding: 30px 22px; border-radius: 18px; }
+  .login-inner-content { padding: 28px 20px; border-radius: 18px; }
   .brand-logo h1 { color: #0b2a55; font-size: 30px; font-weight: 750; }
   .brand-logo h1 span { color: #087fe8; }
   .brand-logo i { width: 47px; height: 47px; font-size: 24px; }
-  .welcome-title, .welcome-subtitle { font-size: 10px; }
-  .login-options { align-items: flex-start; gap: 10px; }
+  .welcome-title { font-size: 22px; }
+  .welcome-subtitle { font-size: 14px; }
+  .login-options { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
   .forgot-password { text-align: right; }
   .form-row { flex-direction: column; gap: 0; }
   .registro-visual { height: 150px; }

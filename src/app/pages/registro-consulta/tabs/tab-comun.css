@@ -27,7 +27,7 @@
 }
 
 .campo label {
-  font-size: 13px;
+  font-size: var(--font-size-sm, 14px);
   font-weight: 600;
   color: var(--color-text);
 }
@@ -59,7 +59,7 @@
 
 .error {
   color: var(--color-alerta);
-  font-size: 12px;
+  font-size: var(--font-size-caption, 13px);
 }
 
 /* Filas de las listas que crecen (alergias, crónicas, medicación) */
@@ -325,7 +325,7 @@
   display: inline-block;
   background: #e3eeff;
   color: #1d5fd1;
-  font-size: 11px;
+  font-size: var(--font-size-xs, 12px);
   font-weight: 700;
   padding: 2px 10px;
   border-radius: 999px;
@@ -377,11 +377,11 @@
   flex: 1 1 0;
   width: 0;
   min-width: 0;
-  height: 34px;
+  height: 36px;
   box-sizing: border-box;
   border: 1.5px solid #d6e6fb;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: var(--font-size-caption, 13px);
   color: #0b2a5b;
   outline: none;
   transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -453,8 +453,8 @@
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 5px 11px;
+  font-size: var(--font-size-caption, 13px);
   color: var(--color-text);
 }
 
@@ -463,6 +463,24 @@
   background: none;
   color: var(--color-alerta);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-caption, 13px);
   padding: 0;
+}
+
+@media (max-width: 640px) {
+  .grid,
+  .grid-tarjetas {
+    grid-template-columns: 1fr;
+  }
+  .fila {
+    grid-template-columns: 1fr;
+  }
+  .tarjeta-detalle {
+    flex-direction: column;
+  }
+  .tarjeta-detalle select,
+  .tarjeta-detalle input {
+    width: 100%;
+    flex: none;
+  }
 }

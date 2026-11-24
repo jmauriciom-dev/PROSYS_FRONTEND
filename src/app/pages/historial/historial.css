@@ -81,7 +81,7 @@
 }
 
 .campo label {
-  font-size: 12px;
+  font-size: var(--font-size-caption, 13px);
   font-weight: 600;
   color: var(--color-text-secondary);
 }
@@ -175,7 +175,7 @@ table {
 th {
   background: #eef4fa;
   color: var(--color-text-secondary);
-  font-size: 12.5px;
+  font-size: var(--font-size-caption, 13px);
   font-weight: 600;
   text-align: left;
   padding: 12px 14px;
@@ -316,7 +316,7 @@ tr.fila-nueva {
 
 .modal-etiqueta {
   display: block;
-  font-size: 11px;
+  font-size: var(--font-size-xs, 12px);
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -395,14 +395,14 @@ tr.fila-nueva {
 }
 
 .grid-datos dt {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs, 12px);
   color: var(--color-text-secondary);
 }
 
 .grid-datos dd {
   margin-top: 2px;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: var(--font-size-sm, 14px);
 }
 
 .ranking-detalle {
@@ -438,7 +438,7 @@ tr.fila-nueva {
 
 .rank-info small {
   color: var(--color-text-secondary);
-  font-size: 11.5px;
+  font-size: var(--font-size-xs, 12px);
 }
 
 .rank-prob {
@@ -447,7 +447,7 @@ tr.fila-nueva {
 }
 
 .senal {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs, 12px);
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
@@ -552,5 +552,18 @@ tr.fila-nueva {
   .senal {
     grid-column: 2;
     justify-self: start;
+  }
+
+  .filtros-acciones {
+    flex-wrap: wrap;
+  }
+
+  .filtros-acciones button {
+    flex: 1 1 auto;
+  }
+
+  .paginacion {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 }
