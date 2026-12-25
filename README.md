@@ -98,11 +98,4 @@ El proyecto incluye `public/_redirects` para soportar enrutamiento SPA en plataf
 
 ---
 
-## Mi participación
 
-<!-- TODO: Completa esta sección con tu rol y contribuciones específicas dentro del equipo -->
-- **Rol:** `[Completa tu rol, ej. Desarrollador Frontend / Optimización / Integración API]`
-- **Aportes clave:**
-  - `[Ej. Integración de autenticación JWT, guards por rol y flujos de consulta/diagnóstico]`
-  - `[Ej. Implementación y mejora responsiva del catálogo CIE-10 con enlaces OMS]`
-  - `[Ej. Optimización del bundle inicial con lazy loading y @defer]`
